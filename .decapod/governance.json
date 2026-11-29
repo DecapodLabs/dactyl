@@ -130,6 +130,11 @@
       "id": "chk_nested_fanout_135",
       "summary": "Add nested-host fan-out transport acceptance fixture for #135 and align v0.169.5 proof controller",
       "input_digest": "sha256:051ff17342211d36fe16866ecbd7ec730e37cabd3a9b0da5a7dcf9d2604d7ba1"
+    },
+    {
+      "id": "chk_nested_fanout_135_v01695",
+      "summary": "Refresh v0.169.5 release-bound entrypoints, managed Dockerfile pin, and specs manifest",
+      "input_digest": "sha256:9e76cdac90dd5c664530c7c08351387d86c28b67d95f66f3578d0291b25f0e3a"
     }
   ],
   "intents": {
