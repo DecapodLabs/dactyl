@@ -1,5 +1,10 @@
 # Interfaces
 
+## Nested-host fan-out transport acceptance surfaces (issue #135)
+
+- **Preserved `dactyl-db 0.22.0` public API (`src/lib.rs`, `src/connector.rs`, `src/error.rs`)**: Adds no new public runtime symbols or agent-specific wire routes. Verifies existing `StorageContext`, `OperationAttempt`, `RequestProofSigner`, `DatastoreRoute::supabase_rpc(...).with_proof_signer(...)`, `Connection::{read, write_with_attempt, atomic_with_attempt}`, `LogicalConnector::{control_request_with_attempt, reconcile_operation, reconcile_control_attempt}`, `CloudResponseMetadata`, `EffectProvenance`, and `DactylError::operational_disposition_with_context` under nested-host fan-out, cross-host handoff, and adversarial replay/revocation scenarios in `tests/nested_host_fanout_135.rs`.
+- **Proof controller & inventory alignment (`tools/proof/Containerfile`, `.decapod/config.toml`)**: Aligns `tools/proof/Containerfile` to `ghcr.io/decapodlabs/decapod:v0.169.5-debian@sha256:9b27e7fd5ff0fc00acc8dc4a0f19d1e2d98c6929f2a9726b2ee63311bf192793` and reconciles `[proof.required_profile].reviewed_sources_digest` (`sha256:c245b12694b2f0c932a8aa07cd8e78eddea38495c0a57c9f9d8d44db6ea9790b`) against `v0.22.0` while keeping `[repo].backend = "local"` intact.
+
 ## Guarantee matrix & released `0.21.0` qualification surfaces (issue #158)
 
 - **Preserved caller provenance & disposition contracts (`src/connector.rs`, `src/error.rs`, `tests/released_claim_qualification_158.rs`)**: No breaking API changes or new policy surfaces are added to `dactyl-db 0.21.0`; `EffectProvenance::observation_source()`, `ReconciliationObservation::{prior_client_status, provenance}`, `MutationOutcome`, and `DactylError::operational_disposition_with_context()` remain unchanged while tested against protocol-conformant inaccurate direct claims, valid-correlation non-committed responses, missing provenance, and stale/mismatched readback fields.
@@ -355,8 +360,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b25bff633ce4a13345804569812a9db0e5e02a92c620f883da63628423448fa1`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (33 files), `tools/` (3 files)
+- Repository signal fingerprint: `d618331810b2e240c42719013c3ae81e9214cb0068ea89426ef513a5765e76dd`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
