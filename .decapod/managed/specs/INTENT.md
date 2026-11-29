@@ -1,5 +1,10 @@
 # Intent
 
+## Nested-host fan-out and host-neutral Cloud transport acceptance (issue #135)
+
+- **Zero runtime product changes in `src/`**: Current released `dactyl-db 0.22.0` (`dc74f72a`) already satisfies the `2026-11-28` host-neutral and nested-host fan-out Cloud pilot transport requirements without introducing agent-specific routing, provider token brokerage, or domain authorization policy inside Dactyl.
+- **End-to-end nested-host fan-out fixture (`tests/nested_host_fanout_135.rs`)**: Proves that authorized Engineer A can dispatch a parent task and delegate independent child tasks while Engineer B resumes on a separate authenticated host, carrying only opaque `StorageContext` and per-request `OperationAttempt`/`EffectProvenance` metadata across interleaved reads, concurrent claims, lost-ack after commit (`MutationOutcome::Uncertain` + `OperationalAction::Reconcile`), fresh-host restart reconciliation (`ObservationSource::ServerReadback`), mid-pilot grant/session revocation, spoofed child-session/provider-label refusal, cross-repo task-transfer refusal, replayed cross-tenant reviewer receipt refusal, secret redaction in `Debug`/`Display`, and zero implicit local SQLite fallback even when a valid local SQLite database is retained on disk.
+
 ## Guarantee matrix & released connector claim qualification (issue #158)
 
 - **Compact tier guarantee matrix (`docs/guarantee-matrix.md`, `docs/cloud-failure-conformance.md`)**: Separates what local SQLite (`Backend::Local`), authenticated Cloud transport (`ObservationSource::DirectResponse` via TLS, `DPoP`, correlation tokens, and server metadata), and independently reconciled effects (`ObservationSource::ServerReadback` + independent observer) do and do not establish. Documents exact `dactyl-db 0.21.0` registry-artifact vs. accepted-source (`0e7213a4`) parity, remaining endpoint trust assumptions, and honest `unavailable` non-proven classification for skipped/private PostgreSQL and hosted native profiles.
@@ -260,16 +265,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 63 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (19), `tests/` (33), `tools/` (3)
-- Core modules: 12 | Workflows: 4 | Integration targets: 30
+- Tracked significant codebase files: 64 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (19), `tests/` (34), `tools/` (3)
+- Core modules: 12 | Workflows: 4 | Integration targets: 31
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b25bff633ce4a13345804569812a9db0e5e02a92c620f883da63628423448fa1`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (33 files), `tools/` (3 files)
+- Repository signal fingerprint: `d618331810b2e240c42719013c3ae81e9214cb0068ea89426ef513a5765e76dd`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

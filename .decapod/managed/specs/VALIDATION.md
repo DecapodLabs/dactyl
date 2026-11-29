@@ -1,5 +1,15 @@
 # Validation
 
+## Nested-host fan-out transport acceptance suite (issue #135)
+
+- **`tests/nested_host_fanout_135.rs` (`#135`)**: Executes across all Cargo feature subsets (`--no-default-features`, `--features sqlite`, `--features neon`, `--features supabase`, pairwise, and `--all-features`) to prove:
+  1. Unconditional opaque `StorageContext` and `OperationAttempt` construction and `Debug` secret redaction across all feature combinations.
+  2. Multi-principal nested-host fan-out (`eng-a` parent/child dispatch on Host A, `eng-b` resume on Host B) with distinct `RequestProofSigner` DPoP signers, opaque `StorageContext` forwarding (zero prompt or scheduler fields), interleaved reads, and concurrent atomic CAS claims (`1` winner, deterministic conflict/zero-row loser).
+  3. Fail-closed refusal of spoofed child-session/provider labels (`401`), unauthorized cross-repo task transfer (`403 scope_denied`), cross-principal `attempt_id` payload reuse (`409 idempotency_conflict`), and replayed cross-tenant/candidate reviewer receipts on `control_request_with_attempt` (`403 scope_denied`), all yielding `OperationalAction::Stop`.
+  4. Commit-after-send lost-ack (`DropBeforeResponse`) producing `MutationOutcome::Uncertain` + `EffectStatus::Uncertain` + `ObservationSource::TransportFault` + `OperationalAction::Reconcile` with zero automatic mutation retries, followed by fresh-host restart reconciliation via `reconcile_operation` and `reconcile_control_attempt` (`ObservationSource::ServerReadback` + `EffectStatus::CommittedObserved` while keeping prior client `Uncertain` metadata immutable and `server_commits` unchanged), plus mid-pilot `grant_revoked` (`403`) and `session_revoked` (`401`) fail-closed handling and full `Debug`/`Display` secret redaction.
+  5. Zero implicit local SQLite fallback (`#[cfg(all(feature = "sqlite", feature = "supabase"))]`) proving byte-for-byte immutability and zero `-wal`/`-shm` creation on a retained populated local SQLite database across Cloud refusals, revocations, and lost-ack faults.
+- **Evidence boundary**: Offline `local_sqlite` and `synthetic_http` transport proofs pass on `v0.22.0` with zero `src/` edits; hosted multi-engineer live OAuth cutover in `DecapodLabs/dactyl#135` remains separately tracked as live deployment evidence (`unavailable` offline).
+
 ## Release-bound Linux controller
 
 The ARM64 proof image copies the Decapod controller from the immutable release
@@ -349,15 +359,15 @@ Generated capability obligations: `public-api` is declared for this project. The
 ## Codebase Contract Snapshot
 
 - CI workflows (4): `.github/workflows/decapod-validate.yml`, `.github/workflows/pages.yml`, `.github/workflows/release.yml`, `.github/workflows/rust-contract.yml`
-- Integration test targets (30): `tests/backend_contract.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cloud_connector.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, `tests/native_service.rs`, `tests/operational_disposition_150.rs`, `tests/release_configuration.rs`, `tests/released_claim_qualification_158.rs`, `tests/resource_budgets.rs`, `tests/sqlite_existing.rs`, (+14 more)
+- Integration test targets (31): `tests/backend_contract.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cloud_connector.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, `tests/native_service.rs`, `tests/nested_host_fanout_135.rs`, `tests/operational_disposition_150.rs`, `tests/release_configuration.rs`, `tests/released_claim_qualification_158.rs`, `tests/resource_budgets.rs`, (+15 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b25bff633ce4a13345804569812a9db0e5e02a92c620f883da63628423448fa1`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (33 files), `tools/` (3 files)
+- Repository signal fingerprint: `d618331810b2e240c42719013c3ae81e9214cb0068ea89426ef513a5765e76dd`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

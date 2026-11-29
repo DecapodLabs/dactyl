@@ -1,5 +1,10 @@
 # Architecture
 
+## Nested-host fan-out transport boundary (issue #135)
+
+- **Strict separation of responsibilities (`tests/nested_host_fanout_135.rs`)**: Verifies that Dactyl remains a host-neutral transport and conservative mutation-outcome driver while Propodus owns human/repository admission and Decapod owns governed parent/child task authority. No child-session scheduler, provider-name authentication shortcut, or prompt interpretation exists in `src/`.
+- **Multi-principal, restart, and zero-fallback invariants**: Exercises separate authenticated principals (`eng-a` and `eng-b`) with distinct `RequestProofSigner` device signers over loopback `device_gateway` (`cloud-query`, `cloud-batch`, `cloud-control`, `operation-status`) alongside a retained local SQLite file (`#[cfg(all(feature = "sqlite", feature = "supabase"))]`), proving atomic CAS claims under concurrency, immutable prior `Uncertain` client metadata across host restart readbacks, fail-closed revocation and scope/receipt refusals, and byte-for-byte immutability of retained local SQLite state.
+
 ## Released claim qualification & guarantee matrix architecture (issue #158)
 
 - **Transport claim vs. persistence boundary (`docs/guarantee-matrix.md`, `tests/released_claim_qualification_158.rs`)**: Preserves strict architectural separation between client-observed preflight (`LocalPreflight`), authenticated server direct assertions (`DirectResponse`), separate idempotent readbacks (`ServerReadback`), and independent database state observers without modifying Dactyl's transport or adding domain/governance logic inside `dactyl-db`.
@@ -309,8 +314,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b25bff633ce4a13345804569812a9db0e5e02a92c620f883da63628423448fa1`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (33 files), `tools/` (3 files)
+- Repository signal fingerprint: `d618331810b2e240c42719013c3ae81e9214cb0068ea89426ef513a5765e76dd`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
