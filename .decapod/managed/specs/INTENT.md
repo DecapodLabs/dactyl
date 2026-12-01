@@ -1,5 +1,9 @@
 # Intent
 
+## Named-resource refusal transport
+
+Keep named-resource refusals explicit for managed Cloud consumers. Users can distinguish an occupied reservation from an invalid resource declaration without receiving backend diagnostics.
+
 ## Nested-host fan-out and host-neutral Cloud transport acceptance (issue #135)
 
 - **Zero runtime product changes in `src/`**: Current released `dactyl-db 0.22.0` (`dc74f72a`) already satisfies the `2026-11-28` host-neutral and nested-host fan-out Cloud pilot transport requirements without introducing agent-specific routing, provider token brokerage, or domain authorization policy inside Dactyl.
