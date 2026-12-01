@@ -149,6 +149,11 @@
       "id": "dactyl-resource-2",
       "summary": "Specify typed resource refusal semantics",
       "input_digest": "sha256:7cc28fcfa13d983f52ff831987f934a2709cb1cfbf70d790eed65841ebd07720"
+    },
+    {
+      "id": "dactyl-resource-3",
+      "summary": "Describe resource refusal transport authority",
+      "input_digest": "sha256:383ba8588fc707ce38115c23d74b6828daf24974c4a7f897766b7e134a572d44"
     }
   ],
   "intents": {

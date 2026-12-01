@@ -1,5 +1,9 @@
 # Architecture
 
+## Named-resource refusal transport
+
+The Supabase RPC and managed Cloud paths reuse the fixed response-code allowlist in `src/http_pool.rs`. The transport preserves the server code and classifies the expected HTTP status. Resource acquisition and custody remain service decisions.
+
 ## Nested-host fan-out transport boundary (issue #135)
 
 - **Strict separation of responsibilities (`tests/nested_host_fanout_135.rs`)**: Verifies that Dactyl remains a host-neutral transport and conservative mutation-outcome driver while Propodus owns human/repository admission and Decapod owns governed parent/child task authority. No child-session scheduler, provider-name authentication shortcut, or prompt interpretation exists in `src/`.
