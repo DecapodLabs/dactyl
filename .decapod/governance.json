@@ -159,6 +159,11 @@
       "id": "dactyl-resource-4",
       "summary": "Specify named-resource adapter codes",
       "input_digest": "sha256:0fe47811d5bdd23e6e742f0fc6489232f710d7f301093aab5bee2e4523e45db1"
+    },
+    {
+      "id": "dactyl-resource-5",
+      "summary": "Record named-resource refusal redaction",
+      "input_digest": "sha256:29e9eb50e31b38515f95f8a531b9b3fe81d9ee39fa2efc3e3bbc63e06b324506"
     }
   ],
   "intents": {

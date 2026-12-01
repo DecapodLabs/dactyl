@@ -1,5 +1,9 @@
 # Security
 
+## Named-resource refusal transport
+
+Only the two reviewed named-resource refusal codes are exposed. Response messages, SQL details, credential hints and unsupported codes stay redacted. Existing effect and provenance checks remain authoritative.
+
 ## Least-privilege local database maintenance opt-in (Decapod #1568)
 
 - **Narrow capability boundary (`.decapod/config.toml`)**: `[governance.db_maintenance]` sets `enabled = true` exclusively for the six non-destructive/bounded capabilities (`db.inspect`, `db.verify`, `db.lock.diagnose`, `db.lock.retry`, `db.lock.release_own`, `db.backup`) while omitting `db.recover`. Policy resolution remains anchored to the accepted canonical base branch so unmerged worktrees cannot self-elevate maintenance permissions, and no raw SQL, vacuum, or restore surfaces are enabled.
