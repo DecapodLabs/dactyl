@@ -139,6 +139,11 @@
       "id": "dactyl-resource-0",
       "summary": "fix(supabase): preserve named-resource refusal codes",
       "input_digest": "sha256:bbc555f47385e9bd55739656be31b1d0eacfeda200fae23a667739b46dddeb93"
+    },
+    {
+      "id": "dactyl-resource-1",
+      "summary": "Verify native Supabase named-resource refusal mapping and redaction",
+      "input_digest": "sha256:3b7752e3111a43d260971bf9d4cc025825487bd437ccc5c2f9ab7165c1b890da"
     }
   ],
   "intents": {

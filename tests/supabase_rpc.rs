@@ -301,6 +301,8 @@ fn postgrest_errors_are_typed_and_redacted() {
         (401, "PGRST301", AdapterErrorKind::Authentication),
         (409, "23505", AdapterErrorKind::Constraint),
         (409, "40001", AdapterErrorKind::Conflict),
+        (409, "resource_occupied", AdapterErrorKind::Conflict),
+        (400, "invalid_resource_scope", AdapterErrorKind::InvalidOperation),
         (500, "57014", AdapterErrorKind::Timeout),
         (400, "25006", AdapterErrorKind::ReadOnly),
         (403, "42501", AdapterErrorKind::Authorization),
@@ -317,8 +319,12 @@ fn postgrest_errors_are_typed_and_redacted() {
         server.join().unwrap();
         assert_eq!(error.adapter_kind(), Some(kind));
         assert!(!format!("{error:?}").contains("secret"));
-        if code == "PGRST106" {
-            assert_eq!(error.adapter_code(), Some("unsupported_schema"));
+        match code {
+            "PGRST106" => assert_eq!(error.adapter_code(), Some("unsupported_schema")),
+            "resource_occupied" | "invalid_resource_scope" => {
+                assert_eq!(error.adapter_code(), Some(code));
+            }
+            _ => {}
         }
     }
 }
