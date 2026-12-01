@@ -174,6 +174,11 @@
       "id": "dactyl-resource-7",
       "summary": "Refresh the generated Decapod release manifest",
       "input_digest": "sha256:caa26c3634143af360895c23700402de4a85adb626a84f7fed41212104be5922"
+    },
+    {
+      "id": "dactyl-resource-8",
+      "summary": "Align the AGENTS entrypoint with the active Decapod release",
+      "input_digest": "sha256:4a00f333f073a62fa046c43e40b3db36c5e4eacb0648382a40acb2c70c0ee43a"
     }
   ],
   "intents": {
