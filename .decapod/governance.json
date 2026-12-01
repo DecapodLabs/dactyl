@@ -179,6 +179,11 @@
       "id": "dactyl-resource-8",
       "summary": "Align the AGENTS entrypoint with the active Decapod release",
       "input_digest": "sha256:4a00f333f073a62fa046c43e40b3db36c5e4eacb0648382a40acb2c70c0ee43a"
+    },
+    {
+      "id": "dactyl-resource-9",
+      "summary": "Align the Claude entrypoint with the active Decapod release",
+      "input_digest": "sha256:69917c8115f1d19fab4aaf6247913063b78f938134d9bb4f57be07dbc9e85a62"
     }
   ],
   "intents": {
