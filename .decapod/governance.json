@@ -164,6 +164,11 @@
       "id": "dactyl-resource-5",
       "summary": "Record named-resource refusal redaction",
       "input_digest": "sha256:29e9eb50e31b38515f95f8a531b9b3fe81d9ee39fa2efc3e3bbc63e06b324506"
+    },
+    {
+      "id": "dactyl-resource-6",
+      "summary": "Refresh the governed Decapod Dockerfile pin",
+      "input_digest": "sha256:89a7f93f82e744f0b371f44eebbbffee0854a4b122ee1dc2a0e8f285496f54e3"
     }
   ],
   "intents": {
