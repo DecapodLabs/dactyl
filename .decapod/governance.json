@@ -169,6 +169,11 @@
       "id": "dactyl-resource-6",
       "summary": "Refresh the governed Decapod Dockerfile pin",
       "input_digest": "sha256:89a7f93f82e744f0b371f44eebbbffee0854a4b122ee1dc2a0e8f285496f54e3"
+    },
+    {
+      "id": "dactyl-resource-7",
+      "summary": "Refresh the generated Decapod release manifest",
+      "input_digest": "sha256:caa26c3634143af360895c23700402de4a85adb626a84f7fed41212104be5922"
     }
   ],
   "intents": {
