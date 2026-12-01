@@ -219,6 +219,11 @@
       "id": "dactyl-resource-projection-4",
       "summary": "Refresh OPERATIONS.md projection for resource refusal codes",
       "input_digest": "sha256:ac66529f2729a520503653b9cf22f7f3cddba25d02d81a303673fae2d7b358cc"
+    },
+    {
+      "id": "dactyl-resource-projection-5",
+      "summary": "Refresh README.md projection for resource refusal codes",
+      "input_digest": "sha256:392dcc71bfcc590665cc2c5e7da7acde6735fb4749a8859f437637e43bc8cde4"
     }
   ],
   "intents": {
