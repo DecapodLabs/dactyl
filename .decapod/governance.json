@@ -194,6 +194,11 @@
       "id": "dactyl-resource-11",
       "summary": "Align the Gemini entrypoint with the active Decapod release",
       "input_digest": "sha256:e259bd9a132d818668a495b52798c1e8edf9d3f273eb59ff80dc01e3c84e4967"
+    },
+    {
+      "id": "dactyl-resource-projection-0",
+      "summary": "Refresh .manifest.json projection for resource refusal codes",
+      "input_digest": "sha256:6f9e678ff62e68e1c7ac0bd78be25a7d589e309c13578b3f2b1b5aaa82563d2c"
     }
   ],
   "intents": {
@@ -233,6 +238,29 @@
         "Real HTTP fixture validates fixed code, adapter kind, redaction and effect classification; full reviewed native Rust proof."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documents the shared error boundary and authoritative service custody.",
+          "reviewed_code_fingerprint": "ce07ab6baf8406c373008f8c8fe39c178dbf0e2dd8e8b81dfc53ec85fc398bf7",
+          "spec_material_hash": "bfcb09eb7ecbefcc4d04659ff9a7ba7944ede668365b1832ecd58fa0623e3e6c"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documents the fixed code and adapter kind exposed to consumers.",
+          "reviewed_code_fingerprint": "ce07ab6baf8406c373008f8c8fe39c178dbf0e2dd8e8b81dfc53ec85fc398bf7",
+          "spec_material_hash": "50e04bd1951acd67aedc94bd5cd09109cfd0f212d0adf108d87daaf9ebaad9ef"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documents code allowlisting and detail redaction.",
+          "reviewed_code_fingerprint": "ce07ab6baf8406c373008f8c8fe39c178dbf0e2dd8e8b81dfc53ec85fc398bf7",
+          "spec_material_hash": "7651ab8e35104f2e305dc14eeeee27dcaffbc782da99ca4102529e4469f566b9"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve named-resource refusal codes on the Dactyl Cloud boundary",
@@ -241,7 +269,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796138071Z"
+      "updated_at": "1796138258Z"
     },
     "trajectory": {
       "active_boundaries": [
