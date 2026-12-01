@@ -234,6 +234,11 @@
       "id": "dactyl-resource-projection-7",
       "summary": "Refresh SEMANTICS.md projection for resource refusal codes",
       "input_digest": "sha256:097aefa70c203b4ac16cadef962491f24926af6f5d532ebc3b7aba7eccf8fabf"
+    },
+    {
+      "id": "dactyl-resource-projection-8",
+      "summary": "Refresh VALIDATION.md projection for resource refusal codes",
+      "input_digest": "sha256:15be814ba71088c27e223b30b0a67be6ffcf3c48e1aea9f14087ee53019e7d81"
     }
   ],
   "intents": {
