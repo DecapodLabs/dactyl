@@ -154,6 +154,11 @@
       "id": "dactyl-resource-3",
       "summary": "Describe resource refusal transport authority",
       "input_digest": "sha256:383ba8588fc707ce38115c23d74b6828daf24974c4a7f897766b7e134a572d44"
+    },
+    {
+      "id": "dactyl-resource-4",
+      "summary": "Specify named-resource adapter codes",
+      "input_digest": "sha256:0fe47811d5bdd23e6e742f0fc6489232f710d7f301093aab5bee2e4523e45db1"
     }
   ],
   "intents": {
