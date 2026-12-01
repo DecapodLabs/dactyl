@@ -1128,6 +1128,7 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "result_limit_exceeded" => Some("result_limit_exceeded"),
         "invalid_request" => Some("invalid_request"),
         "invalid_scope" => Some("invalid_scope"),
+        "invalid_resource_scope" => Some("invalid_resource_scope"),
         "payload_too_large" => Some("payload_too_large"),
         "rate_limited" => Some("rate_limited"),
         "method_not_allowed" => Some("method_not_allowed"),
@@ -1139,6 +1140,7 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "revision_conflict" => Some("revision_conflict"),
         "prestate_conflict" => Some("prestate_conflict"),
         "lease_conflict" => Some("lease_conflict"),
+        "resource_occupied" => Some("resource_occupied"),
         "stale_reconciliation" => Some("stale_reconciliation"),
         "reconciliation_not_ready" => Some("reconciliation_not_ready"),
         "reconciliation_required" => Some("reconciliation_required"),
@@ -1294,6 +1296,8 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         }
         "version_conflict" | "revision_conflict" => Some(AdapterErrorKind::VersionConflict),
         "transaction_aborted" => Some(AdapterErrorKind::TransactionAborted),
+        "resource_occupied" if status == 409 => Some(AdapterErrorKind::Conflict),
+        "invalid_resource_scope" if status == 400 => Some(AdapterErrorKind::InvalidOperation),
         "row_conflict"
         | "custody_conflict"
         | "prestate_conflict"
