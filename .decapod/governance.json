@@ -184,6 +184,11 @@
       "id": "dactyl-resource-9",
       "summary": "Align the Claude entrypoint with the active Decapod release",
       "input_digest": "sha256:69917c8115f1d19fab4aaf6247913063b78f938134d9bb4f57be07dbc9e85a62"
+    },
+    {
+      "id": "dactyl-resource-10",
+      "summary": "Align the Codex entrypoint with the active Decapod release",
+      "input_digest": "sha256:a9234f9ba2b6f60f9ed5452918fb6213b878f50250e266e5f6902939058ac213"
     }
   ],
   "intents": {
