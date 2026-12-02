@@ -6,6 +6,9 @@
 body hash for the optional `decapod_req` claim. The target hash includes the
 canonical URL and its nonempty serialized query. The body hash covers the
 final outbound bytes. The RFC 9449 canonical URL remains query-free.
+The consuming signer takes these values from the current invocation.
+One nonce retry or allowed fallback invokes the signer with the final
+target, body digest and current nonce for that outbound attempt.
 
 ## Nested-host fan-out transport acceptance surfaces (issue #135)
 
