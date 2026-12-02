@@ -415,6 +415,11 @@
       "id": "gateway-deadline-projection-8",
       "summary": "Refresh loopback deadline proof in .manifest.json",
       "input_digest": "sha256:c1ab7c69c413f5eed044a73072fedba43756e9f708206669a1403e92cd929af7"
+    },
+    {
+      "id": "gateway-deadline-source-reviews",
+      "summary": "Record current reviews for the exact request and deadline proof changes",
+      "input_digest": "sha256:01ac20bde8317fb234be9ba36bdb2dcdcbf0090ff6930a390f71b36bc8c54ade"
     }
   ],
   "intents": {
@@ -458,22 +463,22 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The named fixture type leaves reviewed transport construction and retry binding unchanged.",
-          "reviewed_code_fingerprint": "40d1aad5be2f41cab418e2145f6044942c3c9413cadf73476259b3e8cb01e669",
+          "reason": "Preserves the exact signed request contract and binds it to the corrected deadline regression.",
+          "reviewed_code_fingerprint": "6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d",
           "spec_material_hash": "f4b54434254dfdd9cbd422fac2462fe84a1f43e2bb368bb86da41584720b2a8a"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The current fixture still exercises byte-exact request metadata through the versioned interface.",
-          "reviewed_code_fingerprint": "40d1aad5be2f41cab418e2145f6044942c3c9413cadf73476259b3e8cb01e669",
+          "reason": "Preserves the exact signed request contract and binds it to the corrected deadline regression.",
+          "reviewed_code_fingerprint": "6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d",
           "spec_material_hash": "468fa32639d59cbe703f89ec53bb26ac5d193f112e581c490464ab170c2700de"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The current source preserves caller key custody and typed target/body binding.",
-          "reviewed_code_fingerprint": "40d1aad5be2f41cab418e2145f6044942c3c9413cadf73476259b3e8cb01e669",
+          "reason": "Preserves the exact signed request contract and binds it to the corrected deadline regression.",
+          "reviewed_code_fingerprint": "6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d",
           "spec_material_hash": "0e2e1ca5bc4d3178f2dcc0199bf3b3bd66e3254958663b1a6730a2c508fed447"
         }
       ],
@@ -485,7 +490,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796241162Z"
+      "updated_at": "1796245037Z"
     },
     "trajectory": {
       "active_boundaries": [
