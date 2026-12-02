@@ -224,6 +224,11 @@
       "id": "exact-dactyl-proof-refusals-converge-release",
       "summary": "Integrate the exact-proof error treatment with the accepted Dactyl 0.22.1 release",
       "input_digest": "sha256:7fee4da451fa801acadb1ecd592343ddda9642bfa53401e9234b52a3d227cf5a"
+    },
+    {
+      "id": "exact-dactyl-request-refusal-converged-projection-0",
+      "summary": "Refresh request proof refusal proof in ARCHITECTURE.md",
+      "input_digest": "sha256:02d3e761777d0643a5f8f9d28b5c1bf9cc6674a906599db6eb463c5a431ba9e1"
     }
   ],
   "intents": {
@@ -268,21 +273,21 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Records the fixed bounded request proof refusal types and redaction.",
-          "reviewed_code_fingerprint": "69541969aed676b7ba16b0a2ea4cdb441f071f96a33c80a75d555f6ef87bb0a8",
+          "reviewed_code_fingerprint": "b97091dc18a68502a880074921c116071f75d01403da47dc26265abec62b686f",
           "spec_material_hash": "ff2557e7571ced09b129dee49ac31a5f0bc26b1cbe4bf6baef581d4658b0ce25"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Records the fixed bounded request proof refusal types and redaction.",
-          "reviewed_code_fingerprint": "69541969aed676b7ba16b0a2ea4cdb441f071f96a33c80a75d555f6ef87bb0a8",
-          "spec_material_hash": "3b7d8936d3bf52e20dc968824a3eff0438dc3a79da1989de9807f2cdaefc6f1a"
+          "reviewed_code_fingerprint": "b97091dc18a68502a880074921c116071f75d01403da47dc26265abec62b686f",
+          "spec_material_hash": "a0d29847327beaa09124402f267660c966419f9b24765b0092382b0ab6549852"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Records the fixed bounded request proof refusal types and redaction.",
-          "reviewed_code_fingerprint": "69541969aed676b7ba16b0a2ea4cdb441f071f96a33c80a75d555f6ef87bb0a8",
+          "reviewed_code_fingerprint": "b97091dc18a68502a880074921c116071f75d01403da47dc26265abec62b686f",
           "spec_material_hash": "c7464a0081e3d5f7613975880f41c496e68797f0c2775e1aa778e6c23d4461c7"
         }
       ],
@@ -294,16 +299,24 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796251075Z"
+      "updated_at": "1796255831Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:2a68204a791939ceb82f9337701cfc6e5462255dad8ae9cb005399a6ba3f198a",
+      "artifact_hash": "sha256:cac42c029f6b8d3381cbf5b130dbdc01ee8cf341347cad5286c51de84113dca4",
       "checks": [
         {
           "name": "connector_gateway_refusals",
+          "status": "passed"
+        },
+        {
+          "name": "current_snapshot",
+          "status": "passed"
+        },
+        {
+          "name": "exact_refusal_source_retained",
           "status": "passed"
         },
         {
@@ -315,7 +328,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "integration",
       "custody": {
         "events": [
           {
@@ -336,10 +349,17 @@
             "intent_id": "intent:change_01M8WE7CPA1BYW6HMEGEVEBFT3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8WE7CV0198TKKWP06Q7MH5Z",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8WE7CPA1BYW6HMEGEVEBFT3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8WE7CV0198TKKWP06Q7MH5Z": {
@@ -366,6 +386,22 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "Composed the verified 0.22.1 release metadata and typed refusal treatment. All exercised source and test bytes remained identical. The guide preserves the accepted exact signer instructions and typed refusals."
+                ],
+                "proof_refs": [
+                  "current_snapshot",
+                  "exact_refusal_source_retained"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -374,7 +410,8 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Both connectors previously treated the service proof version refusal as generic authentication. The fixed capability and protocol outcomes now preserve the public codes and redact private messages without a second attempt. Complete focused Cloud and Supabase RPC suites passed twenty-one and twelve tests."
+        "Both connectors previously treated the service proof version refusal as generic authentication. The fixed capability and protocol outcomes now preserve the public codes and redact private messages without a second attempt. Complete focused Cloud and Supabase RPC suites passed twenty-one and twelve tests.",
+        "Composed the verified 0.22.1 release metadata and typed refusal treatment. All exercised source and test bytes remained identical. The guide preserves the accepted exact signer instructions and typed refusals."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8WE7CPA1BYW6HMEGEVEBFT3",
