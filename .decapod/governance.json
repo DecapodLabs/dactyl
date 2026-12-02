@@ -174,6 +174,11 @@
       "id": "exact-dactyl-request-refusal-author-7",
       "summary": "Document both connector refusal fixtures",
       "input_digest": "sha256:593a2f01187d9a454adb598b9412fc95f48a1641b1b9d766de8a3fea50ce8e98"
+    },
+    {
+      "id": "exact-dactyl-request-refusal-projection-0",
+      "summary": "Refresh request proof refusal proof in ARCHITECTURE.md",
+      "input_digest": "sha256:a673261d2a9a63006965561fbdad99abcc3d74848ea00f489bd877d489188475"
     }
   ],
   "intents": {
@@ -213,6 +218,29 @@
         "Two loopback connector paths with exact public code, error kind, redaction, and no second attempt. Exact portable native publication and coordinated dependency adoption."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Records the fixed bounded request proof refusal types and redaction.",
+          "reviewed_code_fingerprint": "69541969aed676b7ba16b0a2ea4cdb441f071f96a33c80a75d555f6ef87bb0a8",
+          "spec_material_hash": "ff2557e7571ced09b129dee49ac31a5f0bc26b1cbe4bf6baef581d4658b0ce25"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Records the fixed bounded request proof refusal types and redaction.",
+          "reviewed_code_fingerprint": "69541969aed676b7ba16b0a2ea4cdb441f071f96a33c80a75d555f6ef87bb0a8",
+          "spec_material_hash": "3b7d8936d3bf52e20dc968824a3eff0438dc3a79da1989de9807f2cdaefc6f1a"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Records the fixed bounded request proof refusal types and redaction.",
+          "reviewed_code_fingerprint": "69541969aed676b7ba16b0a2ea4cdb441f071f96a33c80a75d555f6ef87bb0a8",
+          "spec_material_hash": "c7464a0081e3d5f7613975880f41c496e68797f0c2775e1aa778e6c23d4461c7"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve exact request proof refusal codes",
@@ -221,7 +249,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796250806Z"
+      "updated_at": "1796251075Z"
     },
     "trajectory": {
       "active_boundaries": [
