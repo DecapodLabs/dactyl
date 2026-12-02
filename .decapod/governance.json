@@ -1,8 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "dc74f72a6f893abe3ce73a3bca30ae12eebde54d",
-    "release": "v0.22.0",
+    "accepted_commit": "e2340962bd94a189a1ed32e63d4380b125a46db4",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -121,24 +120,19 @@
     }
   },
   "change": {
-    "id": "change_01M8JTD1PEF29K5D9XM1YHM38E",
-    "base_commit": "dc74f72a6f893abe3ce73a3bca30ae12eebde54d",
+    "id": "change_01M8THPXS8N43C50AS3Z5GKTAV",
+    "base_commit": "e2340962bd94a189a1ed32e63d4380b125a46db4",
     "target_base": "origin/main"
   },
   "checkpoints": [
     {
-      "id": "chk_nested_fanout_135",
-      "summary": "Add nested-host fan-out transport acceptance fixture for #135 and align v0.169.5 proof controller",
-      "input_digest": "sha256:051ff17342211d36fe16866ecbd7ec730e37cabd3a9b0da5a7dcf9d2604d7ba1"
-    },
-    {
-      "id": "chk_nested_fanout_135_v01695",
-      "summary": "Refresh v0.169.5 release-bound entrypoints, managed Dockerfile pin, and specs manifest",
-      "input_digest": "sha256:9e76cdac90dd5c664530c7c08351387d86c28b67d95f66f3578d0291b25f0e3a"
+      "id": "request-integrity-plan",
+      "summary": "Record caller-owned exact request proof transport plan",
+      "input_digest": "sha256:cf4dad11b80e132f6d03173ecf95a44c3c81022d0364d66c79ec548c41b0988f"
     }
   ],
   "intents": {
-    "intent:change_01M8JTD1PEF29K5D9XM1YHM38E": {
+    "intent:change_01M8THPXS8N43C50AS3Z5GKTAV": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -148,14 +142,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8JTD1PEF29K5D9XM1YHM38E",
+      "id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Add nested-host fan-out transport acceptance fixture (#135)",
-      "refined_intent": "Add nested-host fan-out transport acceptance fixture (#135)",
+      "raw_intent": "Bind Dactyl signer input to the exact HTTP request for #167\n\nPropodus #312 depends on a transport-owned final request target and body digest, conveyed to the enrolled device signer without exposing keys. Preserve caller API compatibility and use the distinct accepted deployment to enable strict first-party enforcement.",
+      "refined_intent": "Bind Dactyl signer input to the exact HTTP request for #167\n\nPropodus #312 depends on a transport-owned final request target and body digest, conveyed to the enrolled device signer without exposing keys. Preserve caller API compatibility and use the distinct accepted deployment to enable strict first-party enforcement.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -168,63 +162,40 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Add nested-host fan-out transport acceptance fixture (#135)",
+      "intent": "Expose versioned target and payload digests of the bounded request transport to the caller-owned enrolled device signer on each send. Preserve existing constructor and wire compatibility before strict consumer deployment.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "RFC 9449 htu remains query-free. Version 1 preserves query spelling and order, hashes exact outbound body bytes, and reuses the same digests when a correct pre-execution nonce challenge requires a fresh proof."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #135 nested-host fan-out transport boundary and zero src/ runtime edits",
-          "reviewed_code_fingerprint": "d618331810b2e240c42719013c3ae81e9214cb0068ea89426ef513a5765e76dd",
-          "spec_material_hash": "e19f669dab02e07d5945f5ed28a5f14993079ac20978e1d56d55a73e761b40a7"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #135 preserved v0.22.0 API surfaces and v0.169.5 proof controller alignment",
-          "reviewed_code_fingerprint": "d618331810b2e240c42719013c3ae81e9214cb0068ea89426ef513a5765e76dd",
-          "spec_material_hash": "72f945722f652185a88bfc3d64c8222ea8650e917d8d3a3b3621cb10d4621f9d"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Zero src/ security boundary changes; tests/nested_host_fanout_135.rs verifies existing DPoP, scope, revocation, and redaction guarantees",
-          "reviewed_code_fingerprint": "d618331810b2e240c42719013c3ae81e9214cb0068ea89426ef513a5765e76dd",
-          "spec_material_hash": "86fa02b91b03856d7500d8fd52882589bb5d81b6b3a2b2e94e001f55d55dc661"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Add nested-host fan-out transport acceptance fixture (#135)",
+      "title": "Convey exact request integrity to the Dactyl device signer",
       "todo_ids": [
-        "feat_01m8jt5v9739nz9q"
+        "code_01m8thpd75r34azx"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1795928531Z"
+      "updated_at": "1796187353Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:34e6b7137ca038b4d16722265e9eea98d3d2d8b59a6454f2380b8ba9f78d6fb5",
+      "artifact_hash": "sha256:b9afb5ce523d3ba9c339769b90701d22cc827215c54ad4b00f5e6746a855071c",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8JTD1PEF29K5D9XM1YHM38E",
+            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8JTD1PEF29K5D9XM1YHM38E",
+            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
             "kind": "refined",
             "sequence": 3
           }
@@ -238,7 +209,7 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8JTD1PEF29K5D9XM1YHM38E",
+      "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
       "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -246,10 +217,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8JTD1SRMYQJGEFS6S6AT0ZX",
+      "run_id": "branch_01M8THPXWHVRT767T4P54AWSAV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m8jt5v9739nz9q",
+      "task_id": "code_01m8thpd75r34azx",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
