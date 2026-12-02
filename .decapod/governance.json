@@ -270,6 +270,11 @@
       "id": "dactyl-request-integrity-projections-file-6",
       "summary": "Refresh Dactyl request integrity semantics",
       "input_digest": "sha256:b15f612be40992c0cb56bf32b9c6edb593445ed761d97dd2f9acb9a0c4785819"
+    },
+    {
+      "id": "dactyl-request-integrity-projections-file-7",
+      "summary": "Refresh Dactyl request integrity verification",
+      "input_digest": "sha256:9b86927edaf816ca0033202a88e45524c9f126655bf285f62e7d5266b47ec2ba"
     }
   ],
   "intents": {
