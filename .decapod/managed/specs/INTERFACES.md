@@ -1,5 +1,12 @@
 # Interfaces
 
+## Version 1 request integrity
+
+`RequestProofInput::request_integrity` supplies the version, target hash and
+body hash for the optional `decapod_req` claim. The target hash includes the
+canonical URL and its nonempty serialized query. The body hash covers the
+final outbound bytes. The RFC 9449 canonical URL remains query-free.
+
 ## Nested-host fan-out transport acceptance surfaces (issue #135)
 
 - **Preserved `dactyl-db 0.22.0` public API (`src/lib.rs`, `src/connector.rs`, `src/error.rs`)**: Adds no new public runtime symbols or agent-specific wire routes. Verifies existing `StorageContext`, `OperationAttempt`, `RequestProofSigner`, `DatastoreRoute::supabase_rpc(...).with_proof_signer(...)`, `Connection::{read, write_with_attempt, atomic_with_attempt}`, `LogicalConnector::{control_request_with_attempt, reconcile_operation, reconcile_control_attempt}`, `CloudResponseMetadata`, `EffectProvenance`, and `DactylError::operational_disposition_with_context` under nested-host fan-out, cross-host handoff, and adversarial replay/revocation scenarios in `tests/nested_host_fanout_135.rs`.

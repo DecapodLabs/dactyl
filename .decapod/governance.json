@@ -204,6 +204,11 @@
       "id": "dactyl-request-integrity-file-8",
       "summary": "Describe transport-owned request integrity",
       "input_digest": "sha256:c9a2f79d784308aee1ed1fbb9554eb40ef0ffd8cdf6a00c1944c42924a7b32ce"
+    },
+    {
+      "id": "dactyl-request-integrity-file-9",
+      "summary": "Specify the versioned request integrity interface",
+      "input_digest": "sha256:898e463cc5630febfe6886930ed1ea4c8760153ce7ee70fee3554d2be4b97c8c"
     }
   ],
   "intents": {
