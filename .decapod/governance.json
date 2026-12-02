@@ -139,6 +139,11 @@
       "id": "request-integrity-release-CLAUDE.md",
       "summary": "Refresh CLAUDE.md against official Decapod release",
       "input_digest": "sha256:0370c89efd4960be1c0c99adc16b9d5daec9eba86845b3c19d389c2fc4516a1b"
+    },
+    {
+      "id": "request-integrity-release-CODEX.md",
+      "summary": "Refresh CODEX.md against official Decapod release",
+      "input_digest": "sha256:dd10a7917cd85d1082cdcd8cacc8c09fe11c8a905d990a65ae258177ddca3f0d"
     }
   ],
   "intents": {
