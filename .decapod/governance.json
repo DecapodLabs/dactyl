@@ -310,6 +310,11 @@
       "id": "request-integrity-v01717-5",
       "summary": "Refresh .manifest.json for the released proof controller",
       "input_digest": "sha256:4f34a13e61cacc503166ff6d49eede79e3b1c5fe54861b8299b1823027268b5f"
+    },
+    {
+      "id": "gateway-fixture-return-type",
+      "summary": "Name the gateway sequence fixture result for the required lint",
+      "input_digest": "sha256:0037bb065acf83ecff353a1206f4c4a3eb6e3887358ef5533da2af9ab6d8171a"
     }
   ],
   "intents": {
@@ -386,8 +391,20 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9b60eed1d672fca99ccdf9696dbd5c10d929036a1f05dd3090c93d7a28ea0244",
+      "artifact_hash": "sha256:141279afc9e6a66abb16b53c75bfb1cb6f556686fdb2a49d839dd2420310bd24",
       "checks": [
+        {
+          "name": "fixture_result_type_clippy",
+          "status": "passed"
+        },
+        {
+          "name": "linux_filesystem_implements_setgid",
+          "status": "passed"
+        },
+        {
+          "name": "native_contract_clippy_fixture_type",
+          "status": "failed"
+        },
         {
           "name": "no default feature compile",
           "status": "passed"
@@ -401,7 +418,7 @@
           "status": "passed"
         }
       ],
-      "current_phase": "validation",
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
@@ -422,10 +439,17 @@
             "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8THPXWHVRT767T4P54AWSAV",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8THPXWHVRT767T4P54AWSAV": {
@@ -449,6 +473,24 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "tests/supabase_rpc.rs",
+                  "Required Linux diagnostics reported a fixture return type lint and SQLite file mode assertion. The fixture now names the compound result and local locked all-target Clippy passes. A separate same-user Linux probe observed mode 02770 on native tmpfs and 0770 on the shared macOS mount. Exact native validation will keep its snapshot and test temporary files on native Linux storage while retaining diagnostics separately."
+                ],
+                "proof_refs": [
+                  "native_contract_clippy_fixture_type",
+                  "fixture_result_type_clippy",
+                  "linux_filesystem_implements_setgid"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -457,11 +499,14 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Required Linux diagnostics reported a fixture return type lint and SQLite file mode assertion. The fixture now names the compound result and local locked all-target Clippy passes. A separate same-user Linux probe observed mode 02770 on native tmpfs and 0770 on the shared macOS mount. Exact native validation will keep its snapshot and test temporary files on native Linux storage while retaining diagnostics separately.",
         "The captured local wire bytes independently matched the five signer calls on query, batch, control and nonce retries. Strict first-party enforcement and enrolled signing require coordinated release."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
-      "modified_files": [],
+      "modified_files": [
+        "tests/supabase_rpc.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],

@@ -837,13 +837,13 @@ fn burst_250_concurrent_clients_reuse_connections_without_fd_leaks_and_enforce_t
     slow_srv.join().unwrap();
 }
 
-fn gateway_seq_server(
-    responses: Vec<(u16, String, Value)>,
-) -> (
+type GatewaySequenceFixture = (
     String,
     mpsc::Receiver<(String, Vec<u8>)>,
     thread::JoinHandle<()>,
-) {
+);
+
+fn gateway_seq_server(responses: Vec<(u16, String, Value)>) -> GatewaySequenceFixture {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
     let origin = format!("http://{}", listener.local_addr().unwrap());
     let (tx, rx) = mpsc::channel();
