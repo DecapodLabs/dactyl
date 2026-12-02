@@ -159,6 +159,11 @@
       "id": "exact-dactyl-request-refusal-author-4",
       "summary": "Describe the shared request proof error inventory",
       "input_digest": "sha256:710af2a85e932534e139d67772296efe9c1a1e9314c6162ab46a226027b9d321"
+    },
+    {
+      "id": "exact-dactyl-request-refusal-author-5",
+      "summary": "Record exact proof refusal types",
+      "input_digest": "sha256:1c4dc38b8c14d9d8f5e5012c071a263bd6d1f6f78cb35302d19034dde122a05e"
     }
   ],
   "intents": {

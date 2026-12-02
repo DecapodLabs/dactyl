@@ -6,6 +6,8 @@
 body hash for the optional `decapod_req` claim. The target hash includes the
 canonical URL and its nonempty serialized query. The body hash covers the
 final outbound bytes. The RFC 9449 canonical URL remains query-free.
+The exact-proof profile exposes `unsupported_request_proof` as
+`Capability` and `invalid_request_binding` as `Protocol`.
 
 ## Nested-host fan-out transport acceptance surfaces (issue #135)
 
