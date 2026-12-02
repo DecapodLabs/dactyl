@@ -315,6 +315,11 @@
       "id": "gateway-fixture-return-type",
       "summary": "Name the gateway sequence fixture result for the required lint",
       "input_digest": "sha256:0037bb065acf83ecff353a1206f4c4a3eb6e3887358ef5533da2af9ab6d8171a"
+    },
+    {
+      "id": "gateway-fixture-lint-projection-0",
+      "summary": "Refresh gateway evidence in ARCHITECTURE.md",
+      "input_digest": "sha256:040ee80b7b32173ef6ce1c27774f5df7cbb90a128ed4e2c34106ca33cbbbedfa"
     }
   ],
   "intents": {
