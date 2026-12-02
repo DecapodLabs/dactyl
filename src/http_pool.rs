@@ -1037,6 +1037,8 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "refresh_token_already_used" => Some("refresh_token_already_used"),
         "use_dpop_nonce" => Some("use_dpop_nonce"),
         "invalid_dpop_proof" => Some("invalid_dpop_proof"),
+        "invalid_request_binding" => Some("invalid_request_binding"),
+        "unsupported_request_proof" => Some("unsupported_request_proof"),
         "invalid_binding" => Some("invalid_binding"),
         "dpop_proof_required" => Some("dpop_proof_required"),
         "missing_dpop_proof" => Some("missing_dpop_proof"),
@@ -1347,9 +1349,10 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "overage_cap_exhausted"
         | "result_limit_exceeded" => Some(AdapterErrorKind::Quota),
         "rate_limited" => Some(AdapterErrorKind::RateLimited),
-        "provenance_origin_mismatch" | "invalid_context" | "malformed_context" => {
-            Some(AdapterErrorKind::Protocol)
-        }
+        "provenance_origin_mismatch"
+        | "invalid_context"
+        | "malformed_context"
+        | "invalid_request_binding" => Some(AdapterErrorKind::Protocol),
         "invalid_request" | "method_not_allowed" => Some(AdapterErrorKind::InvalidOperation),
         "unsupported_operation"
         | "unsupported_query"
@@ -1357,6 +1360,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "unsupported_codec"
         | "unsupported_schema"
         | "unsupported_rpc"
+        | "unsupported_request_proof"
         | "legacy_endpoint_retired" => Some(AdapterErrorKind::Capability),
         "not_found"
         | "project_not_found"
