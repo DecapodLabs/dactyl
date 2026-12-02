@@ -841,7 +841,7 @@ fn gateway_seq_server(
     responses: Vec<(u16, String, Value)>,
 ) -> (
     String,
-    mpsc::Receiver<(String, Value)>,
+    mpsc::Receiver<(String, Vec<u8>)>,
     thread::JoinHandle<()>,
 ) {
     let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -878,12 +878,8 @@ fn gateway_seq_server(
                 assert!(n > 0);
                 bytes.extend_from_slice(&buf[..n]);
             }
-            let payload = if length == 0 {
-                Value::Null
-            } else {
-                serde_json::from_slice(&bytes[offset..offset + length]).unwrap()
-            };
-            tx.send((headers, payload)).unwrap();
+            tx.send((headers, bytes[offset..offset + length].to_vec()))
+                .unwrap();
             if status == 0 {
                 continue;
             }
@@ -914,15 +910,17 @@ fn rpc_header<'a>(headers: &'a str, name: &str) -> Option<&'a str> {
 
 #[test]
 fn device_gateway_routes_cloud_query_cloud_batch_and_retries_dpop_nonce_once() {
+    use base64::{engine::general_purpose::URL_SAFE_NO_PAD, Engine};
     use dactyl_db::{
         CloudConnector, CloudResponseMetadata, MutationOutcome, OperationKind, RequestProof,
         RequestProofInput, RequestProofSigner, ResourceBudget,
     };
+    use sha2::{Digest, Sha256};
     use std::sync::{Arc, Mutex};
 
     #[derive(Default)]
     struct Signer {
-        calls: Mutex<Vec<(String, Option<String>)>>,
+        calls: Mutex<Vec<(String, String)>>,
         observed: Mutex<Vec<String>>,
         bearer: bool,
     }
@@ -934,9 +932,11 @@ fn device_gateway_routes_cloud_query_cloud_batch_and_retries_dpop_nonce_once() {
             &self,
             input: &RequestProofInput<'_>,
         ) -> Result<RequestProof, dactyl_db::DactylError> {
+            let integrity = input.request_integrity().expect("wire request integrity");
+            assert_eq!(integrity.version(), 1);
             self.calls.lock().unwrap().push((
-                input.canonical_url().to_owned(),
-                input.nonce().map(str::to_owned),
+                integrity.target_sha256().to_owned(),
+                integrity.body_sha256().to_owned(),
             ));
             if self.bearer {
                 return Ok(RequestProof::bearer());
@@ -1032,7 +1032,8 @@ fn device_gateway_routes_cloud_query_cloud_batch_and_retries_dpop_nonce_once() {
     assert_eq!(ctrl_meta.retry_after(), Some("90"));
     assert!(!format!("{ctrl_err} {ctrl_err:?}").contains("raw-cap-detail"));
 
-    let (h1, b1) = rx.recv().unwrap();
+    let (h1, raw1) = rx.recv().unwrap();
+    let b1: Value = serde_json::from_slice(&raw1).unwrap();
     assert!(h1.starts_with("POST /functions/v1/decapod-onboarding/cloud-query "));
     assert_eq!(rpc_header(&h1, "authorization"), Some("DPoP dpc_at_tok"));
     assert_eq!(rpc_header(&h1, "dpop"), Some("proof-none"));
@@ -1040,25 +1041,55 @@ fn device_gateway_routes_cloud_query_cloud_batch_and_retries_dpop_nonce_once() {
     assert!(b1.get("request").is_none());
     assert_eq!(b1["sql"], "SELECT 1 AS ok");
 
-    let (h2, _) = rx.recv().unwrap();
+    let (h2, raw2) = rx.recv().unwrap();
     assert!(h2.starts_with("POST /functions/v1/decapod-onboarding/cloud-query "));
     assert_eq!(rpc_header(&h2, "dpop"), Some("proof-rpc-nonce-1"));
 
-    let (h3, b3) = rx.recv().unwrap();
+    let (h3, raw3) = rx.recv().unwrap();
+    let b3: Value = serde_json::from_slice(&raw3).unwrap();
     assert!(h3.starts_with("POST /functions/v1/decapod-onboarding/cloud-batch "));
     assert_eq!(b3["version"], 1);
     assert!(b3.get("request").is_none());
     assert_eq!(b3["operations"].as_array().unwrap().len(), 2);
 
-    let (h4, b4) = rx.recv().unwrap();
+    let (h4, raw4) = rx.recv().unwrap();
+    let b4: Value = serde_json::from_slice(&raw4).unwrap();
     assert!(h4.starts_with("POST /functions/v1/decapod-onboarding/cloud-control "));
     assert_eq!(rpc_header(&h4, "dpop"), Some("proof-none"));
     assert_eq!(b4["version"], 1);
     assert_eq!(b4["function"], "propodus_repository_access_v1");
 
-    let (h5, _) = rx.recv().unwrap();
+    let (h5, raw5) = rx.recv().unwrap();
     assert!(h5.starts_with("POST /functions/v1/decapod-onboarding/cloud-control "));
     assert_eq!(rpc_header(&h5, "dpop"), Some("proof-ctrl-nonce-1"));
+    assert_eq!(raw1, raw2);
+    assert_eq!(raw4, raw5);
+    let calls = signer.calls.lock().unwrap();
+    assert_eq!(calls.len(), 5);
+    for ((headers, body), (target_digest, body_digest)) in [
+        (&h1, &raw1),
+        (&h2, &raw2),
+        (&h3, &raw3),
+        (&h4, &raw4),
+        (&h5, &raw5),
+    ]
+    .into_iter()
+    .zip(calls.iter())
+    {
+        let target = headers
+            .lines()
+            .next()
+            .unwrap()
+            .split_whitespace()
+            .nth(1)
+            .unwrap();
+        assert_eq!(
+            *target_digest,
+            URL_SAFE_NO_PAD.encode(Sha256::digest(format!("{origin}{target}")))
+        );
+        assert_eq!(*body_digest, URL_SAFE_NO_PAD.encode(Sha256::digest(body)));
+    }
+    drop(calls);
 
     assert_eq!(
         signer.observed.lock().unwrap().as_slice(),

@@ -184,6 +184,11 @@
       "id": "dactyl-request-integrity-file-4",
       "summary": "Prepare exact cloud account and discovery integrity before signing",
       "input_digest": "sha256:34981e2f4090278344c694da79933cb69f9a9c0e7a692614a601455624266619"
+    },
+    {
+      "id": "dactyl-request-integrity-file-5",
+      "summary": "Compare signer digests with requests observed on the wire",
+      "input_digest": "sha256:9cc6cf39ae9fb6bfef0ab64600e5f1d4bcbda7550a6ebb73cca48f71f3d3ab4c"
     }
   ],
   "intents": {
