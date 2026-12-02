@@ -154,6 +154,11 @@
       "id": "request-integrity-release-Dockerfile.decapod",
       "summary": "Refresh Dockerfile.decapod against official Decapod release",
       "input_digest": "sha256:90ddd15a254fb13ce800828c15b384b7a714444618f1a86c97a30e7bdfdf0bce"
+    },
+    {
+      "id": "request-integrity-release-.manifest.json",
+      "summary": "Refresh .manifest.json against official Decapod release",
+      "input_digest": "sha256:fc859114ce23c2a57509383b7ef4d6d99483c60659d30dee0a702570ac7267d6"
     }
   ],
   "intents": {
