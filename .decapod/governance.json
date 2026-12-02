@@ -144,6 +144,11 @@
       "id": "request-integrity-release-interface",
       "summary": "Record the signed invocation contract in the living interface spec",
       "input_digest": "sha256:d8b32d93e7111d3247a8e98acc3a0ea45dcdd43450bc38b2c2273dd1a4ed3baa"
+    },
+    {
+      "id": "request-integrity-release-guide-projection-0",
+      "summary": "Refresh request proof guide in .manifest.json",
+      "input_digest": "sha256:993489ee9ed39c85a429daa8024d8ba82c6e70d56463af09645b4d0cd03c3e2d"
     }
   ],
   "intents": {
@@ -183,6 +188,15 @@
         "Exact native portable publication evidence and independent GitHub release plus crates.io source verification."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Records the current transport-owned digests and retry/fallback contract of the crate release.",
+          "reviewed_code_fingerprint": "6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d",
+          "spec_material_hash": "a2aa95dcb3cf4ed4225cc822a6452ac61e2d8d86d0baad253bb32a71e9a71aa4"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Prepare a crate release for managed request integrity",
@@ -191,7 +205,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796249865Z"
+      "updated_at": "1796253198Z"
     },
     "trajectory": {
       "active_boundaries": [
