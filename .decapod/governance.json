@@ -395,6 +395,11 @@
       "id": "gateway-deadline-projection-4",
       "summary": "Refresh loopback deadline proof in README.md",
       "input_digest": "sha256:055292fadc9b1226eba8dcffce694ffbccb6f8b7e94e952696d570c52d503c1d"
+    },
+    {
+      "id": "gateway-deadline-projection-5",
+      "summary": "Refresh loopback deadline proof in SECURITY.md",
+      "input_digest": "sha256:5b28e6e8919560a9df1951da4cfd610240faf19bfb0dba3b8196dc670f32e23a"
     }
   ],
   "intents": {
