@@ -375,6 +375,11 @@
       "id": "gateway-deadline-projection-0",
       "summary": "Refresh loopback deadline proof in ARCHITECTURE.md",
       "input_digest": "sha256:077284093295f051a64141a49cebf484ac6dc94a617216eaacc25f3e546bea23"
+    },
+    {
+      "id": "gateway-deadline-projection-1",
+      "summary": "Refresh loopback deadline proof in INTENT.md",
+      "input_digest": "sha256:1e1df21db10ecc5ee545c2f601ae748457c4213323b8d968fcbe814b08557776"
     }
   ],
   "intents": {
