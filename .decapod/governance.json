@@ -259,6 +259,11 @@
       "id": "exact-dactyl-request-refusal-converged-projection-6",
       "summary": "Refresh request proof refusal proof in SEMANTICS.md",
       "input_digest": "sha256:98b920b69e7beecce135b9de7e0c96ea4ed1ef9f74d290c16e4ccced10024662"
+    },
+    {
+      "id": "exact-dactyl-request-refusal-converged-projection-7",
+      "summary": "Refresh request proof refusal proof in VALIDATION.md",
+      "input_digest": "sha256:6215d90827cb6d0cd167171aa0a6d1ebadcf69ac9e15d968ffd5411aaa758a77"
     }
   ],
   "intents": {
