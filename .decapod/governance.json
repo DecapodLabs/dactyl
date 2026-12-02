@@ -194,6 +194,11 @@
       "id": "exact-dactyl-request-refusal-projection-3",
       "summary": "Refresh request proof refusal proof in OPERATIONS.md",
       "input_digest": "sha256:30216db0cb2c8dabe89bbd4181581fe1b173ca86a931ae67a0e2d06631dacd44"
+    },
+    {
+      "id": "exact-dactyl-request-refusal-projection-4",
+      "summary": "Refresh request proof refusal proof in README.md",
+      "input_digest": "sha256:54e83205abda579b021d87791f6e028b5ac7f37e94e8703470a03e919de3d627"
     }
   ],
   "intents": {
