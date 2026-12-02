@@ -124,6 +124,17 @@
     "base_commit": "e2340962bd94a189a1ed32e63d4380b125a46db4",
     "target_base": "origin/main"
   },
+  "claims": {
+    "signer-request-integrity": {
+      "statement": "The transport supplies the device signer with version 1 digests of the final URL and body and preserves those digests during the authorized nonce retry.",
+      "falsifier": "A request observed on the wire differs from its signed target or body digest, or a retry changes either digest.",
+      "status": "supported",
+      "proof_refs": [
+        "src/http_pool.rs::pool_tests::request_integrity_preserves_serialized_query_and_ignores_empty_query",
+        "tests/supabase_rpc.rs::device_gateway_routes_cloud_query_cloud_batch_and_retries_dpop_nonce_once"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "request-integrity-plan",
@@ -219,6 +230,11 @@
       "id": "dactyl-request-integrity-file-11",
       "summary": "Describe exact wire and nonce-retry verification",
       "input_digest": "sha256:8243aacb4474c68eab7adade6df54bcf8a50cd29c4b58541de0c88758d8eea10"
+    },
+    {
+      "id": "request-integrity-proof-review",
+      "summary": "Record raw wire, retry and compatibility proof for the caller device signer",
+      "input_digest": "sha256:d230a63a4e264841eea210bb9d5d7e462e4d8be2436938831e9eb98e350dd937"
     }
   ],
   "intents": {
@@ -258,6 +274,29 @@
         "RFC 9449 htu remains query-free. Version 1 preserves query spelling and order, hashes exact outbound body bytes, and reuses the same digests when a correct pre-execution nonce challenge requires a fresh proof."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Body and target digests are owned by the prepared transport request and preserved on retry.",
+          "reviewed_code_fingerprint": "09f6750d90154732139e460b78041aa33f7bca24213a6f42e50eb9ae0d84d24d",
+          "spec_material_hash": "f4b54434254dfdd9cbd422fac2462fe84a1f43e2bb368bb86da41584720b2a8a"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Versioned metadata is exposed without changing the existing constructor or query-free canonical URL.",
+          "reviewed_code_fingerprint": "09f6750d90154732139e460b78041aa33f7bca24213a6f42e50eb9ae0d84d24d",
+          "spec_material_hash": "468fa32639d59cbe703f89ec53bb26ac5d193f112e581c490464ab170c2700de"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Preserves caller device-key custody and keeps raw query and payload out of the binding metadata.",
+          "reviewed_code_fingerprint": "09f6750d90154732139e460b78041aa33f7bca24213a6f42e50eb9ae0d84d24d",
+          "spec_material_hash": "0e2e1ca5bc4d3178f2dcc0199bf3b3bd66e3254958663b1a6730a2c508fed447"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Convey exact request integrity to the Dactyl device signer",
@@ -266,15 +305,28 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796187353Z"
+      "updated_at": "1796187650Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b9afb5ce523d3ba9c339769b90701d22cc827215c54ad4b00f5e6746a855071c",
-      "checks": [],
-      "current_phase": "intent",
+      "artifact_hash": "sha256:9b60eed1d672fca99ccdf9696dbd5c10d929036a1f05dd3090c93d7a28ea0244",
+      "checks": [
+        {
+          "name": "no default feature compile",
+          "status": "passed"
+        },
+        {
+          "name": "target serialization and empty query",
+          "status": "passed"
+        },
+        {
+          "name": "wire body and nonce retry digest",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "validation",
       "custody": {
         "events": [
           {
@@ -288,16 +340,50 @@
             "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M8THPXWHVRT767T4P54AWSAV",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M8THPXWHVRT767T4P54AWSAV": {
+            "evidence_only": true,
+            "id": "branch_01M8THPXWHVRT767T4P54AWSAV",
+            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
+            "steps": [
+              {
+                "action": "validation",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "The captured local wire bytes independently matched the five signer calls on query, batch, control and nonce retries. Strict first-party enforcement and enrolled signing require coordinated release."
+                ],
+                "proof_refs": [
+                  "target serialization and empty query",
+                  "wire body and nonce retry digest",
+                  "no default feature compile"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "The captured local wire bytes independently matched the five signer calls on query, batch, control and nonce retries. Strict first-party enforcement and enrolled signing require coordinated release."
+      ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
       "modified_files": [],
