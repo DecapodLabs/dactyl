@@ -295,6 +295,11 @@
       "id": "request-integrity-v01717-2",
       "summary": "Refresh CODEX.md for the released proof controller",
       "input_digest": "sha256:13338f8f0584168b8da5f97fc107a9a12894f83467c24dbe16c052433bc61a11"
+    },
+    {
+      "id": "request-integrity-v01717-3",
+      "summary": "Refresh GEMINI.md for the released proof controller",
+      "input_digest": "sha256:72d9557b79689fc4fc5fce0cc282eacf95bac41e148e0821882beee2a5a1e48a"
     }
   ],
   "intents": {
