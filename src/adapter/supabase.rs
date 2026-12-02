@@ -16,7 +16,8 @@ use crate::budget::{
 };
 use crate::connector::{
     validate_dpop_nonce, AuthScheme, CloudResponseMetadata, EffectProvenance, ExecutionPhase,
-    ObservationSource, OperationAttempt, RecoveryActionCategory, RequestProofSigner,
+    ObservationSource, OperationAttempt, RecoveryActionCategory, RequestProofIntegrity,
+    RequestProofSigner,
 };
 use crate::contract::{
     AccessMode, AtomicResult, GeneratedKey, OpenOptions, Operation, OperationKind, OperationResult,
@@ -27,8 +28,8 @@ use crate::http_pool::{
     acquire_client, allowlisted_cloud_code, bind_response_provenance, build_attempt_headers,
     build_auth_headers, canonical_url, cloud_error_kind_for_code, effective_auth_scheme,
     extract_error_recovery, extract_response_metadata, has_dpop_nonce_challenge, in_tokio_runtime,
-    read_bounded_body_async, with_dpop_nonce_retry, with_dpop_nonce_retry_async, AsyncBodyError,
-    AuthHeaders, HttpOutcome, ProvenanceCheckContext, SharedHttpClient,
+    read_bounded_body_async, request_integrity, with_dpop_nonce_retry, with_dpop_nonce_retry_async,
+    AsyncBodyError, AuthHeaders, HttpOutcome, ProvenanceCheckContext, SharedHttpClient,
 };
 use crate::inspection::ScanOutcome;
 use crate::rows::{Parameter, Row, Rows};
@@ -139,6 +140,7 @@ struct PreparedControlRequest {
     expected_origin: reqwest::Url,
     endpoint: String,
     canonical: String,
+    integrity: RequestProofIntegrity,
     auth_header: reqwest::header::HeaderValue,
     dpop_header: Option<reqwest::header::HeaderValue>,
     body: Vec<u8>,
@@ -286,11 +288,21 @@ fn prepare_control_request(
         Ok(c) => c,
         Err(err) => return Err(record_preflight(err, metadata_out, None)),
     };
-    let (auth_header, dpop_header) =
-        match build_auth_headers("POST", &canonical, token, proof_signer, dpop_nonce) {
-            Ok(pair) => pair,
-            Err(err) => return Err(record_preflight(err, metadata_out, None)),
-        };
+    let integrity = match request_integrity(&canonical, &endpoint, &body) {
+        Ok(integrity) => integrity,
+        Err(err) => return Err(record_preflight(err, metadata_out, None)),
+    };
+    let (auth_header, dpop_header) = match build_auth_headers(
+        "POST",
+        &canonical,
+        token,
+        proof_signer,
+        dpop_nonce,
+        &integrity,
+    ) {
+        Ok(pair) => pair,
+        Err(err) => return Err(record_preflight(err, metadata_out, None)),
+    };
     if require_dpop_proof && dpop_header.is_none() {
         return Err(record_preflight(
             DactylError::adapter_with_code(
@@ -329,6 +341,7 @@ fn prepare_control_request(
         expected_origin: origin,
         endpoint,
         canonical,
+        integrity,
         auth_header,
         dpop_header,
         body,
@@ -402,6 +415,7 @@ pub(crate) fn control_request_with_auth_and_attempt(
             expected_origin: prepared.expected_origin,
             endpoint: prepared.endpoint,
             canonical: prepared.canonical,
+            integrity: prepared.integrity,
             auth_header: prepared.auth_header,
             dpop_header: prepared.dpop_header,
             body: prepared.body,
@@ -472,6 +486,7 @@ pub(crate) async fn control_request_with_auth_and_attempt_async(
         expected_origin: prepared.expected_origin,
         endpoint: prepared.endpoint,
         canonical: prepared.canonical,
+        integrity: prepared.integrity,
         auth_header: prepared.auth_header,
         dpop_header: prepared.dpop_header,
         body: prepared.body,
@@ -654,12 +669,15 @@ impl SupabaseAdapter {
         let endpoint = format!("{}{path}", self.endpoint);
         let canonical = canonical_url(&endpoint)
             .map_err(|err| self.record_preflight(err, operation_kind, attempt, metadata_out))?;
+        let integrity = request_integrity(&canonical, &endpoint, &body)
+            .map_err(|err| self.record_preflight(err, operation_kind, attempt, metadata_out))?;
         let (auth_header, dpop_header) = build_auth_headers(
             "POST",
             &canonical,
             &self.token,
             self.proof_signer.as_ref(),
             self.dpop_nonce.as_deref(),
+            &integrity,
         )
         .map_err(|err| self.record_preflight(err, operation_kind, attempt, metadata_out))?;
         if self.device_gateway && dpop_header.is_none() {
@@ -681,6 +699,7 @@ impl SupabaseAdapter {
             expected_origin: self.expected_origin.clone(),
             endpoint,
             canonical,
+            integrity,
             auth_header,
             dpop_header,
             body,
@@ -895,6 +914,7 @@ struct RequestExecutionContext {
     expected_origin: reqwest::Url,
     endpoint: String,
     canonical: String,
+    integrity: RequestProofIntegrity,
     auth_header: reqwest::header::HeaderValue,
     dpop_header: Option<reqwest::header::HeaderValue>,
     body: Vec<u8>,
@@ -1471,6 +1491,7 @@ fn send_request<T: for<'de> Deserialize<'de>>(
     let (outcome, _) = with_dpop_nonce_retry(
         "POST",
         &ctx.canonical,
+        &ctx.integrity,
         ctx.proof_signer.as_ref(),
         auth,
         false,
@@ -1515,6 +1536,7 @@ async fn send_request_async<T: for<'de> Deserialize<'de>>(
     let (outcome, _) = with_dpop_nonce_retry_async(
         "POST",
         &ctx.canonical,
+        &ctx.integrity,
         ctx.proof_signer.as_ref(),
         auth,
         false,

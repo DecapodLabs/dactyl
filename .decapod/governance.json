@@ -174,6 +174,11 @@
       "id": "dactyl-request-integrity-file-2",
       "summary": "Compute exact request digests and preserve them on nonce retry",
       "input_digest": "sha256:260022477ba5cae83caa0f266645a34d4fe8768e360bfb1c9b5cdeb02bd1008a"
+    },
+    {
+      "id": "dactyl-request-integrity-file-3",
+      "summary": "Bind signer input to the serialized native RPC request",
+      "input_digest": "sha256:88e58ed74cedf24dd5f61858d8011bc9fda76e3eb6d5b20c5dc3954a466d7bff"
     }
   ],
   "intents": {
