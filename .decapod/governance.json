@@ -129,6 +129,11 @@
       "id": "request-integrity-plan",
       "summary": "Record caller-owned exact request proof transport plan",
       "input_digest": "sha256:cf4dad11b80e132f6d03173ecf95a44c3c81022d0364d66c79ec548c41b0988f"
+    },
+    {
+      "id": "request-integrity-release-AGENTS.md",
+      "summary": "Refresh AGENTS.md against official Decapod release",
+      "input_digest": "sha256:d898a29dc04f856adb7876eb24bcc6aaf9aea83651430d852ade6cd57fd5ae60"
     }
   ],
   "intents": {
