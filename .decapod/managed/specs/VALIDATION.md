@@ -5,6 +5,8 @@
 The HTTP fixture compares the signer's digests to the raw target and body
 the server received. It covers query, batch, control, and nonce retry. The
 target fixture checks duplicate parameters, escaped octets and empty queries.
+The two connector fixtures confirm the fixed proof refusal codes, typed
+failure, redacted response text, and no second signed control request.
 
 ## Nested-host fan-out transport acceptance suite (issue #135)
 
