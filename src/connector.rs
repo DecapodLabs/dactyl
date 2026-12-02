@@ -138,6 +138,7 @@ pub struct RequestProofInput<'a> {
     canonical_url: &'a str,
     access_token_sha256: Option<&'a str>,
     nonce: Option<&'a str>,
+    request_integrity: Option<&'a RequestProofIntegrity>,
 }
 
 impl std::fmt::Debug for RequestProofInput<'_> {
@@ -150,6 +151,7 @@ impl std::fmt::Debug for RequestProofInput<'_> {
                 &self.access_token_sha256.is_some(),
             )
             .field("has_nonce", &self.nonce.is_some())
+            .field("has_request_integrity", &self.request_integrity.is_some())
             .finish()
     }
 }
@@ -166,6 +168,7 @@ impl<'a> RequestProofInput<'a> {
             canonical_url,
             access_token_sha256,
             nonce,
+            request_integrity: None,
         }
     }
 
@@ -183,6 +186,49 @@ impl<'a> RequestProofInput<'a> {
 
     pub fn nonce(&self) -> Option<&str> {
         self.nonce
+    }
+
+    /// Digests for the `decapod_req` claim when the transport owns the final request.
+    pub fn request_integrity(&self) -> Option<&RequestProofIntegrity> {
+        self.request_integrity
+    }
+
+    #[cfg(feature = "supabase")]
+    pub(crate) fn with_request_integrity(mut self, integrity: &'a RequestProofIntegrity) -> Self {
+        self.request_integrity = Some(integrity);
+        self
+    }
+}
+
+/// Bounded values for the versioned request integrity claim. Neither the query
+/// string nor the request body is passed to the signer.
+#[derive(Clone)]
+pub struct RequestProofIntegrity {
+    target_sha256: String,
+    body_sha256: String,
+}
+
+impl RequestProofIntegrity {
+    #[cfg(feature = "supabase")]
+    pub(crate) fn version_1(target_sha256: String, body_sha256: String) -> Self {
+        Self {
+            target_sha256,
+            body_sha256,
+        }
+    }
+
+    pub fn version(&self) -> u8 {
+        1
+    }
+
+    /// Base64url SHA-256 digest of the canonical target and its serialized query.
+    pub fn target_sha256(&self) -> &str {
+        &self.target_sha256
+    }
+
+    /// Base64url SHA-256 digest of the exact outbound body, including an empty body.
+    pub fn body_sha256(&self) -> &str {
+        &self.body_sha256
     }
 }
 
