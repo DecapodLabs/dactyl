@@ -179,6 +179,11 @@
       "id": "exact-dactyl-request-refusal-projection-0",
       "summary": "Refresh request proof refusal proof in ARCHITECTURE.md",
       "input_digest": "sha256:a673261d2a9a63006965561fbdad99abcc3d74848ea00f489bd877d489188475"
+    },
+    {
+      "id": "exact-dactyl-request-refusal-projection-1",
+      "summary": "Refresh request proof refusal proof in INTENT.md",
+      "input_digest": "sha256:be6c59bdc5d3be1a9bf0f52cd3f69db1d8a54043eaa20f68346250de6e36b3f7"
     }
   ],
   "intents": {
