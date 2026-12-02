@@ -305,6 +305,11 @@
       "id": "request-integrity-v01717-4",
       "summary": "Refresh Dockerfile.decapod for the released proof controller",
       "input_digest": "sha256:164209dc635985d1d6f1acc8839f2985229e207e124c65e958f83c60e176184d"
+    },
+    {
+      "id": "request-integrity-v01717-5",
+      "summary": "Refresh .manifest.json for the released proof controller",
+      "input_digest": "sha256:4f34a13e61cacc503166ff6d49eede79e3b1c5fe54861b8299b1823027268b5f"
     }
   ],
   "intents": {
