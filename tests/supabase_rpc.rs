@@ -1193,10 +1193,16 @@ fn device_gateway_routes_cloud_query_cloud_batch_and_retries_dpop_nonce_once() {
     rx.recv().unwrap();
     srv.join().unwrap();
 
-    // New Wave 2 + #138 commercial/tenant safe codes propagate through SupabaseRpc errors.
+    // Fixed commercial, tenant and request-proof codes survive redaction.
     for (status, code, kind) in [
         (403, "provider_disabled", AdapterErrorKind::Authorization),
         (401, "device_key_expired", AdapterErrorKind::Authentication),
+        (
+            401,
+            "unsupported_request_proof",
+            AdapterErrorKind::Capability,
+        ),
+        (401, "invalid_request_binding", AdapterErrorKind::Protocol),
         (429, "quota_exceeded", AdapterErrorKind::Quota),
         (402, "payment_required", AdapterErrorKind::Authorization),
         (

@@ -144,6 +144,11 @@
       "id": "exact-dactyl-request-refusal-author-1",
       "summary": "Exercise typed exact proof control refusals",
       "input_digest": "sha256:adeea68334f3516989b5342089507067db3ea0bab2c7de3a5ffdd900dc69baa5"
+    },
+    {
+      "id": "exact-dactyl-request-refusal-author-2",
+      "summary": "Exercise exact proof refusals through Supabase RPC",
+      "input_digest": "sha256:1dff5aa893290ed62b98d1a093475723ffbccaca6fa6eb7a7fbde854eff080a2"
     }
   ],
   "intents": {
