@@ -209,6 +209,11 @@
       "id": "dactyl-request-integrity-file-9",
       "summary": "Specify the versioned request integrity interface",
       "input_digest": "sha256:898e463cc5630febfe6886930ed1ea4c8760153ce7ee70fee3554d2be4b97c8c"
+    },
+    {
+      "id": "dactyl-request-integrity-file-10",
+      "summary": "Document integrity input redaction and key custody",
+      "input_digest": "sha256:3f8afbce0ffeb269f00588ec5398b46d320b928f34f438363a5839036d231b19"
     }
   ],
   "intents": {

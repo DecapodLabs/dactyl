@@ -1,5 +1,11 @@
 # Security
 
+## Request integrity and device key custody
+
+The signer receives bounded digests and retains custody of the device key.
+Dactyl preserves existing token and nonce redaction and keeps raw query and
+body contents out of the integrity inputs and their debug output.
+
 ## Least-privilege local database maintenance opt-in (Decapod #1568)
 
 - **Narrow capability boundary (`.decapod/config.toml`)**: `[governance.db_maintenance]` sets `enabled = true` exclusively for the six non-destructive/bounded capabilities (`db.inspect`, `db.verify`, `db.lock.diagnose`, `db.lock.retry`, `db.lock.release_own`, `db.backup`) while omitting `db.recover`. Policy resolution remains anchored to the accepted canonical base branch so unmerged worktrees cannot self-elevate maintenance permissions, and no raw SQL, vacuum, or restore surfaces are enabled.
