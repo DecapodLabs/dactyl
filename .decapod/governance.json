@@ -245,6 +245,11 @@
       "id": "dactyl-request-integrity-projections-file-1",
       "summary": "Refresh Dactyl request integrity intent",
       "input_digest": "sha256:0d320941d7cfabd1da15cd8f98395601b4a6fcbfd0c7f0baed2dca76fe32b6a8"
+    },
+    {
+      "id": "dactyl-request-integrity-projections-file-2",
+      "summary": "Refresh Dactyl request integrity interface",
+      "input_digest": "sha256:704164300e582c5953df04fa807ede88016661cfad0464646b9d8ce855a856ba"
     }
   ],
   "intents": {
