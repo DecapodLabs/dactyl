@@ -350,6 +350,11 @@
       "id": "gateway-fixture-lint-projection-6",
       "summary": "Refresh gateway evidence in SEMANTICS.md",
       "input_digest": "sha256:e2c4b7ea016014b872f4c06b3c035360eb5e2003c0563e85b3c6e7d8137204ce"
+    },
+    {
+      "id": "gateway-fixture-lint-projection-7",
+      "summary": "Refresh gateway evidence in VALIDATION.md",
+      "input_digest": "sha256:d1c7d675989a54ad367fc6d0cf35a78cfba30ae2b79ca9d0f1cb3824c57bb8a3"
     }
   ],
   "intents": {
