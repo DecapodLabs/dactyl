@@ -134,6 +134,11 @@
       "id": "request-integrity-release-AGENTS.md",
       "summary": "Refresh AGENTS.md against official Decapod release",
       "input_digest": "sha256:d898a29dc04f856adb7876eb24bcc6aaf9aea83651430d852ade6cd57fd5ae60"
+    },
+    {
+      "id": "request-integrity-release-CLAUDE.md",
+      "summary": "Refresh CLAUDE.md against official Decapod release",
+      "input_digest": "sha256:0370c89efd4960be1c0c99adc16b9d5daec9eba86845b3c19d389c2fc4516a1b"
     }
   ],
   "intents": {
