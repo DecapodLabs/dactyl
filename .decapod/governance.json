@@ -144,6 +144,11 @@
       "id": "request-integrity-release-CODEX.md",
       "summary": "Refresh CODEX.md against official Decapod release",
       "input_digest": "sha256:dd10a7917cd85d1082cdcd8cacc8c09fe11c8a905d990a65ae258177ddca3f0d"
+    },
+    {
+      "id": "request-integrity-release-GEMINI.md",
+      "summary": "Refresh GEMINI.md against official Decapod release",
+      "input_digest": "sha256:11dd0d0b2fe4faa5d91a26c355a56ef2c26f1aa95b4b8ee1d286a1dd8f3e8cf6"
     }
   ],
   "intents": {
