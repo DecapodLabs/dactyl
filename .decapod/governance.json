@@ -179,6 +179,11 @@
       "id": "dactyl-request-integrity-file-3",
       "summary": "Bind signer input to the serialized native RPC request",
       "input_digest": "sha256:88e58ed74cedf24dd5f61858d8011bc9fda76e3eb6d5b20c5dc3954a466d7bff"
+    },
+    {
+      "id": "dactyl-request-integrity-file-4",
+      "summary": "Prepare exact cloud account and discovery integrity before signing",
+      "input_digest": "sha256:34981e2f4090278344c694da79933cb69f9a9c0e7a692614a601455624266619"
     }
   ],
   "intents": {

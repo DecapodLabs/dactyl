@@ -12,16 +12,16 @@ use crate::connector::{
     validate_canonical_path_segment, validate_dpop_nonce, validate_opaque_credential,
     AccountOperation, AuthScheme, AuthenticationSecrets, AuthenticationStart,
     CloudResponseMetadata, EffectProvenance, EffectStatus, ExecutionPhase, ObservationSource,
-    OperationAttempt, ReconciliationObservation, RecoveryActionCategory, RequestProofSigner,
-    ScmCredential, UserSession, DEFAULT_CLOUD_ORIGIN, FIRST_PARTY_AUTH_PATH,
+    OperationAttempt, ReconciliationObservation, RecoveryActionCategory, RequestProofIntegrity,
+    RequestProofSigner, ScmCredential, UserSession, DEFAULT_CLOUD_ORIGIN, FIRST_PARTY_AUTH_PATH,
     FIRST_PARTY_REPO_PATH_PREFIX,
 };
 use crate::http_pool::{
     acquire_client, allowlisted_cloud_code, bind_response_provenance, build_attempt_headers,
     build_auth_headers, canonical_url, cloud_error_kind_for_code, effective_auth_scheme,
     extract_error_recovery, extract_response_metadata, has_dpop_nonce_challenge, in_tokio_runtime,
-    read_bounded_body_async, with_dpop_nonce_retry, with_dpop_nonce_retry_async, AsyncBodyError,
-    AuthHeaders, HttpOutcome, ProvenanceCheckContext, SharedHttpClient,
+    read_bounded_body_async, request_integrity, with_dpop_nonce_retry, with_dpop_nonce_retry_async,
+    AsyncBodyError, AuthHeaders, HttpOutcome, ProvenanceCheckContext, SharedHttpClient,
 };
 use crate::{
     AdapterErrorKind, DactylError, DatastoreRoute, OperationKind, ResourceBudget, SupabaseRpcConfig,
@@ -1777,6 +1777,7 @@ struct PreparedCloudRequest {
     expected_origin: reqwest::Url,
     endpoint: String,
     canonical: String,
+    integrity: RequestProofIntegrity,
     method_str: String,
     method: reqwest::Method,
     key: Option<reqwest::header::HeaderValue>,
@@ -1874,6 +1875,27 @@ fn prepare_cloud_request(
             return Err(record_preflight(err, metadata_out, None));
         }
     }
+    let body = match body
+        .map(|value| serde_json::to_vec(&value).map_err(|_| protocol("invalid auth request")))
+        .transpose()
+    {
+        Ok(body) => body,
+        Err(err) => return Err(record_preflight(err, metadata_out, None)),
+    };
+    if body
+        .as_ref()
+        .is_some_and(|bytes| bytes.len() as u64 > BODY_LIMIT)
+    {
+        return Err(record_preflight(
+            protocol("auth request exceeds body limit"),
+            metadata_out,
+            None,
+        ));
+    }
+    let integrity = match request_integrity(&canonical, &endpoint, body.as_deref().unwrap_or(&[])) {
+        Ok(integrity) => integrity,
+        Err(err) => return Err(record_preflight(err, metadata_out, None)),
+    };
     let (auth_header, dpop_header) = match bearer {
         Some(value) => {
             if let Err(err) = opaque(value) {
@@ -1896,6 +1918,7 @@ fn prepare_cloud_request(
                 value,
                 auth_policy.proof_signer,
                 dpop_nonce,
+                &integrity,
             ) {
                 Ok(pair) => pair,
                 Err(err) => return Err(record_preflight(err, metadata_out, None)),
@@ -1953,20 +1976,6 @@ fn prepare_cloud_request(
         Ok(scm) => scm,
         Err(err) => return Err(record_preflight(err, metadata_out, auth_scheme)),
     };
-    let body = match body
-        .map(|v| serde_json::to_vec(&v).map_err(|_| protocol("invalid auth request")))
-        .transpose()
-    {
-        Ok(body) => body,
-        Err(err) => return Err(record_preflight(err, metadata_out, auth_scheme)),
-    };
-    if body.as_ref().is_some_and(|v| v.len() as u64 > BODY_LIMIT) {
-        return Err(record_preflight(
-            protocol("auth request exceeds body limit"),
-            metadata_out,
-            auth_scheme,
-        ));
-    }
     let body_for_digest = if observation_source == ObservationSource::ServerReadback {
         None
     } else {
@@ -1982,6 +1991,7 @@ fn prepare_cloud_request(
         expected_origin,
         endpoint,
         canonical,
+        integrity,
         method_str,
         method,
         key,
@@ -2672,6 +2682,7 @@ fn request<T: for<'de> Deserialize<'de> + Send + 'static>(
         let (outcome, _) = with_dpop_nonce_retry(
             &prepared.method_str,
             &prepared.canonical,
+            &prepared.integrity,
             proof_signer.as_ref(),
             auth,
             managed_bearer_proof,
@@ -2773,6 +2784,7 @@ async fn request_async<T: for<'de> Deserialize<'de> + Send + 'static>(
     let (outcome, _) = with_dpop_nonce_retry_async(
         &method_str,
         &canonical,
+        &prepared.integrity,
         proof_signer.as_ref(),
         auth,
         managed_bearer_proof,
