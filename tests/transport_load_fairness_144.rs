@@ -1117,27 +1117,40 @@ async fn deadlines_cover_queue_plus_execution_and_presend_timeouts_stay_not_atte
     };
 
     let _gate = TEST_SUITE_GATE.lock().await;
-    let (origin, stats) = spawn_instrumented_server(32, |_head, target, _body| async move {
-        tokio::time::sleep(Duration::from_millis(90)).await;
-        if target.starts_with("POST /query") {
-            ServerAction::Json {
-                status: 200,
-                keep_alive: true,
-                body: serde_json::to_vec(&serde_json::json!({
-                    "columns": ["ok"],
-                    "rows": [{"ok": 1}],
-                    "affected_rows": 1,
-                    "generated_keys": []
-                }))
-                .unwrap(),
-                seq: None,
-            }
-        } else {
-            ServerAction::Json {
-                status: 200,
-                keep_alive: true,
-                body: serde_json::to_vec(&serde_json::json!({ "status": "ok" })).unwrap(),
-                seq: None,
+    let entered = Arc::new(tokio::sync::Notify::new());
+    let release = Arc::new(tokio::sync::Notify::new());
+    let request_index = AtomicUsize::new(0);
+    let service_time = Duration::from_millis(900);
+    let (origin, stats) = spawn_instrumented_server(32, {
+        let entered = entered.clone();
+        let release = release.clone();
+        move |_head, target, _body| {
+            let index = request_index.fetch_add(1, Ordering::SeqCst);
+            let entered = entered.clone();
+            let release = release.clone();
+            async move {
+                if index < 2 {
+                    entered.notify_one();
+                    release.notified().await;
+                } else {
+                    tokio::time::sleep(service_time).await;
+                }
+                let response = if target.starts_with("POST /query") {
+                    serde_json::json!({
+                        "columns": ["ok"],
+                        "rows": [{"ok": 1}],
+                        "affected_rows": 1,
+                        "generated_keys": []
+                    })
+                } else {
+                    serde_json::json!({ "status": "ok" })
+                };
+                ServerAction::Json {
+                    status: 200,
+                    keep_alive: true,
+                    body: serde_json::to_vec(&response).unwrap(),
+                    seq: None,
+                }
             }
         }
     })
@@ -1145,14 +1158,16 @@ async fn deadlines_cover_queue_plus_execution_and_presend_timeouts_stay_not_atte
 
     let slow_budget = ResourceBudget::v1()
         .with_http_pool_limits(1, 1, Duration::from_secs(5))
-        .with_request_timeout(Duration::from_millis(500));
+        .with_request_timeout(Duration::from_secs(5));
     let tight_budget = ResourceBudget::v1()
         .with_http_pool_limits(1, 1, Duration::from_secs(5))
-        .with_request_timeout(Duration::from_millis(35));
-    // Queue (~90ms) + execution (~90ms) = ~180ms > combined_budget (135ms)!
+        .with_request_timeout(Duration::from_millis(100));
+    // The response delay fits this budget on its own. The controlled queue wait
+    // makes the combined duration exceed it, with room to observe dispatch.
+    let queue_time = Duration::from_millis(550);
     let combined_budget = ResourceBudget::v1()
         .with_http_pool_limits(1, 1, Duration::from_secs(5))
-        .with_request_timeout(Duration::from_millis(135));
+        .with_request_timeout(Duration::from_millis(1200));
 
     let ctx = StorageContext::new(1, serde_json::json!({"org_id": "deadline"})).unwrap();
     let holder = Connection::open_with_budget(
@@ -1201,14 +1216,16 @@ async fn deadlines_cover_queue_plus_execution_and_presend_timeouts_stay_not_atte
     )
     .unwrap();
 
-    // Hold the single shared slot for ~90ms while all 3 tight-timeout callers queue concurrently.
+    // Keep the single shared slot occupied until all three queued calls finish.
     let hold_task = tokio::spawn(async move {
         holder
             .write_async("UPDATE t SET v = $1", &[Parameter::Integer(1)])
             .await
             .unwrap()
     });
-    tokio::time::sleep(Duration::from_millis(10)).await;
+    tokio::time::timeout(Duration::from_secs(5), entered.notified())
+        .await
+        .unwrap();
 
     // 1. Pre-send queue timeouts across Neon, Supabase, and CloudConnector MUST be NotAttempted.
     let att_supa = OperationAttempt::new("deadline-supa").unwrap();
@@ -1260,14 +1277,14 @@ async fn deadlines_cover_queue_plus_execution_and_presend_timeouts_stay_not_atte
         ObservationSource::LocalPreflight
     );
 
+    release.notify_one();
     hold_task.await.unwrap();
     // Only the holder request reached the server (3 queue timeouts never dispatched!).
     assert_eq!(stats.requests.load(Ordering::SeqCst), 1);
 
     // 2. Combined queue + execution budget proof:
-    // Holder runs 90ms; combined_budget (135ms) enters queue at t=10ms, acquires slot at t=90ms
-    // with ~55ms left, dispatches to server (which takes 90ms), and therefore times out POST-SEND
-    // with MutationOutcome::Uncertain!
+    // The request must reach the server after queueing and then time out
+    // within the original budget.
     let holder2 = Connection::open_with_budget(
         DatastoreRoute::neon(format!("{origin}/sql"), Some("tok".into())),
         OpenOptions {
@@ -1284,11 +1301,18 @@ async fn deadlines_cover_queue_plus_execution_and_presend_timeouts_stay_not_atte
             .await
             .unwrap()
     });
-    tokio::time::sleep(Duration::from_millis(10)).await;
-    let combined_err = neon_combined
-        .write_async("UPDATE t SET v = $1", &[Parameter::Integer(5)])
+    tokio::time::timeout(Duration::from_secs(5), entered.notified())
         .await
-        .unwrap_err();
+        .unwrap();
+    let parameters = [Parameter::Integer(5)];
+    let (combined, ()) = tokio::join!(
+        neon_combined.write_async("UPDATE t SET v = $1", &parameters),
+        async {
+            tokio::time::sleep(queue_time).await;
+            release.notify_one();
+        },
+    );
+    let combined_err = combined.unwrap_err();
     assert_eq!(combined_err.adapter_kind(), Some(AdapterErrorKind::Timeout));
     assert_eq!(combined_err.mutation_outcome(), MutationOutcome::Uncertain);
     hold2.await.unwrap();

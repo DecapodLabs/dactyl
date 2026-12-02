@@ -365,6 +365,11 @@
       "id": "accept-current-reviewed-wire-specs",
       "summary": "Bind the existing wire contract reviews to the updated test fixture",
       "input_digest": "sha256:7699e35dba214b3d6797603a00d072b295ed67cb5bf2e6690f23c7ae5d35bc4d"
+    },
+    {
+      "id": "synchronize-native-transport-deadline",
+      "summary": "Observe holder acquisition before testing request deadline outcomes",
+      "input_digest": "sha256:71f3e9ed065093fc242ac6f8a32042c595f168decf6f6f60fbace1223aeb4f30"
     }
   ],
   "intents": {
@@ -441,8 +446,12 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:141279afc9e6a66abb16b53c75bfb1cb6f556686fdb2a49d839dd2420310bd24",
+      "artifact_hash": "sha256:d758225ef74c93a6d9fcf300a767bf5c98113edccfadf1786a907c92628486e0",
       "checks": [
+        {
+          "name": "apple_linux_sqlite_fs",
+          "status": "passed"
+        },
         {
           "name": "fixture_result_type_clippy",
           "status": "passed"
@@ -457,6 +466,14 @@
         },
         {
           "name": "no default feature compile",
+          "status": "passed"
+        },
+        {
+          "name": "prior_native_combined_deadline_fixture",
+          "status": "failed"
+        },
+        {
+          "name": "synchronized_loopback_deadline_repeat",
           "status": "passed"
         },
         {
@@ -496,10 +513,17 @@
             "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8THPXWHVRT767T4P54AWSAV",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8THPXWHVRT767T4P54AWSAV": {
@@ -541,6 +565,24 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "tests/transport_load_fairness_144.rs",
+                  "Three native Linux recovery checks passed after the filesystem corrections. The exact aggregate check reached the normal deadline test and observed a presend timeout when a timing assumption about the holder was missed. The corrected regression synchronizes both holder arrivals and keeps predispatch and queued-plus-execution assertions and independent server request counts. Five consecutive focused macOS runs passed. Diagnostic tracked in Dactyl issue 169."
+                ],
+                "proof_refs": [
+                  "apple_linux_sqlite_fs",
+                  "prior_native_combined_deadline_fixture",
+                  "synchronized_loopback_deadline_repeat"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -550,12 +592,14 @@
       "destination": "pull request",
       "evidence": [
         "Required Linux diagnostics reported a fixture return type lint and SQLite file mode assertion. The fixture now names the compound result and local locked all-target Clippy passes. A separate same-user Linux probe observed mode 02770 on native tmpfs and 0770 on the shared macOS mount. Exact native validation will keep its snapshot and test temporary files on native Linux storage while retaining diagnostics separately.",
-        "The captured local wire bytes independently matched the five signer calls on query, batch, control and nonce retries. Strict first-party enforcement and enrolled signing require coordinated release."
+        "The captured local wire bytes independently matched the five signer calls on query, batch, control and nonce retries. Strict first-party enforcement and enrolled signing require coordinated release.",
+        "Three native Linux recovery checks passed after the filesystem corrections. The exact aggregate check reached the normal deadline test and observed a presend timeout when a timing assumption about the holder was missed. The corrected regression synchronizes both holder arrivals and keeps predispatch and queued-plus-execution assertions and independent server request counts. Five consecutive focused macOS runs passed. Diagnostic tracked in Dactyl issue 169."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
       "modified_files": [
-        "tests/supabase_rpc.rs"
+        "tests/supabase_rpc.rs",
+        "tests/transport_load_fairness_144.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
