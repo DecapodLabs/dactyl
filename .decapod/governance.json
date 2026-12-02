@@ -189,6 +189,11 @@
       "id": "dactyl-request-integrity-file-5",
       "summary": "Compare signer digests with requests observed on the wire",
       "input_digest": "sha256:9cc6cf39ae9fb6bfef0ab64600e5f1d4bcbda7550a6ebb73cca48f71f3d3ab4c"
+    },
+    {
+      "id": "dactyl-request-integrity-file-6",
+      "summary": "Document transport-owned request integrity metadata",
+      "input_digest": "sha256:91e47f1606bbc053178299126dc3bdc2e9b2b1028109d12acca6fa6a00c8a92b"
     }
   ],
   "intents": {
