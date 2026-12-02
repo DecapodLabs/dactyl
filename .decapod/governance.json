@@ -164,6 +164,11 @@
       "id": "exact-dactyl-request-refusal-author-5",
       "summary": "Record exact proof refusal types",
       "input_digest": "sha256:1c4dc38b8c14d9d8f5e5012c071a263bd6d1f6f78cb35302d19034dde122a05e"
+    },
+    {
+      "id": "exact-dactyl-request-refusal-author-6",
+      "summary": "Document request proof diagnostic redaction",
+      "input_digest": "sha256:6023f0cd79b919a18f5e8d0242239332c77c2fc0ab02b4e386fba766d0e90ddd"
     }
   ],
   "intents": {

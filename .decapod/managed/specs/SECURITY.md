@@ -5,6 +5,8 @@
 The signer receives bounded digests and retains custody of the device key.
 Dactyl preserves existing token and nonce redaction and keeps raw query and
 body contents out of the integrity inputs and their debug output.
+Only the fixed request proof refusal codes are exposed. The server's
+diagnostic text stays outside connector errors and debug output.
 
 ## Least-privilege local database maintenance opt-in (Decapod #1568)
 
