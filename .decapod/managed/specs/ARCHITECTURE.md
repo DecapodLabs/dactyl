@@ -5,6 +5,8 @@
 The HTTP transport computes the target and body digests before signing and
 holds them with the prepared request. Blocking and async nonce retries
 reuse the same digests when requesting a fresh device proof.
+The Cloud connector and Supabase adapter share the public refusal code
+inventory so a binding failure carries consistent typed transport facts.
 
 ## Nested-host fan-out transport boundary (issue #135)
 
