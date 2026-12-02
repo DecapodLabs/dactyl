@@ -335,6 +335,11 @@
       "id": "gateway-fixture-lint-projection-3",
       "summary": "Refresh gateway evidence in OPERATIONS.md",
       "input_digest": "sha256:3f58441a362ff0db0ad94c0a9990689f9772d2e9e3908797391c40cdba733b55"
+    },
+    {
+      "id": "gateway-fixture-lint-projection-4",
+      "summary": "Refresh gateway evidence in README.md",
+      "input_digest": "sha256:d57a941b107454898d5a89826423fd01695a7e6152c869506ad4edd034536980"
     }
   ],
   "intents": {
