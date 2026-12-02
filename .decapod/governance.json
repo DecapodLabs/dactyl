@@ -285,6 +285,11 @@
       "id": "request-integrity-v01717-0",
       "summary": "Refresh AGENTS.md for the released proof controller",
       "input_digest": "sha256:b4d751388eef1c8cc90567bbf72047526b0652aead58b2cefc6462e832328fcf"
+    },
+    {
+      "id": "request-integrity-v01717-1",
+      "summary": "Refresh CLAUDE.md for the released proof controller",
+      "input_digest": "sha256:909b2ee7cbcf69b982a480bbf4000cc013e1ac012acf1c09e570e5c7c6b01d2d"
     }
   ],
   "intents": {
