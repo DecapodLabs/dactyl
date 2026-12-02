@@ -355,6 +355,11 @@
       "id": "gateway-fixture-lint-projection-7",
       "summary": "Refresh gateway evidence in VALIDATION.md",
       "input_digest": "sha256:d1c7d675989a54ad367fc6d0cf35a78cfba30ae2b79ca9d0f1cb3824c57bb8a3"
+    },
+    {
+      "id": "gateway-fixture-lint-projection-8",
+      "summary": "Refresh gateway evidence in .manifest.json",
+      "input_digest": "sha256:8106b281466856a729c1adb76ace636e75443b70ebbb01c6449dc3ce279642df"
     }
   ],
   "intents": {
