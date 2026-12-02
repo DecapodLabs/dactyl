@@ -27,7 +27,7 @@ use crate::connector::{
     validate_dpop_nonce, validate_provenance_token, AuthScheme, CloudRecoveryFacts,
     CloudResponseMetadata, DecisionOutcome, EffectProvenance, EffectStatus, ExecutionPhase,
     ObservationSource, OperationAttempt, RecoveryActionCategory, RequestProofInput,
-    RequestProofSigner, PROVENANCE_CONTRACT_VERSION,
+    RequestProofIntegrity, RequestProofSigner, PROVENANCE_CONTRACT_VERSION,
 };
 #[cfg(feature = "supabase")]
 use crate::OperationKind;
@@ -603,12 +603,33 @@ pub(crate) fn body_sha256_prefixed(body: &[u8]) -> String {
 }
 
 #[cfg(feature = "supabase")]
+pub(crate) fn request_integrity(
+    canonical: &str,
+    endpoint: &str,
+    body: &[u8],
+) -> Result<RequestProofIntegrity, DactylError> {
+    let url = reqwest::Url::parse(endpoint)
+        .map_err(|_| DactylError::adapter(AdapterErrorKind::Protocol, "invalid request URL"))?;
+    let mut target = Sha256::new();
+    target.update(canonical.as_bytes());
+    if let Some(query) = url.query().filter(|query| !query.is_empty()) {
+        target.update(b"?");
+        target.update(query.as_bytes());
+    }
+    Ok(RequestProofIntegrity::version_1(
+        URL_SAFE_NO_PAD.encode(target.finalize()),
+        URL_SAFE_NO_PAD.encode(Sha256::digest(body)),
+    ))
+}
+
+#[cfg(feature = "supabase")]
 pub(crate) fn build_auth_headers(
     method: &str,
     canonical_url: &str,
     token: &str,
     signer: Option<&Arc<dyn RequestProofSigner>>,
     nonce: Option<&str>,
+    integrity: &RequestProofIntegrity,
 ) -> Result<(HeaderValue, Option<HeaderValue>), DactylError> {
     if let Some(nonce) = nonce {
         validate_dpop_nonce(nonce)?;
@@ -622,7 +643,8 @@ pub(crate) fn build_auth_headers(
         }
         Some(signer) => {
             let ath = access_token_sha256(token);
-            let input = RequestProofInput::new(method, canonical_url, Some(&ath), nonce);
+            let input = RequestProofInput::new(method, canonical_url, Some(&ath), nonce)
+                .with_request_integrity(integrity);
             let proof = signer.sign_request(&input)?;
             match proof.scheme() {
                 AuthScheme::Bearer => {
@@ -840,6 +862,7 @@ fn can_retry_dpop_nonce<T>(first: &HttpOutcome<T>, unauthorized: bool, auth: &Au
 pub(crate) fn with_dpop_nonce_retry<T>(
     method: &str,
     canonical_url: &str,
+    integrity: &RequestProofIntegrity,
     signer: Option<&Arc<dyn RequestProofSigner>>,
     auth: AuthHeaders,
     managed_bearer_proof: bool,
@@ -866,7 +889,7 @@ pub(crate) fn with_dpop_nonce_retry<T>(
     else {
         return (first, false);
     };
-    match build_auth_headers(method, canonical_url, token, signer, Some(nonce)) {
+    match build_auth_headers(method, canonical_url, token, signer, Some(nonce), integrity) {
         Ok((next_auth, Some(proof))) => {
             let retry_auth = if managed_bearer_proof {
                 auth.0
@@ -885,6 +908,7 @@ pub(crate) fn with_dpop_nonce_retry<T>(
 pub(crate) async fn with_dpop_nonce_retry_async<T, F, Fut>(
     method: &str,
     canonical_url: &str,
+    integrity: &RequestProofIntegrity,
     signer: Option<&Arc<dyn RequestProofSigner>>,
     auth: AuthHeaders,
     managed_bearer_proof: bool,
@@ -914,7 +938,7 @@ where
     else {
         return (first, false);
     };
-    match build_auth_headers(method, canonical_url, token, signer, Some(nonce)) {
+    match build_auth_headers(method, canonical_url, token, signer, Some(nonce), integrity) {
         Ok((next_auth, Some(proof))) => {
             let retry_auth = if managed_bearer_proof {
                 auth.0
@@ -2178,6 +2202,29 @@ fn validate_merged_provenance(
 mod pool_tests {
     use super::*;
     use std::future::Future;
+
+    #[cfg(feature = "supabase")]
+    #[test]
+    fn request_integrity_preserves_serialized_query_and_ignores_empty_query() {
+        let target = "https://example.test/device";
+        let endpoint = format!("{target}?a=%2f&a=%2F&x=+");
+        let body = b"{ \"version\": 1 }";
+        let integrity =
+            request_integrity(&canonical_url(&endpoint).unwrap(), &endpoint, body).unwrap();
+        assert_eq!(
+            integrity.target_sha256(),
+            URL_SAFE_NO_PAD.encode(Sha256::digest(endpoint))
+        );
+        assert_eq!(
+            integrity.body_sha256(),
+            URL_SAFE_NO_PAD.encode(Sha256::digest(body))
+        );
+        let empty = request_integrity(target, &format!("{target}?"), &[]).unwrap();
+        assert_eq!(
+            empty.target_sha256(),
+            URL_SAFE_NO_PAD.encode(Sha256::digest(target))
+        );
+    }
 
     static TEST_SERIALIZER: RequestLimit = RequestLimit::new(1);
 

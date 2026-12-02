@@ -1,5 +1,11 @@
 # Validation
 
+## Exact request integrity proof
+
+The HTTP fixture compares the signer's digests to the raw target and body
+the server received. It covers query, batch, control, and nonce retry. The
+target fixture checks duplicate parameters, escaped octets and empty queries.
+
 ## Nested-host fan-out transport acceptance suite (issue #135)
 
 - **`tests/nested_host_fanout_135.rs` (`#135`)**: Executes across all Cargo feature subsets (`--no-default-features`, `--features sqlite`, `--features neon`, `--features supabase`, pairwise, and `--all-features`) to prove:
@@ -366,7 +372,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d618331810b2e240c42719013c3ae81e9214cb0068ea89426ef513a5765e76dd`
+- Repository signal fingerprint: `6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

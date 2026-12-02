@@ -1,5 +1,11 @@
 # Architecture
 
+## Transport-owned request integrity
+
+The HTTP transport computes the target and body digests before signing and
+holds them with the prepared request. Blocking and async nonce retries
+reuse the same digests when requesting a fresh device proof.
+
 ## Nested-host fan-out transport boundary (issue #135)
 
 - **Strict separation of responsibilities (`tests/nested_host_fanout_135.rs`)**: Verifies that Dactyl remains a host-neutral transport and conservative mutation-outcome driver while Propodus owns human/repository admission and Decapod owns governed parent/child task authority. No child-session scheduler, provider-name authentication shortcut, or prompt interpretation exists in `src/`.
@@ -314,7 +320,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d618331810b2e240c42719013c3ae81e9214cb0068ea89426ef513a5765e76dd`
+- Repository signal fingerprint: `6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

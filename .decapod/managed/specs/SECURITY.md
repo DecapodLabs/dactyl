@@ -1,5 +1,11 @@
 # Security
 
+## Request integrity and device key custody
+
+The signer receives bounded digests and retains custody of the device key.
+Dactyl preserves existing token and nonce redaction and keeps raw query and
+body contents out of the integrity inputs and their debug output.
+
 ## Least-privilege local database maintenance opt-in (Decapod #1568)
 
 - **Narrow capability boundary (`.decapod/config.toml`)**: `[governance.db_maintenance]` sets `enabled = true` exclusively for the six non-destructive/bounded capabilities (`db.inspect`, `db.verify`, `db.lock.diagnose`, `db.lock.retry`, `db.lock.release_own`, `db.backup`) while omitting `db.recover`. Policy resolution remains anchored to the accepted canonical base branch so unmerged worktrees cannot self-elevate maintenance permissions, and no raw SQL, vacuum, or restore surfaces are enabled.
@@ -213,7 +219,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `d618331810b2e240c42719013c3ae81e9214cb0068ea89426ef513a5765e76dd`
+- Repository signal fingerprint: `6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

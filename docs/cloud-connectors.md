@@ -65,8 +65,9 @@ synchronous caller-supplied proof-of-possession hook:
    the current access token. By default Dactyl sends `Authorization: Bearer <token>`;
    when a caller attaches a synchronous [`RequestProofSigner`] (via
    `with_proof_signer` on `LogicalConnector`, `CloudConnector`, or
-   `DatastoreRoute`), Dactyl passes `(method, canonical_url, access_token_sha256,
-   optional_nonce)` so the caller can supply fresh RFC 9449 `DPoP` proofs
+   `DatastoreRoute`), Dactyl passes the method, canonical URL, access-token
+   digest, optional nonce, and versioned request integrity digests. The caller
+   can supply fresh RFC 9449 `DPoP` proofs
    (`Authorization: DPoP <token>` + `DPoP: <proof>`) or explicitly select
    `RequestProof::bearer()` compatibility mode. Dactyl never generates keys,
    touches OS keystores, or caches private key material. Server `DPoP-Nonce`
