@@ -1,5 +1,11 @@
 # Intent
 
+## Exact request proof input
+
+Dactyl gives the caller-owned device signer the digests of the target and
+serialized body that the transport sends. A nonce challenge can refresh the
+proof while preserving the bytes and authority of the original request.
+
 ## Nested-host fan-out and host-neutral Cloud transport acceptance (issue #135)
 
 - **Zero runtime product changes in `src/`**: Current released `dactyl-db 0.22.0` (`dc74f72a`) already satisfies the `2026-11-28` host-neutral and nested-host fan-out Cloud pilot transport requirements without introducing agent-specific routing, provider token brokerage, or domain authorization policy inside Dactyl.

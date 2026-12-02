@@ -194,6 +194,11 @@
       "id": "dactyl-request-integrity-file-6",
       "summary": "Document transport-owned request integrity metadata",
       "input_digest": "sha256:91e47f1606bbc053178299126dc3bdc2e9b2b1028109d12acca6fa6a00c8a92b"
+    },
+    {
+      "id": "dactyl-request-integrity-file-7",
+      "summary": "Specify exact device signer input",
+      "input_digest": "sha256:5e2202ccdf89eb798c99c3c946475078f562e0f2816616c02db60c15967f1995"
     }
   ],
   "intents": {
