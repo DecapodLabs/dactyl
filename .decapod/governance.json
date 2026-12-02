@@ -320,6 +320,11 @@
       "id": "gateway-fixture-lint-projection-0",
       "summary": "Refresh gateway evidence in ARCHITECTURE.md",
       "input_digest": "sha256:040ee80b7b32173ef6ce1c27774f5df7cbb90a128ed4e2c34106ca33cbbbedfa"
+    },
+    {
+      "id": "gateway-fixture-lint-projection-1",
+      "summary": "Refresh gateway evidence in INTENT.md",
+      "input_digest": "sha256:059fc22d1573d4abacc7f7b9c07972bf2f515c60842c3a0b3380073678fff999"
     }
   ],
   "intents": {
