@@ -139,6 +139,11 @@
       "id": "exact-request-integrity-release-guide",
       "summary": "Document the signed request contract for the next crate release",
       "input_digest": "sha256:88248a8678cd9fe9eea7c5d3f0a2f655effcac52fd859c16f4784464bc5a6898"
+    },
+    {
+      "id": "request-integrity-release-interface",
+      "summary": "Record the signed invocation contract in the living interface spec",
+      "input_digest": "sha256:d8b32d93e7111d3247a8e98acc3a0ea45dcdd43450bc38b2c2273dd1a4ed3baa"
     }
   ],
   "intents": {
@@ -192,7 +197,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:804847689ee8f95da2c0ca6ae875f3cba9279f581b496a525be0267e0e92a3c1",
+      "artifact_hash": "sha256:a3a31b2926987f89cfb22c9237d09aeee686b470714358f39875295033d8a173",
       "checks": [
         {
           "name": "documented_against_merged_implementation",
@@ -201,6 +206,14 @@
         {
           "name": "executable_diff_empty",
           "status": "passed"
+        },
+        {
+          "name": "guides_match_released_boundaries",
+          "status": "passed"
+        },
+        {
+          "name": "prior_release_documentation_scope",
+          "status": "failed"
         }
       ],
       "current_phase": "implementation",
@@ -224,10 +237,17 @@
             "intent_id": "intent:change_01M8WDA6ZMAEJNGQ80M62DMRBP",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8WDA73BZQB38RERHFA9SJNH",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8WDA6ZMAEJNGQ80M62DMRBP",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8WDA73BZQB38RERHFA9SJNH": {
@@ -251,6 +271,23 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Exact validation required a living specification update for the release-preparation guide. The added interface contract identifies the current signer invocation and final request bytes on nonce retry and route fallback. The accepted crate source and manifests remain identical."
+                ],
+                "proof_refs": [
+                  "prior_release_documentation_scope",
+                  "guides_match_released_boundaries"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -259,11 +296,13 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
+        "Exact validation required a living specification update for the release-preparation guide. The added interface contract identifies the current signer invocation and final request bytes on nonce retry and route fallback. The accepted crate source and manifests remain identical.",
         "Verified the documented request integrity inputs against the exact merged RequestProofInput, RequestProofIntegrity, and request_integrity implementation. The crate source and both manifests are unchanged."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8WDA6ZMAEJNGQ80M62DMRBP",
       "modified_files": [
+        ".decapod/managed/specs/INTERFACES.md",
         "docs/cloud-connectors.md"
       ],
       "next_transitions": [
