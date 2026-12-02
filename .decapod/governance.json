@@ -234,6 +234,11 @@
       "id": "exact-dactyl-request-refusal-converged-projection-1",
       "summary": "Refresh request proof refusal proof in INTENT.md",
       "input_digest": "sha256:0298075a9dc75e11928ebfe4d4a9b17744d4b1e4fccc4552acca47b452257a4d"
+    },
+    {
+      "id": "exact-dactyl-request-refusal-converged-projection-2",
+      "summary": "Refresh request proof refusal proof in INTERFACES.md",
+      "input_digest": "sha256:1d36592d112d75316f6ca4f1811bbd8484f4ceef41707b03294919f920315c7e"
     }
   ],
   "intents": {
