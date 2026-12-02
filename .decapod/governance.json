@@ -280,6 +280,11 @@
       "id": "dactyl-request-integrity-projections-file-8",
       "summary": "Refresh the Dactyl request integrity managed manifest",
       "input_digest": "sha256:e12435336b7298c88cc4fa469c5d5a4d96c14bb41de3a0f1e6267afb3a3bc491"
+    },
+    {
+      "id": "request-integrity-v01717-0",
+      "summary": "Refresh AGENTS.md for the released proof controller",
+      "input_digest": "sha256:b4d751388eef1c8cc90567bbf72047526b0652aead58b2cefc6462e832328fcf"
     }
   ],
   "intents": {
