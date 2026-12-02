@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "e2340962bd94a189a1ed32e63d4380b125a46db4",
+    "accepted_commit": "a8ba0d55339ec846e1148158c45a18a243d7777f",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -120,310 +120,29 @@
     }
   },
   "change": {
-    "id": "change_01M8THPXS8N43C50AS3Z5GKTAV",
-    "base_commit": "e2340962bd94a189a1ed32e63d4380b125a46db4",
+    "id": "change_01M8WDA6ZMAEJNGQ80M62DMRBP",
+    "base_commit": "a8ba0d55339ec846e1148158c45a18a243d7777f",
     "target_base": "origin/main"
   },
   "claims": {
-    "signer-request-integrity": {
-      "statement": "The transport supplies the device signer with version 1 digests of the final URL and body and preserves those digests during the authorized nonce retry.",
-      "falsifier": "A request observed on the wire differs from its signed target or body digest, or a retry changes either digest.",
+    "exact-request-integrity-guide": {
+      "statement": "The public guide describes every transport-owned input needed to sign the accepted exact-request claim.",
+      "falsifier": "The guide instructs signers to recanonicalize request bytes, omit serialized query, or reuse a signature on retry.",
       "status": "supported",
       "proof_refs": [
-        "src/http_pool.rs::pool_tests::request_integrity_preserves_serialized_query_and_ignores_empty_query",
-        "tests/supabase_rpc.rs::device_gateway_routes_cloud_query_cloud_batch_and_retries_dpop_nonce_once"
+        "docs/cloud-connectors.md"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "request-integrity-plan",
-      "summary": "Record caller-owned exact request proof transport plan",
-      "input_digest": "sha256:cf4dad11b80e132f6d03173ecf95a44c3c81022d0364d66c79ec548c41b0988f"
-    },
-    {
-      "id": "request-integrity-release-AGENTS.md",
-      "summary": "Refresh AGENTS.md against official Decapod release",
-      "input_digest": "sha256:d898a29dc04f856adb7876eb24bcc6aaf9aea83651430d852ade6cd57fd5ae60"
-    },
-    {
-      "id": "request-integrity-release-CLAUDE.md",
-      "summary": "Refresh CLAUDE.md against official Decapod release",
-      "input_digest": "sha256:0370c89efd4960be1c0c99adc16b9d5daec9eba86845b3c19d389c2fc4516a1b"
-    },
-    {
-      "id": "request-integrity-release-CODEX.md",
-      "summary": "Refresh CODEX.md against official Decapod release",
-      "input_digest": "sha256:dd10a7917cd85d1082cdcd8cacc8c09fe11c8a905d990a65ae258177ddca3f0d"
-    },
-    {
-      "id": "request-integrity-release-GEMINI.md",
-      "summary": "Refresh GEMINI.md against official Decapod release",
-      "input_digest": "sha256:11dd0d0b2fe4faa5d91a26c355a56ef2c26f1aa95b4b8ee1d286a1dd8f3e8cf6"
-    },
-    {
-      "id": "request-integrity-release-Dockerfile.decapod",
-      "summary": "Refresh Dockerfile.decapod against official Decapod release",
-      "input_digest": "sha256:90ddd15a254fb13ce800828c15b384b7a714444618f1a86c97a30e7bdfdf0bce"
-    },
-    {
-      "id": "request-integrity-release-.manifest.json",
-      "summary": "Refresh .manifest.json against official Decapod release",
-      "input_digest": "sha256:fc859114ce23c2a57509383b7ef4d6d99483c60659d30dee0a702570ac7267d6"
-    },
-    {
-      "id": "dactyl-request-integrity-file-0",
-      "summary": "Expose versioned request digests to the device signer",
-      "input_digest": "sha256:950960d4a617619e06f68befeac4c7cfe398e2b5386b09129cb7fac41f234914"
-    },
-    {
-      "id": "dactyl-request-integrity-file-1",
-      "summary": "Export the device request integrity metadata",
-      "input_digest": "sha256:ce4266b830952b1c1004641805c183f87aa3bf4d9a5f879dbcceff836fa6b906"
-    },
-    {
-      "id": "dactyl-request-integrity-file-2",
-      "summary": "Compute exact request digests and preserve them on nonce retry",
-      "input_digest": "sha256:260022477ba5cae83caa0f266645a34d4fe8768e360bfb1c9b5cdeb02bd1008a"
-    },
-    {
-      "id": "dactyl-request-integrity-file-3",
-      "summary": "Bind signer input to the serialized native RPC request",
-      "input_digest": "sha256:88e58ed74cedf24dd5f61858d8011bc9fda76e3eb6d5b20c5dc3954a466d7bff"
-    },
-    {
-      "id": "dactyl-request-integrity-file-4",
-      "summary": "Prepare exact cloud account and discovery integrity before signing",
-      "input_digest": "sha256:34981e2f4090278344c694da79933cb69f9a9c0e7a692614a601455624266619"
-    },
-    {
-      "id": "dactyl-request-integrity-file-5",
-      "summary": "Compare signer digests with requests observed on the wire",
-      "input_digest": "sha256:9cc6cf39ae9fb6bfef0ab64600e5f1d4bcbda7550a6ebb73cca48f71f3d3ab4c"
-    },
-    {
-      "id": "dactyl-request-integrity-file-6",
-      "summary": "Document transport-owned request integrity metadata",
-      "input_digest": "sha256:91e47f1606bbc053178299126dc3bdc2e9b2b1028109d12acca6fa6a00c8a92b"
-    },
-    {
-      "id": "dactyl-request-integrity-file-7",
-      "summary": "Specify exact device signer input",
-      "input_digest": "sha256:5e2202ccdf89eb798c99c3c946475078f562e0f2816616c02db60c15967f1995"
-    },
-    {
-      "id": "dactyl-request-integrity-file-8",
-      "summary": "Describe transport-owned request integrity",
-      "input_digest": "sha256:c9a2f79d784308aee1ed1fbb9554eb40ef0ffd8cdf6a00c1944c42924a7b32ce"
-    },
-    {
-      "id": "dactyl-request-integrity-file-9",
-      "summary": "Specify the versioned request integrity interface",
-      "input_digest": "sha256:898e463cc5630febfe6886930ed1ea4c8760153ce7ee70fee3554d2be4b97c8c"
-    },
-    {
-      "id": "dactyl-request-integrity-file-10",
-      "summary": "Document integrity input redaction and key custody",
-      "input_digest": "sha256:3f8afbce0ffeb269f00588ec5398b46d320b928f34f438363a5839036d231b19"
-    },
-    {
-      "id": "dactyl-request-integrity-file-11",
-      "summary": "Describe exact wire and nonce-retry verification",
-      "input_digest": "sha256:8243aacb4474c68eab7adade6df54bcf8a50cd29c4b58541de0c88758d8eea10"
-    },
-    {
-      "id": "request-integrity-proof-review",
-      "summary": "Record raw wire, retry and compatibility proof for the caller device signer",
-      "input_digest": "sha256:d230a63a4e264841eea210bb9d5d7e462e4d8be2436938831e9eb98e350dd937"
-    },
-    {
-      "id": "dactyl-request-integrity-projections-file-0",
-      "summary": "Refresh Dactyl request integrity architecture",
-      "input_digest": "sha256:b616502cd80b8bcc33b7ec4731259450667851366e184629a2652dbb27031cdc"
-    },
-    {
-      "id": "dactyl-request-integrity-projections-file-1",
-      "summary": "Refresh Dactyl request integrity intent",
-      "input_digest": "sha256:0d320941d7cfabd1da15cd8f98395601b4a6fcbfd0c7f0baed2dca76fe32b6a8"
-    },
-    {
-      "id": "dactyl-request-integrity-projections-file-2",
-      "summary": "Refresh Dactyl request integrity interface",
-      "input_digest": "sha256:704164300e582c5953df04fa807ede88016661cfad0464646b9d8ce855a856ba"
-    },
-    {
-      "id": "dactyl-request-integrity-projections-file-3",
-      "summary": "Refresh Dactyl request integrity operations",
-      "input_digest": "sha256:0e5936b894505a4e3a4cd1bd1dfaa60f7c82708afcfecd307cb51c24fc7f7165"
-    },
-    {
-      "id": "dactyl-request-integrity-projections-file-4",
-      "summary": "Refresh the Dactyl request integrity spec index",
-      "input_digest": "sha256:7b2e7aaf90529c0a31aa82c5f5b7383022275ff5253df372b1bacec83260ff26"
-    },
-    {
-      "id": "dactyl-request-integrity-projections-file-5",
-      "summary": "Refresh Dactyl request integrity security",
-      "input_digest": "sha256:e12e5cf3bc70e743fb957468bb8f6bdb7882de18529e0c30a008833f887f4fff"
-    },
-    {
-      "id": "dactyl-request-integrity-projections-file-6",
-      "summary": "Refresh Dactyl request integrity semantics",
-      "input_digest": "sha256:b15f612be40992c0cb56bf32b9c6edb593445ed761d97dd2f9acb9a0c4785819"
-    },
-    {
-      "id": "dactyl-request-integrity-projections-file-7",
-      "summary": "Refresh Dactyl request integrity verification",
-      "input_digest": "sha256:9b86927edaf816ca0033202a88e45524c9f126655bf285f62e7d5266b47ec2ba"
-    },
-    {
-      "id": "dactyl-request-integrity-projections-file-8",
-      "summary": "Refresh the Dactyl request integrity managed manifest",
-      "input_digest": "sha256:e12435336b7298c88cc4fa469c5d5a4d96c14bb41de3a0f1e6267afb3a3bc491"
-    },
-    {
-      "id": "request-integrity-v01717-0",
-      "summary": "Refresh AGENTS.md for the released proof controller",
-      "input_digest": "sha256:b4d751388eef1c8cc90567bbf72047526b0652aead58b2cefc6462e832328fcf"
-    },
-    {
-      "id": "request-integrity-v01717-1",
-      "summary": "Refresh CLAUDE.md for the released proof controller",
-      "input_digest": "sha256:909b2ee7cbcf69b982a480bbf4000cc013e1ac012acf1c09e570e5c7c6b01d2d"
-    },
-    {
-      "id": "request-integrity-v01717-2",
-      "summary": "Refresh CODEX.md for the released proof controller",
-      "input_digest": "sha256:13338f8f0584168b8da5f97fc107a9a12894f83467c24dbe16c052433bc61a11"
-    },
-    {
-      "id": "request-integrity-v01717-3",
-      "summary": "Refresh GEMINI.md for the released proof controller",
-      "input_digest": "sha256:72d9557b79689fc4fc5fce0cc282eacf95bac41e148e0821882beee2a5a1e48a"
-    },
-    {
-      "id": "request-integrity-v01717-4",
-      "summary": "Refresh Dockerfile.decapod for the released proof controller",
-      "input_digest": "sha256:164209dc635985d1d6f1acc8839f2985229e207e124c65e958f83c60e176184d"
-    },
-    {
-      "id": "request-integrity-v01717-5",
-      "summary": "Refresh .manifest.json for the released proof controller",
-      "input_digest": "sha256:4f34a13e61cacc503166ff6d49eede79e3b1c5fe54861b8299b1823027268b5f"
-    },
-    {
-      "id": "gateway-fixture-return-type",
-      "summary": "Name the gateway sequence fixture result for the required lint",
-      "input_digest": "sha256:0037bb065acf83ecff353a1206f4c4a3eb6e3887358ef5533da2af9ab6d8171a"
-    },
-    {
-      "id": "gateway-fixture-lint-projection-0",
-      "summary": "Refresh gateway evidence in ARCHITECTURE.md",
-      "input_digest": "sha256:040ee80b7b32173ef6ce1c27774f5df7cbb90a128ed4e2c34106ca33cbbbedfa"
-    },
-    {
-      "id": "gateway-fixture-lint-projection-1",
-      "summary": "Refresh gateway evidence in INTENT.md",
-      "input_digest": "sha256:059fc22d1573d4abacc7f7b9c07972bf2f515c60842c3a0b3380073678fff999"
-    },
-    {
-      "id": "gateway-fixture-lint-projection-2",
-      "summary": "Refresh gateway evidence in INTERFACES.md",
-      "input_digest": "sha256:0ab39bdfc73dbe90dc3990626b9a23ebcd04ef16d8ae4945e8b19fb9419182fe"
-    },
-    {
-      "id": "gateway-fixture-lint-projection-3",
-      "summary": "Refresh gateway evidence in OPERATIONS.md",
-      "input_digest": "sha256:3f58441a362ff0db0ad94c0a9990689f9772d2e9e3908797391c40cdba733b55"
-    },
-    {
-      "id": "gateway-fixture-lint-projection-4",
-      "summary": "Refresh gateway evidence in README.md",
-      "input_digest": "sha256:d57a941b107454898d5a89826423fd01695a7e6152c869506ad4edd034536980"
-    },
-    {
-      "id": "gateway-fixture-lint-projection-5",
-      "summary": "Refresh gateway evidence in SECURITY.md",
-      "input_digest": "sha256:419dcf3c1ef7cbda368970628a8e91546ca28581de34cb2c6255ddca862b8ebd"
-    },
-    {
-      "id": "gateway-fixture-lint-projection-6",
-      "summary": "Refresh gateway evidence in SEMANTICS.md",
-      "input_digest": "sha256:e2c4b7ea016014b872f4c06b3c035360eb5e2003c0563e85b3c6e7d8137204ce"
-    },
-    {
-      "id": "gateway-fixture-lint-projection-7",
-      "summary": "Refresh gateway evidence in VALIDATION.md",
-      "input_digest": "sha256:d1c7d675989a54ad367fc6d0cf35a78cfba30ae2b79ca9d0f1cb3824c57bb8a3"
-    },
-    {
-      "id": "gateway-fixture-lint-projection-8",
-      "summary": "Refresh gateway evidence in .manifest.json",
-      "input_digest": "sha256:8106b281466856a729c1adb76ace636e75443b70ebbb01c6449dc3ce279642df"
-    },
-    {
-      "id": "accept-current-reviewed-wire-specs",
-      "summary": "Bind the existing wire contract reviews to the updated test fixture",
-      "input_digest": "sha256:7699e35dba214b3d6797603a00d072b295ed67cb5bf2e6690f23c7ae5d35bc4d"
-    },
-    {
-      "id": "synchronize-native-transport-deadline",
-      "summary": "Observe holder acquisition before testing request deadline outcomes",
-      "input_digest": "sha256:71f3e9ed065093fc242ac6f8a32042c595f168decf6f6f60fbace1223aeb4f30"
-    },
-    {
-      "id": "gateway-deadline-projection-0",
-      "summary": "Refresh loopback deadline proof in ARCHITECTURE.md",
-      "input_digest": "sha256:077284093295f051a64141a49cebf484ac6dc94a617216eaacc25f3e546bea23"
-    },
-    {
-      "id": "gateway-deadline-projection-1",
-      "summary": "Refresh loopback deadline proof in INTENT.md",
-      "input_digest": "sha256:1e1df21db10ecc5ee545c2f601ae748457c4213323b8d968fcbe814b08557776"
-    },
-    {
-      "id": "gateway-deadline-projection-2",
-      "summary": "Refresh loopback deadline proof in INTERFACES.md",
-      "input_digest": "sha256:70e1d329f09f659ce7c48d46bb2d6f87a90b20c582774c4deea73c6e6178de97"
-    },
-    {
-      "id": "gateway-deadline-projection-3",
-      "summary": "Refresh loopback deadline proof in OPERATIONS.md",
-      "input_digest": "sha256:b54425a22ad9df568fb4f37c9ecb7f83ef5b87ed9b4f45d83faa761b49b0020c"
-    },
-    {
-      "id": "gateway-deadline-projection-4",
-      "summary": "Refresh loopback deadline proof in README.md",
-      "input_digest": "sha256:055292fadc9b1226eba8dcffce694ffbccb6f8b7e94e952696d570c52d503c1d"
-    },
-    {
-      "id": "gateway-deadline-projection-5",
-      "summary": "Refresh loopback deadline proof in SECURITY.md",
-      "input_digest": "sha256:5b28e6e8919560a9df1951da4cfd610240faf19bfb0dba3b8196dc670f32e23a"
-    },
-    {
-      "id": "gateway-deadline-projection-6",
-      "summary": "Refresh loopback deadline proof in SEMANTICS.md",
-      "input_digest": "sha256:1d971148d9df8a28d0a99c7100a6f606305d0c815c4eddd1e8b3564d8411cff8"
-    },
-    {
-      "id": "gateway-deadline-projection-7",
-      "summary": "Refresh loopback deadline proof in VALIDATION.md",
-      "input_digest": "sha256:e11963d928d3a3523e9f02627b5ce0659b78ab8bc8cd8b5c05ecced867bdb76b"
-    },
-    {
-      "id": "gateway-deadline-projection-8",
-      "summary": "Refresh loopback deadline proof in .manifest.json",
-      "input_digest": "sha256:c1ab7c69c413f5eed044a73072fedba43756e9f708206669a1403e92cd929af7"
-    },
-    {
-      "id": "gateway-deadline-source-reviews",
-      "summary": "Record current reviews for the exact request and deadline proof changes",
-      "input_digest": "sha256:01ac20bde8317fb234be9ba36bdb2dcdcbf0090ff6930a390f71b36bc8c54ade"
+      "id": "exact-request-integrity-release-guide",
+      "summary": "Document the signed request contract for the next crate release",
+      "input_digest": "sha256:88248a8678cd9fe9eea7c5d3f0a2f655effcac52fd859c16f4784464bc5a6898"
     }
   ],
   "intents": {
-    "intent:change_01M8THPXS8N43C50AS3Z5GKTAV": {
+    "intent:change_01M8WDA6ZMAEJNGQ80M62DMRBP": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -433,14 +152,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
+      "id": "intent:change_01M8WDA6ZMAEJNGQ80M62DMRBP",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Bind Dactyl signer input to the exact HTTP request for #167\n\nPropodus #312 depends on a transport-owned final request target and body digest, conveyed to the enrolled device signer without exposing keys. Preserve caller API compatibility and use the distinct accepted deployment to enable strict first-party enforcement.",
-      "refined_intent": "Bind Dactyl signer input to the exact HTTP request for #167\n\nPropodus #312 depends on a transport-owned final request target and body digest, conveyed to the enrolled device signer without exposing keys. Preserve caller API compatibility and use the distinct accepted deployment to enable strict first-party enforcement.",
+      "raw_intent": "Prepare the request integrity crate release",
+      "refined_intent": "Prepare the request integrity crate release",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -453,85 +172,34 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Expose versioned target and payload digests of the bounded request transport to the caller-owned enrolled device signer on each send. Preserve existing constructor and wire compatibility before strict consumer deployment.",
+      "intent": "Document the merged request integrity contract and use the existing release-please pipeline to package its unchanged executable behavior for downstream consumers.",
       "phases": [],
       "proof_hooks": [
-        "RFC 9449 htu remains query-free. Version 1 preserves query spelling and order, hashes exact outbound body bytes, and reuses the same digests when a correct pre-execution nonce challenge requires a fresh proof."
+        "Exact native portable publication evidence and independent GitHub release plus crates.io source verification."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves the exact signed request contract and binds it to the corrected deadline regression.",
-          "reviewed_code_fingerprint": "6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d",
-          "spec_material_hash": "f4b54434254dfdd9cbd422fac2462fe84a1f43e2bb368bb86da41584720b2a8a"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Preserves the exact signed request contract and binds it to the corrected deadline regression.",
-          "reviewed_code_fingerprint": "6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d",
-          "spec_material_hash": "468fa32639d59cbe703f89ec53bb26ac5d193f112e581c490464ab170c2700de"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Preserves the exact signed request contract and binds it to the corrected deadline regression.",
-          "reviewed_code_fingerprint": "6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d",
-          "spec_material_hash": "0e2e1ca5bc4d3178f2dcc0199bf3b3bd66e3254958663b1a6730a2c508fed447"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Convey exact request integrity to the Dactyl device signer",
+      "title": "Prepare a crate release for managed request integrity",
       "todo_ids": [
-        "code_01m8thpd75r34azx"
+        "docs_01m8wd9g2j2czgvd"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796245037Z"
+      "updated_at": "1796249865Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:d758225ef74c93a6d9fcf300a767bf5c98113edccfadf1786a907c92628486e0",
+      "artifact_hash": "sha256:804847689ee8f95da2c0ca6ae875f3cba9279f581b496a525be0267e0e92a3c1",
       "checks": [
         {
-          "name": "apple_linux_sqlite_fs",
+          "name": "documented_against_merged_implementation",
           "status": "passed"
         },
         {
-          "name": "fixture_result_type_clippy",
-          "status": "passed"
-        },
-        {
-          "name": "linux_filesystem_implements_setgid",
-          "status": "passed"
-        },
-        {
-          "name": "native_contract_clippy_fixture_type",
-          "status": "failed"
-        },
-        {
-          "name": "no default feature compile",
-          "status": "passed"
-        },
-        {
-          "name": "prior_native_combined_deadline_fixture",
-          "status": "failed"
-        },
-        {
-          "name": "synchronized_loopback_deadline_repeat",
-          "status": "passed"
-        },
-        {
-          "name": "target serialization and empty query",
-          "status": "passed"
-        },
-        {
-          "name": "wire body and nonce retry digest",
+          "name": "executable_diff_empty",
           "status": "passed"
         }
       ],
@@ -540,98 +208,48 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
+            "intent_id": "intent:change_01M8WDA6ZMAEJNGQ80M62DMRBP",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
+            "intent_id": "intent:change_01M8WDA6ZMAEJNGQ80M62DMRBP",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8THPXWHVRT767T4P54AWSAV",
+            "detail": "trajectory:branch_01M8WDA73BZQB38RERHFA9SJNH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
+            "intent_id": "intent:change_01M8WDA6ZMAEJNGQ80M62DMRBP",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8THPXWHVRT767T4P54AWSAV",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8THPXWHVRT767T4P54AWSAV",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 6,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8THPXWHVRT767T4P54AWSAV": {
+          "branch_01M8WDA73BZQB38RERHFA9SJNH": {
             "evidence_only": true,
-            "id": "branch_01M8THPXWHVRT767T4P54AWSAV",
-            "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
+            "id": "branch_01M8WDA73BZQB38RERHFA9SJNH",
+            "intent_id": "intent:change_01M8WDA6ZMAEJNGQ80M62DMRBP",
             "steps": [
               {
-                "action": "validation",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "The captured local wire bytes independently matched the five signer calls on query, batch, control and nonce retries. Strict first-party enforcement and enrolled signing require coordinated release."
+                  "docs/cloud-connectors.md",
+                  "Verified the documented request integrity inputs against the exact merged RequestProofInput, RequestProofIntegrity, and request_integrity implementation. The crate source and both manifests are unchanged."
                 ],
                 "proof_refs": [
-                  "target serialization and empty query",
-                  "wire body and nonce retry digest",
-                  "no default feature compile"
+                  "documented_against_merged_implementation",
+                  "executable_diff_empty"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "implementation",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "tests/supabase_rpc.rs",
-                  "Required Linux diagnostics reported a fixture return type lint and SQLite file mode assertion. The fixture now names the compound result and local locked all-target Clippy passes. A separate same-user Linux probe observed mode 02770 on native tmpfs and 0770 on the shared macOS mount. Exact native validation will keep its snapshot and test temporary files on native Linux storage while retaining diagnostics separately."
-                ],
-                "proof_refs": [
-                  "native_contract_clippy_fixture_type",
-                  "fixture_result_type_clippy",
-                  "linux_filesystem_implements_setgid"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              },
-              {
-                "action": "implementation",
-                "custody_event_id": "event:6",
-                "observations": [
-                  "tests/transport_load_fairness_144.rs",
-                  "Three native Linux recovery checks passed after the filesystem corrections. The exact aggregate check reached the normal deadline test and observed a presend timeout when a timing assumption about the holder was missed. The corrected regression synchronizes both holder arrivals and keeps predispatch and queued-plus-execution assertions and independent server request counts. Five consecutive focused macOS runs passed. Diagnostic tracked in Dactyl issue 169."
-                ],
-                "proof_refs": [
-                  "apple_linux_sqlite_fs",
-                  "prior_native_combined_deadline_fixture",
-                  "synchronized_loopback_deadline_repeat"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
                 "validation_findings": []
               }
             ]
@@ -641,15 +259,12 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Required Linux diagnostics reported a fixture return type lint and SQLite file mode assertion. The fixture now names the compound result and local locked all-target Clippy passes. A separate same-user Linux probe observed mode 02770 on native tmpfs and 0770 on the shared macOS mount. Exact native validation will keep its snapshot and test temporary files on native Linux storage while retaining diagnostics separately.",
-        "The captured local wire bytes independently matched the five signer calls on query, batch, control and nonce retries. Strict first-party enforcement and enrolled signing require coordinated release.",
-        "Three native Linux recovery checks passed after the filesystem corrections. The exact aggregate check reached the normal deadline test and observed a presend timeout when a timing assumption about the holder was missed. The corrected regression synchronizes both holder arrivals and keeps predispatch and queued-plus-execution assertions and independent server request counts. Five consecutive focused macOS runs passed. Diagnostic tracked in Dactyl issue 169."
+        "Verified the documented request integrity inputs against the exact merged RequestProofInput, RequestProofIntegrity, and request_integrity implementation. The crate source and both manifests are unchanged."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8THPXS8N43C50AS3Z5GKTAV",
+      "intent_id": "intent:change_01M8WDA6ZMAEJNGQ80M62DMRBP",
       "modified_files": [
-        "tests/supabase_rpc.rs",
-        "tests/transport_load_fairness_144.rs"
+        "docs/cloud-connectors.md"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -657,10 +272,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8THPXWHVRT767T4P54AWSAV",
+      "run_id": "branch_01M8WDA73BZQB38RERHFA9SJNH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8thpd75r34azx",
+      "task_id": "docs_01m8wd9g2j2czgvd",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
