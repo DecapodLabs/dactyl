@@ -240,6 +240,11 @@
       "id": "dactyl-request-integrity-projections-file-0",
       "summary": "Refresh Dactyl request integrity architecture",
       "input_digest": "sha256:b616502cd80b8bcc33b7ec4731259450667851366e184629a2652dbb27031cdc"
+    },
+    {
+      "id": "dactyl-request-integrity-projections-file-1",
+      "summary": "Refresh Dactyl request integrity intent",
+      "input_digest": "sha256:0d320941d7cfabd1da15cd8f98395601b4a6fcbfd0c7f0baed2dca76fe32b6a8"
     }
   ],
   "intents": {
