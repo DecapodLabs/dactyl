@@ -169,6 +169,11 @@
       "id": "dactyl-request-integrity-file-1",
       "summary": "Export the device request integrity metadata",
       "input_digest": "sha256:ce4266b830952b1c1004641805c183f87aa3bf4d9a5f879dbcceff836fa6b906"
+    },
+    {
+      "id": "dactyl-request-integrity-file-2",
+      "summary": "Compute exact request digests and preserve them on nonce retry",
+      "input_digest": "sha256:260022477ba5cae83caa0f266645a34d4fe8768e360bfb1c9b5cdeb02bd1008a"
     }
   ],
   "intents": {
