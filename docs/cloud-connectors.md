@@ -223,6 +223,12 @@ certified server provenance explicitly establishes `RolledBack`, `NotAttempted`,
 `Refused`. Credential-bearing types redact Debug, and server error bodies are not exposed
 in diagnostics.
 
+The two exact request proof refusals have distinct typed results.
+`unsupported_request_proof` reports a capability mismatch and
+`invalid_request_binding` reports a protocol failure. Both keep the fixed
+code through the Cloud connector and Supabase RPC adapter. A nonce header
+alone does not make either refusal eligible for a second attempt.
+
 Person identity, tenant/project isolation, assigned-seat entitlement and
 revocation are backend policy enforced by Decapod Cloud.
 Linked SCM identity is separate from code-host permission hierarchies. Dactyl
