@@ -6,6 +6,9 @@
 body hash for the optional `decapod_req` claim. The target hash includes the
 canonical URL and its nonempty serialized query. The body hash covers the
 final outbound bytes. The RFC 9449 canonical URL remains query-free.
+The consuming signer takes these values from the current invocation.
+One nonce retry or allowed fallback invokes the signer with the final
+target, body digest and current nonce for that outbound attempt.
 The exact-proof profile exposes `unsupported_request_proof` as
 `Capability` and `invalid_request_binding` as `Protocol`.
 
@@ -369,7 +372,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `69541969aed676b7ba16b0a2ea4cdb441f071f96a33c80a75d555f6ef87bb0a8`
+- Repository signal fingerprint: `6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

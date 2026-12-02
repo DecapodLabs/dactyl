@@ -89,6 +89,15 @@ synchronous caller-supplied proof-of-possession hook:
    tokens go only to the configured origin's token or device-refresh endpoint,
    and session revocation uses managed logout or device revocation.
 
+When managed Cloud requires an exact request proof, build the `decapod_req`
+claim from `RequestProofInput::request_integrity()`. Its version-one values
+come from `version()`, `target_sha256()`, and `body_sha256()`. The target
+digest covers the canonical URL and its serialized nonempty query. The body
+digest covers the exact outbound bytes, including an empty body. Keep the
+query-free `canonical_url()` for the RFC 9449 `htu` claim. Use the values
+from each signer invocation so a nonce retry or route fallback gets its own
+proof. The signer receives digests without the body or query contents.
+
 `UserSession::provider_token` preserves an optional credential returned by the
 sign-in provider and redacts it in Debug. A refresh response may omit it; callers
 own any decision to retain a prior provider credential in private storage.

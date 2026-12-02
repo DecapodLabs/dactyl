@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.22.1](https://github.com/DecapodLabs/dactyl/compare/v0.22.0...v0.22.1) (2026-12-02)
+
+
+### Bug Fixes
+
+* **cloud:** document the exact managed request proof contract ([51c325d](https://github.com/DecapodLabs/dactyl/commit/51c325d42217c92d2b2033a8abfd8eb73884949f))
+* **cloud:** publish the managed request integrity contract ([3c5487c](https://github.com/DecapodLabs/dactyl/commit/3c5487cf8b65b6428a510bf75e40c373d4c8d39f))
+
 ## [0.22.0](https://github.com/DecapodLabs/dactyl/compare/v0.21.0...v0.22.0) (2026-11-28)
 
 

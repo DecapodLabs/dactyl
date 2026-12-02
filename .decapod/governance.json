@@ -219,6 +219,11 @@
       "id": "exact-dactyl-request-refusal-projection-8",
       "summary": "Refresh request proof refusal proof in .manifest.json",
       "input_digest": "sha256:d38d5117db4ddfa92c5cdb425db108e24a4e96750f6292e5377b5169e38a58fc"
+    },
+    {
+      "id": "exact-dactyl-proof-refusals-converge-release",
+      "summary": "Integrate the exact-proof error treatment with the accepted Dactyl 0.22.1 release",
+      "input_digest": "sha256:7fee4da451fa801acadb1ecd592343ddda9642bfa53401e9234b52a3d227cf5a"
     }
   ],
   "intents": {
