@@ -149,6 +149,11 @@
       "id": "request-integrity-release-GEMINI.md",
       "summary": "Refresh GEMINI.md against official Decapod release",
       "input_digest": "sha256:11dd0d0b2fe4faa5d91a26c355a56ef2c26f1aa95b4b8ee1d286a1dd8f3e8cf6"
+    },
+    {
+      "id": "request-integrity-release-Dockerfile.decapod",
+      "summary": "Refresh Dockerfile.decapod against official Decapod release",
+      "input_digest": "sha256:90ddd15a254fb13ce800828c15b384b7a714444618f1a86c97a30e7bdfdf0bce"
     }
   ],
   "intents": {
