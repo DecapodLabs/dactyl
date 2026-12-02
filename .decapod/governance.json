@@ -370,6 +370,11 @@
       "id": "synchronize-native-transport-deadline",
       "summary": "Observe holder acquisition before testing request deadline outcomes",
       "input_digest": "sha256:71f3e9ed065093fc242ac6f8a32042c595f168decf6f6f60fbace1223aeb4f30"
+    },
+    {
+      "id": "gateway-deadline-projection-0",
+      "summary": "Refresh loopback deadline proof in ARCHITECTURE.md",
+      "input_digest": "sha256:077284093295f051a64141a49cebf484ac6dc94a617216eaacc25f3e546bea23"
     }
   ],
   "intents": {
