@@ -300,6 +300,11 @@
       "id": "request-integrity-v01717-3",
       "summary": "Refresh GEMINI.md for the released proof controller",
       "input_digest": "sha256:72d9557b79689fc4fc5fce0cc282eacf95bac41e148e0821882beee2a5a1e48a"
+    },
+    {
+      "id": "request-integrity-v01717-4",
+      "summary": "Refresh Dockerfile.decapod for the released proof controller",
+      "input_digest": "sha256:164209dc635985d1d6f1acc8839f2985229e207e124c65e958f83c60e176184d"
     }
   ],
   "intents": {
