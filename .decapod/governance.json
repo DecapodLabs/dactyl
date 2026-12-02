@@ -235,6 +235,11 @@
       "id": "request-integrity-proof-review",
       "summary": "Record raw wire, retry and compatibility proof for the caller device signer",
       "input_digest": "sha256:d230a63a4e264841eea210bb9d5d7e462e4d8be2436938831e9eb98e350dd937"
+    },
+    {
+      "id": "dactyl-request-integrity-projections-file-0",
+      "summary": "Refresh Dactyl request integrity architecture",
+      "input_digest": "sha256:b616502cd80b8bcc33b7ec4731259450667851366e184629a2652dbb27031cdc"
     }
   ],
   "intents": {
