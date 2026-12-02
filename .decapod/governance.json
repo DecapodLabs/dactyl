@@ -214,6 +214,11 @@
       "id": "dactyl-request-integrity-file-10",
       "summary": "Document integrity input redaction and key custody",
       "input_digest": "sha256:3f8afbce0ffeb269f00588ec5398b46d320b928f34f438363a5839036d231b19"
+    },
+    {
+      "id": "dactyl-request-integrity-file-11",
+      "summary": "Describe exact wire and nonce-retry verification",
+      "input_digest": "sha256:8243aacb4474c68eab7adade6df54bcf8a50cd29c4b58541de0c88758d8eea10"
     }
   ],
   "intents": {

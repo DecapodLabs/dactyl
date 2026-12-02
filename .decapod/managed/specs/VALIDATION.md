@@ -1,5 +1,11 @@
 # Validation
 
+## Exact request integrity proof
+
+The HTTP fixture compares the signer's digests to the raw target and body
+the server received. It covers query, batch, control, and nonce retry. The
+target fixture checks duplicate parameters, escaped octets and empty queries.
+
 ## Nested-host fan-out transport acceptance suite (issue #135)
 
 - **`tests/nested_host_fanout_135.rs` (`#135`)**: Executes across all Cargo feature subsets (`--no-default-features`, `--features sqlite`, `--features neon`, `--features supabase`, pairwise, and `--all-features`) to prove:
