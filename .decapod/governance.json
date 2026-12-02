@@ -290,6 +290,11 @@
       "id": "request-integrity-v01717-1",
       "summary": "Refresh CLAUDE.md for the released proof controller",
       "input_digest": "sha256:909b2ee7cbcf69b982a480bbf4000cc013e1ac012acf1c09e570e5c7c6b01d2d"
+    },
+    {
+      "id": "request-integrity-v01717-2",
+      "summary": "Refresh CODEX.md for the released proof controller",
+      "input_digest": "sha256:13338f8f0584168b8da5f97fc107a9a12894f83467c24dbe16c052433bc61a11"
     }
   ],
   "intents": {
