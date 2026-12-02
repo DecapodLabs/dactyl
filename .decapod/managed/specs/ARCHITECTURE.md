@@ -1,5 +1,11 @@
 # Architecture
 
+## Transport-owned request integrity
+
+The HTTP transport computes the target and body digests before signing and
+holds them with the prepared request. Blocking and async nonce retries
+reuse the same digests when requesting a fresh device proof.
+
 ## Nested-host fan-out transport boundary (issue #135)
 
 - **Strict separation of responsibilities (`tests/nested_host_fanout_135.rs`)**: Verifies that Dactyl remains a host-neutral transport and conservative mutation-outcome driver while Propodus owns human/repository admission and Decapod owns governed parent/child task authority. No child-session scheduler, provider-name authentication shortcut, or prompt interpretation exists in `src/`.
