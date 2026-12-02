@@ -164,6 +164,11 @@
       "id": "dactyl-request-integrity-file-0",
       "summary": "Expose versioned request digests to the device signer",
       "input_digest": "sha256:950960d4a617619e06f68befeac4c7cfe398e2b5386b09129cb7fac41f234914"
+    },
+    {
+      "id": "dactyl-request-integrity-file-1",
+      "summary": "Export the device request integrity metadata",
+      "input_digest": "sha256:ce4266b830952b1c1004641805c183f87aa3bf4d9a5f879dbcceff836fa6b906"
     }
   ],
   "intents": {
