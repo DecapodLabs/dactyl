@@ -139,6 +139,11 @@
       "id": "exact-dactyl-request-refusal-author-0",
       "summary": "fix(cloud): preserve exact request proof refusal codes",
       "input_digest": "sha256:3fb862a59508dfde25091ec71f80fe8c247d3145affe29d3e4472d2b2f21796e"
+    },
+    {
+      "id": "exact-dactyl-request-refusal-author-1",
+      "summary": "Exercise typed exact proof control refusals",
+      "input_digest": "sha256:adeea68334f3516989b5342089507067db3ea0bab2c7de3a5ffdd900dc69baa5"
     }
   ],
   "intents": {

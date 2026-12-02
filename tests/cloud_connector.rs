@@ -1973,6 +1973,45 @@ fn admin_and_onboarding_account_operations_enforce_auth_policy_provenance_and_re
 }
 
 #[test]
+fn exact_request_proof_refusals_are_typed_without_retrying() {
+    for (code, kind) in [
+        ("unsupported_request_proof", AdapterErrorKind::Capability),
+        ("invalid_request_binding", AdapterErrorKind::Protocol),
+    ] {
+        let signer = Arc::new(RecordingProofSigner::default());
+        let (origin, requests, fixture) = server_with_headers(vec![(
+            401,
+            "DPoP-Nonce: fixture-next\r\n".into(),
+            json!({"error": {"code": code, "message": "private-proof-fixture"}}),
+        )]);
+        let client = CloudConnector::with_config(SupabaseRpcConfig::v1(&origin, KEY))
+            .unwrap()
+            .with_device_gateway()
+            .with_proof_signer(signer.clone());
+        let refusal = client
+            .control_request(
+                "propodus_repository_access_v1",
+                &json!({"version": 1, "project_id": "org/repo"}),
+                Some("dpc_at_fixture"),
+                OperationKind::Read,
+                ResourceBudget::v1(),
+            )
+            .unwrap_err();
+        assert_eq!(refusal.adapter_code(), Some(code));
+        assert_eq!(refusal.adapter_kind(), Some(kind));
+        assert!(!format!("{refusal} {refusal:?}").contains("private-proof-fixture"));
+        let (headers, _) = requests.recv().unwrap();
+        assert!(headers.starts_with("POST /functions/v1/decapod-onboarding/cloud-control "));
+        assert_eq!(
+            header(&headers, "authorization"),
+            Some("DPoP dpc_at_fixture")
+        );
+        assert_eq!(signer.calls.lock().unwrap().len(), 1);
+        fixture.join().unwrap();
+    }
+}
+
+#[test]
 fn cloud_error_recovery_metadata_propagates_and_blocks_uncertain_dpop_retry() {
     use dactyl_db::{ExecutionPhase, RecoveryActionCategory};
 
