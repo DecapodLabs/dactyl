@@ -225,6 +225,11 @@
       "id": "legacy-receipt-numeric-projection-11",
       "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:1af883cd46836562aa39201a8e12a1862a8f2e1cac45f911c5d1e5f9dc2ff7a2"
+    },
+    {
+      "id": "legacy-receipt-numeric-projection-12",
+      "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:e3f849800666aa4d1df25540141bf5a17ac49dae4e0b2d13c862aa39220c0368"
     }
   ],
   "intents": {
