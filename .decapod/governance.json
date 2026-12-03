@@ -1,8 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b3a7a848899cdde7094b8ee308f43f597cf4d7ce",
-    "release": "v0.23.0",
+    "accepted_commit": "cc5f4e7ccacb2bb366ca8df64be438558348f0d7",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -121,134 +120,29 @@
     }
   },
   "change": {
-    "id": "change_01M8YH8G94AWDPXSE4WTS6F9MM",
-    "base_commit": "b3a7a848899cdde7094b8ee308f43f597cf4d7ce",
+    "id": "change_01M8Z0KT43353V3W27X9JJS28Y",
+    "base_commit": "cc5f4e7ccacb2bb366ca8df64be438558348f0d7",
     "target_base": "origin/main"
   },
   "claims": {
-    "immutable-legacy-receipt-v1-numerics": {
-      "statement": "Eight numeric and nested receipt vectors keep the same request digest as independently released Dactyl 0.23.0 through exact serialization and replay.",
-      "falsifier": "Any valid legacy numeric vector receives a different digest through the public v1 API or after an exact wire round trip.",
+    "exact-structured-receipt-number-words": {
+      "statement": "The structured v2 codec recovers the exact typed payload numbers across a generic JSON round trip without changing the released receipt v1 digest.",
+      "falsifier": "A finite word or a representable integer changes type or bits, an unbound word is admitted, or a released v1 digest differs.",
       "status": "supported",
       "proof_refs": [
-        "tests/fixtures/action_receipt_v1_numeric.json"
+        "src/receipt_numeric_v2.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "legacy-receipt-numeric-author-0",
-      "summary": "Record numeric receipt digests from Dactyl 0.23.0",
-      "input_digest": "sha256:f57e2e44dafbfe031c7c78b140031efa38cffdc99199acafd0900ccc0904ee89"
-    },
-    {
-      "id": "legacy-receipt-numeric-author-1",
-      "summary": "Verify the released numeric digests through legacy receipt replay",
-      "input_digest": "sha256:e6daf0c1de66bc5436aa6ea79ce1923f813b4280287254ce1312c54b72e31d10"
-    },
-    {
-      "id": "legacy-receipt-numeric-author-2",
-      "summary": "Describe the legacy receipt numeric verification contract",
-      "input_digest": "sha256:a41b442bc8f771cd85b46e5d6498dcded999d97a4aa7eb44bdfb9c0012ee65d7"
-    },
-    {
-      "id": "legacy-receipt-numeric-author-3",
-      "summary": "Record exact legacy action receipt compatibility",
-      "input_digest": "sha256:4f746fe51133f9d59f3096a504e5b4a8fc11349cfe0ce60aab174abec34978e5"
-    },
-    {
-      "id": "legacy-receipt-numeric-author-4",
-      "summary": "Document portable numeric receipt fixtures",
-      "input_digest": "sha256:1ca853b7e0aabb80212d804a5477f32326efbd435076180cae9b2aa9d48588f9"
-    },
-    {
-      "id": "legacy-receipt-numeric-author-5",
-      "summary": "Qualify legacy numeric receipts against released golden data",
-      "input_digest": "sha256:bc72258890d2e52ff8d6f4db893693af8ad23dc7ce66bd36f0a6dcd061bb0aeb"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-0",
-      "summary": "Refresh the release-bound fixture projection in AGENTS.md",
-      "input_digest": "sha256:617bdcbc3f0fcc36ea7c976bd3d23ba4a97c73d36b8d088f41488811c6d4513a"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-1",
-      "summary": "Refresh the release-bound fixture projection in CLAUDE.md",
-      "input_digest": "sha256:e6c9b94542db8e67f41a03a80f9bf9b3c924da9080c0b9a1846380e1caeed714"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-2",
-      "summary": "Refresh the release-bound fixture projection in CODEX.md",
-      "input_digest": "sha256:a7a63eac733a13c272302a573ae19fcb95889ef8d456cebfc9607944049303d3"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-3",
-      "summary": "Refresh the release-bound fixture projection in GEMINI.md",
-      "input_digest": "sha256:124c2046a48fc32fe53aee69dac183fbd91db770fbc56b1439fcfe207d09bedc"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-4",
-      "summary": "Refresh the release-bound fixture projection in .decapod/managed/Dockerfile.decapod",
-      "input_digest": "sha256:5adb76eec39f3624e6c69ab078bf2f9493312e88ed734da4bfa9326583d452e2"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-5",
-      "summary": "Refresh the release-bound fixture projection in .decapod/managed/.manifest.json",
-      "input_digest": "sha256:d1999ca645c84dcf64870294188d7b3b6983a8d2e5234e98ae34fd1c8dd5e27e"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-6",
-      "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:ff97ad93d29820bdbc220f342c57c88539aaf798e7efaa81d4efb7815e792605"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-7",
-      "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:d89454b408f772f414ef15b251c3f7bda9552d43e3c9cb8dfb82aa618746024e"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-8",
-      "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:add867f7a48701065c29ce14c31d6090c62d84b3379855bfb91c5b15515187c9"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-9",
-      "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:0f436b1452211af6143b25aa5c08c91cd60bd42f41cc4462a88504f289599ed1"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-10",
-      "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/README.md",
-      "input_digest": "sha256:e4e81b06763f96afba52446e78925e9cff3dd6adcc408ad9268eb4e2377e5a55"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-11",
-      "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:1af883cd46836562aa39201a8e12a1862a8f2e1cac45f911c5d1e5f9dc2ff7a2"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-12",
-      "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:e3f849800666aa4d1df25540141bf5a17ac49dae4e0b2d13c862aa39220c0368"
-    },
-    {
-      "id": "legacy-receipt-numeric-projection-13",
-      "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:8b8ebde6b9fd0a071803707335d7ce85e67cf95844baec3bbcb547ec675feb05"
-    },
-    {
-      "id": "legacy-numeric-release-source-refresh",
-      "summary": "Reconcile the stale accepted source pin after the signed 0.23.0 release",
-      "input_digest": "sha256:3383d067c1eeb7d0cb2845a23419f126d37bd71c23eaf0a482c7b753a6d4ec35"
-    },
-    {
-      "id": "legacy-numeric-release-source-projection-0",
-      "summary": "Refresh the version-bound inventory projection in .decapod/managed/.manifest.json",
-      "input_digest": "sha256:a9f0e9713e92780517182b1a62962200ec3423f7405bfe5d483ca27f2c8a8c77"
+      "id": "structured-receipt-numeric-author-0",
+      "summary": "Share bounded JSON serialization with the receipt codec",
+      "input_digest": "sha256:110d290b06294f50b357eb8bd9fbfa69af379052433b9e9f873089676a33b280"
     }
   ],
   "intents": {
-    "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM": {
+    "intent:change_01M8Z0KT43353V3W27X9JJS28Y": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -256,18 +150,19 @@
       ],
       "constraints": [
         ".decapod/managed/specs",
-        "src/action_receipt.rs",
-        "tests/fixtures/action_receipt_v1_numeric.json"
+        "src/budget.rs",
+        "src/lib.rs",
+        "src/receipt_numeric_v2.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM",
+      "id": "intent:change_01M8Z0KT43353V3W27X9JJS28Y",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Pin released action receipt v1 numeric wire vectors\n\nAdd independently released numeric request digests to compatibility fixtures. Preserve existing receipt v1 hashes while developing a portable versioned numeric representation.",
-      "refined_intent": "Pin released action receipt v1 numeric wire vectors\n\nAdd independently released numeric request digests to compatibility fixtures. Preserve existing receipt v1 hashes while developing a portable versioned numeric representation.",
+      "raw_intent": "Carry exact typed action receipt numbers in a negotiated structured v2 payload codec\n\nPreserve signed zero, finite binary64 words and width-exact integers across generic JSON carriers while preserving the released receipt v1 chain.",
+      "refined_intent": "Carry exact typed action receipt numbers in a negotiated structured v2 payload codec\n\nPreserve signed zero, finite binary64 words and width-exact integers across generic JSON carriers while preserving the released receipt v1 chain.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -280,69 +175,38 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Dactyl #177. Record the published v1 normative bytes as an executable compatibility fixture so a versioned successor cannot silently rewrite existing chains. Keep the default serializer, stored shape, wire requests and cloud authorization unchanged.",
+      "intent": "Dactyl #177. Offer opt-in encoding and decoding of exact numbers over structured JSON. Retain existing receipt digest and keep raw admission, negotiation and authority with protocol owners.",
       "phases": [],
       "proof_hooks": [
-        "Load ordinary, integral float, exponent, signed zero, wide integer, and nested Unicode values from the immutable vector fixture. Verify the public v1 API returns the same digest as independently released Dactyl 0.23.0 for every case."
+        "Use exact bits, full-width integers, stable object order, bounds, typed malformed refusals and released v1 digest fixtures."
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The fixture preserves the established v1 digest, authorization boundary and immutable historical receipt contract.",
-          "reviewed_code_fingerprint": "5a3edc47a435872b08a944e65f912e28497eda5cb4290a36e9d1eb00b3703a18",
-          "spec_material_hash": "71c52adcdd7f973e9eccc8446ffb0a971e27141ba43c73859bdd4d20246fe476"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The fixture preserves the established v1 digest, authorization boundary and immutable historical receipt contract.",
-          "reviewed_code_fingerprint": "5a3edc47a435872b08a944e65f912e28497eda5cb4290a36e9d1eb00b3703a18",
-          "spec_material_hash": "0c937dee40235823d6b709a2e4eaccfa085487ab6e08a957efd2b4eb100d33be"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The fixture preserves the established v1 digest, authorization boundary and immutable historical receipt contract.",
-          "reviewed_code_fingerprint": "5a3edc47a435872b08a944e65f912e28497eda5cb4290a36e9d1eb00b3703a18",
-          "spec_material_hash": "377563578fca29461e1ec044ecf8eb0cb3ae2943f5f838014fa912905d4e2c7c"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Pin legacy action receipt v1 numeric digests",
+      "title": "Carry exact typed receipt numbers in a structured v2 codec",
       "todo_ids": [
-        "code_01m8yh7sx3by72pf"
+        "code_01m8z0kdgvahf71s"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796321412Z"
+      "updated_at": "1796337172Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:01f9038bc38f00ad428d71be65cf73f4242fb3740c1b33935d2868f04b8c2909",
+      "artifact_hash": "sha256:663c16ae2d1a44ba02b1569c25d2e4919afa689bca1566076904440fc1442736",
       "checks": [
         {
-          "name": "candidate_source_inventory_equal_to_base",
+          "name": "exact_refusals",
           "status": "passed"
         },
         {
-          "name": "checked_released_golden_vectors",
+          "name": "structured_exact_numeric_roundtrip",
           "status": "passed"
         },
         {
-          "name": "independently_accepted_release_version_delta",
-          "status": "passed"
-        },
-        {
-          "name": "legacy_wire_replay",
-          "status": "passed"
-        },
-        {
-          "name": "proof_commands_unchanged",
+          "name": "v1_digest_compatibility",
           "status": "passed"
         }
       ],
@@ -351,77 +215,52 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM",
+            "intent_id": "intent:change_01M8Z0KT43353V3W27X9JJS28Y",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM",
+            "intent_id": "intent:change_01M8Z0KT43353V3W27X9JJS28Y",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8YH8GJZMW9JCZG0WK8WEHNZ",
+            "detail": "trajectory:branch_01M8Z0KT6Z3BJNKPZR94E4NBAY",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM",
+            "intent_id": "intent:change_01M8Z0KT43353V3W27X9JJS28Y",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8YH8GJZMW9JCZG0WK8WEHNZ",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8YH8GJZMW9JCZG0WK8WEHNZ": {
+          "branch_01M8Z0KT6Z3BJNKPZR94E4NBAY": {
             "evidence_only": true,
-            "id": "branch_01M8YH8GJZMW9JCZG0WK8WEHNZ",
-            "intent_id": "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM",
+            "id": "branch_01M8Z0KT6Z3BJNKPZR94E4NBAY",
+            "intent_id": "intent:change_01M8Z0KT43353V3W27X9JJS28Y",
             "steps": [
               {
                 "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/action_receipt.rs",
-                  "The fixture uses digests emitted by the registry-checksum-verified Dactyl 0.23.0 crate. Targeted current public-API and serialized replay assertions passed for ordinary, integral float, exponent, wide integer, signed zero and nested Unicode vectors."
+                  "src/receipt_numeric_v2.rs",
+                  "Four focused tests passed with and without default Cargo features, including wide signed and unsigned integers, binary64 signed zero and finite endpoints, canonical word refusals, payload bounds, and the released v1 digest fixtures. The structured codec does not select a transport or change v1."
                 ],
                 "proof_refs": [
-                  "checked_released_golden_vectors",
-                  "legacy_wire_replay"
+                  "structured_exact_numeric_roundtrip",
+                  "exact_refusals",
+                  "v1_digest_compatibility"
                 ],
                 "scope": [
                   ".decapod/managed/specs",
-                  "src/action_receipt.rs",
-                  "tests/fixtures/action_receipt_v1_numeric.json"
+                  "src/budget.rs",
+                  "src/lib.rs",
+                  "src/receipt_numeric_v2.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "implementation",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".decapod/config.toml",
-                  "The independently verified release merge changed exactly the Dactyl package version in Cargo.toml and Cargo.lock. Each of the seven discovered proof-source files is byte-identical between this candidate and the accepted revision. Required commands, execution and coverage declarations retain their accepted bytes. The declared digest now records the actual accepted release inventory."
-                ],
-                "proof_refs": [
-                  "independently_accepted_release_version_delta",
-                  "candidate_source_inventory_equal_to_base",
-                  "proof_commands_unchanged"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
-                  "src/action_receipt.rs",
-                  "tests/fixtures/action_receipt_v1_numeric.json"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -431,27 +270,26 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The fixture uses digests emitted by the registry-checksum-verified Dactyl 0.23.0 crate. Targeted current public-API and serialized replay assertions passed for ordinary, integral float, exponent, wide integer, signed zero and nested Unicode vectors.",
-        "The independently verified release merge changed exactly the Dactyl package version in Cargo.toml and Cargo.lock. Each of the seven discovered proof-source files is byte-identical between this candidate and the accepted revision. Required commands, execution and coverage declarations retain their accepted bytes. The declared digest now records the actual accepted release inventory."
+        "Four focused tests passed with and without default Cargo features, including wide signed and unsigned integers, binary64 signed zero and finite endpoints, canonical word refusals, payload bounds, and the released v1 digest fixtures. The structured codec does not select a transport or change v1."
       ],
       "inspected_files": [],
-      "intent_id": "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM",
+      "intent_id": "intent:change_01M8Z0KT43353V3W27X9JJS28Y",
       "modified_files": [
-        ".decapod/config.toml",
-        "src/action_receipt.rs"
+        "src/receipt_numeric_v2.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         ".decapod/managed/specs",
-        "src/action_receipt.rs",
-        "tests/fixtures/action_receipt_v1_numeric.json"
+        "src/budget.rs",
+        "src/lib.rs",
+        "src/receipt_numeric_v2.rs"
       ],
-      "run_id": "branch_01M8YH8GJZMW9JCZG0WK8WEHNZ",
+      "run_id": "branch_01M8Z0KT6Z3BJNKPZR94E4NBAY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m8yh7sx3by72pf",
+      "task_id": "code_01m8z0kdgvahf71s",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
