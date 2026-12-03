@@ -165,6 +165,11 @@
       "id": "legacy-receipt-numeric-author-5",
       "summary": "Qualify legacy numeric receipts against released golden data",
       "input_digest": "sha256:bc72258890d2e52ff8d6f4db893693af8ad23dc7ce66bd36f0a6dcd061bb0aeb"
+    },
+    {
+      "id": "legacy-receipt-numeric-projection-0",
+      "summary": "Refresh the release-bound fixture projection in AGENTS.md",
+      "input_digest": "sha256:617bdcbc3f0fcc36ea7c976bd3d23ba4a97c73d36b8d088f41488811c6d4513a"
     }
   ],
   "intents": {
@@ -206,6 +211,29 @@
         "Load ordinary, integral float, exponent, signed zero, wide integer, and nested Unicode values from the immutable vector fixture. Verify the public v1 API returns the same digest as independently released Dactyl 0.23.0 for every case."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The fixture preserves the established v1 digest, authorization boundary and immutable historical receipt contract.",
+          "reviewed_code_fingerprint": "5a3edc47a435872b08a944e65f912e28497eda5cb4290a36e9d1eb00b3703a18",
+          "spec_material_hash": "71c52adcdd7f973e9eccc8446ffb0a971e27141ba43c73859bdd4d20246fe476"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The fixture preserves the established v1 digest, authorization boundary and immutable historical receipt contract.",
+          "reviewed_code_fingerprint": "5a3edc47a435872b08a944e65f912e28497eda5cb4290a36e9d1eb00b3703a18",
+          "spec_material_hash": "0c937dee40235823d6b709a2e4eaccfa085487ab6e08a957efd2b4eb100d33be"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The fixture preserves the established v1 digest, authorization boundary and immutable historical receipt contract.",
+          "reviewed_code_fingerprint": "5a3edc47a435872b08a944e65f912e28497eda5cb4290a36e9d1eb00b3703a18",
+          "spec_material_hash": "377563578fca29461e1ec044ecf8eb0cb3ae2943f5f838014fa912905d4e2c7c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Pin legacy action receipt v1 numeric digests",
@@ -214,7 +242,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796321085Z"
+      "updated_at": "1796321412Z"
     },
     "trajectory": {
       "active_boundaries": [
