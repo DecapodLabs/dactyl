@@ -149,6 +149,11 @@
       "id": "structured-receipt-numeric-author-2",
       "summary": "Export the opt-in receipt numeric codec",
       "input_digest": "sha256:5e2942eac63f6e33493ecbadb3248121738b3e7304766a2dca1cc20d35d43cb8"
+    },
+    {
+      "id": "structured-receipt-numeric-author-3",
+      "summary": "Describe exact typed receipt payload transport",
+      "input_digest": "sha256:3b5ca31e3ff565f2a4bc64994a790e74aab9bc835e25729b39ad42a603cdcc2f"
     }
   ],
   "intents": {

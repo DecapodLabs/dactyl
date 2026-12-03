@@ -365,3 +365,7 @@ return outcome_unknown plus MutationOutcome::Uncertain after ambiguous loss.
 ## Legacy receipt numeric integrity
 
 The version-one receipt digest commits to the numeric spelling emitted by the legacy JSON serializer. Keep the published v1 commitments authoritative for existing chains.
+
+## Structured receipt number transport
+
+The opt-in v2 payload codec carries a zero-shaped JSON value and an ordered list of typed numeric words. It restores typed numbers after a JSON carrier normalizes its numbers. Version-one receipt commitments remain authoritative for existing chains.
