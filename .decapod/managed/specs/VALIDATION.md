@@ -417,3 +417,7 @@ Auth/owner authority. Those outcomes retain separate evidence and owners.
 ## Legacy receipt numeric fixture
 
 Compare fixture digests from released Dactyl with the public v1 API after decoding the payload and after an exact JSON replay.
+
+## Exact structured receipt number checks
+
+Run default and no-default Cargo checks for generic JSON round trips, signed zero, wide integers, smallest subnormal and largest finite binary64 values, canonical word refusals and payload bounds. Independently verify released v1 golden digests.

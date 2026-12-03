@@ -164,6 +164,11 @@
       "id": "structured-receipt-numeric-author-5",
       "summary": "Specify the structured receipt number-word interface",
       "input_digest": "sha256:495170ece628b2b2d8a7ea3168ce93e2cfb01fac2135b10d4b205dd1bedd3ad9"
+    },
+    {
+      "id": "structured-receipt-numeric-author-6",
+      "summary": "Document receipt number compatibility checks",
+      "input_digest": "sha256:651c10a458f6de8c9c902f2bc0bbbf059d5ccabc479c22a603ae10ad5684847a"
     }
   ],
   "intents": {
