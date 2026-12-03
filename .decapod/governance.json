@@ -160,6 +160,11 @@
       "id": "legacy-receipt-numeric-author-4",
       "summary": "Document portable numeric receipt fixtures",
       "input_digest": "sha256:1ca853b7e0aabb80212d804a5477f32326efbd435076180cae9b2aa9d48588f9"
+    },
+    {
+      "id": "legacy-receipt-numeric-author-5",
+      "summary": "Qualify legacy numeric receipts against released golden data",
+      "input_digest": "sha256:bc72258890d2e52ff8d6f4db893693af8ad23dc7ce66bd36f0a6dcd061bb0aeb"
     }
   ],
   "intents": {

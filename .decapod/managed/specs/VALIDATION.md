@@ -413,3 +413,7 @@ its dependency-preparation image. This immutable historical registry profile
 proves public API compatibility and synthetic HTTP behavior; it does not adopt
 the SDK in Decapod, execute native PostgreSQL policy, or qualify hosted managed
 Auth/owner authority. Those outcomes retain separate evidence and owners.
+
+## Legacy receipt numeric fixture
+
+Compare fixture digests from released Dactyl with the public v1 API after decoding the payload and after an exact JSON replay.
