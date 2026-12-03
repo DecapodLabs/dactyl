@@ -180,6 +180,11 @@
       "id": "legacy-receipt-numeric-projection-2",
       "summary": "Refresh the release-bound fixture projection in CODEX.md",
       "input_digest": "sha256:a7a63eac733a13c272302a573ae19fcb95889ef8d456cebfc9607944049303d3"
+    },
+    {
+      "id": "legacy-receipt-numeric-projection-3",
+      "summary": "Refresh the release-bound fixture projection in GEMINI.md",
+      "input_digest": "sha256:124c2046a48fc32fe53aee69dac183fbd91db770fbc56b1439fcfe207d09bedc"
     }
   ],
   "intents": {
