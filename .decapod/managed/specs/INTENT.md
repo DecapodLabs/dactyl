@@ -277,16 +277,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 67 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (21), `tests/` (35), `tools/` (3)
-- Core modules: 13 | Workflows: 4 | Integration targets: 32
+- Tracked significant codebase files: 68 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (22), `tests/` (35), `tools/` (3)
+- Core modules: 14 | Workflows: 4 | Integration targets: 32
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5a3edc47a435872b08a944e65f912e28497eda5cb4290a36e9d1eb00b3703a18`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
+- Repository signal fingerprint: `4e4f0eebab98353170351069cd58181796bb5ff639d2d71af8092a5b945daec5`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -318,3 +318,7 @@ authorization acceptance are separate outcomes.
 ## Verifiable legacy numeric receipts
 
 A compatible reader can independently verify the digest of a legacy numeric receipt and its exact replay.
+
+## Exact typed receipt numbers
+
+Readers can preserve wide integers, finite fractions and signed zero when an explicitly versioned protocol sends a receipt payload through a generic JSON carrier.

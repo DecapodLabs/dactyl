@@ -319,7 +319,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (13): `action_receipt`, `adapter`, `budget`, `cloud`, `connector`, `contract`, `error`, `http_pool`, `inspection`, `lib`, `rows`, `schema`, `supabase_rpc`
+- Core modules (14): `action_receipt`, `adapter`, `budget`, `cloud`, `connector`, `contract`, `error`, `http_pool`, `inspection`, `lib`, `receipt_numeric_v2`, `rows`, `schema`, `supabase_rpc`
 - Plugin/extension modules (0): none detected
 - Build manifests (1): `Cargo.toml`
 <!-- decapod:codebase-contract:end -->
@@ -328,8 +328,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5a3edc47a435872b08a944e65f912e28497eda5cb4290a36e9d1eb00b3703a18`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
+- Repository signal fingerprint: `4e4f0eebab98353170351069cd58181796bb5ff639d2d71af8092a5b945daec5`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -365,3 +365,7 @@ return outcome_unknown plus MutationOutcome::Uncertain after ambiguous loss.
 ## Legacy receipt numeric integrity
 
 The version-one receipt digest commits to the numeric spelling emitted by the legacy JSON serializer. Keep the published v1 commitments authoritative for existing chains.
+
+## Structured receipt number transport
+
+The opt-in v2 payload codec carries a zero-shaped JSON value and an ordered list of typed numeric words. It restores typed numbers after a JSON carrier normalizes its numbers. Version-one receipt commitments remain authoritative for existing chains.
