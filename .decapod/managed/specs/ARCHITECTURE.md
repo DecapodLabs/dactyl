@@ -5,6 +5,8 @@
 The HTTP transport computes the target and body digests before signing and
 holds them with the prepared request. Blocking and async nonce retries
 reuse the same digests when requesting a fresh device proof.
+The Cloud connector and Supabase adapter share the public refusal code
+inventory so a binding failure carries consistent typed transport facts.
 
 ## Nested-host fan-out transport boundary (issue #135)
 
@@ -320,7 +322,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6c79c00864a7974f172df8886c918f7162e57e626e4357854a3bde3b5110bf3d`
+- Repository signal fingerprint: `b97091dc18a68502a880074921c116071f75d01403da47dc26265abec62b686f`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
