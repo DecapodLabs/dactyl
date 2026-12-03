@@ -203,6 +203,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "chk-manifest-01730-refresh",
+      "summary": "Refresh .decapod/managed/.manifest.json under decapod 0.173.0 matching origin/main before exact-head native Linux validation.",
+      "input_digest": "sha256:bd4435dcf0edfab62b9895e34c6f9773f93eb0f75be007c738bf1b5caf96c814",
+      "proof_refs": [
+        ".decapod/managed/.manifest.json"
+      ]
     }
   ],
   "intents": {
