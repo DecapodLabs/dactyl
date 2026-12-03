@@ -361,3 +361,7 @@ deadlines; shared JSON depth, no-redirect/no-retry and redacted errors remain.
 Explicit OperationKind governs acknowledgement uncertainty only, not server
 permissions or transaction access mode. Mutations include audit writes and
 return outcome_unknown plus MutationOutcome::Uncertain after ambiguous loss.
+
+## Legacy receipt numeric integrity
+
+The version-one receipt digest commits to the numeric spelling emitted by the legacy JSON serializer. Keep the published v1 commitments authoritative for existing chains.

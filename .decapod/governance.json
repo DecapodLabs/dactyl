@@ -145,6 +145,11 @@
       "id": "legacy-receipt-numeric-author-1",
       "summary": "Verify the released numeric digests through legacy receipt replay",
       "input_digest": "sha256:e6daf0c1de66bc5436aa6ea79ce1923f813b4280287254ce1312c54b72e31d10"
+    },
+    {
+      "id": "legacy-receipt-numeric-author-2",
+      "summary": "Describe the legacy receipt numeric verification contract",
+      "input_digest": "sha256:a41b442bc8f771cd85b46e5d6498dcded999d97a4aa7eb44bdfb9c0012ee65d7"
     }
   ],
   "intents": {
