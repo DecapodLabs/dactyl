@@ -274,6 +274,11 @@
       "id": "dactyl-0221-source-inventory",
       "summary": "Reconcile the exact accepted 0.22.1 proof source inventory",
       "input_digest": "sha256:94e5586400abcaa88dfd9e36d2c597a0299cb7f0bd55f676f96ef89d4a493c86"
+    },
+    {
+      "id": "reviewed-config-managed-manifest",
+      "summary": "Bind managed projections to the reviewed proof source inventory",
+      "input_digest": "sha256:66a07c1236c81fcf737e92a8b7648bb87d2a299410d614fbda4f8888f75d9fbb"
     }
   ],
   "intents": {
