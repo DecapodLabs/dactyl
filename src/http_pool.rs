@@ -1140,7 +1140,31 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "target_not_found" => Some("target_not_found"),
         "attempt_not_found" => Some("attempt_not_found"),
         "quote_confirmation_required" => Some("quote_confirmation_required"),
+        "quote_stale" => Some("quote_stale"),
+        "live_sale_disabled" => Some("live_sale_disabled"),
         "billing_binding_required" => Some("billing_binding_required"),
+        "billing_amendment_pending" => Some("billing_amendment_pending"),
+        "billing_reconciliation_pending" => Some("billing_reconciliation_pending"),
+        "billing_quote_unavailable" => Some("billing_quote_unavailable"),
+        "billing_portal_conflict" => Some("billing_portal_conflict"),
+        "billing_binding_conflict" => Some("billing_binding_conflict"),
+        "billing_catalog_conflict" => Some("billing_catalog_conflict"),
+        "billing_environment_conflict" => Some("billing_environment_conflict"),
+        "billing_api_version_conflict" => Some("billing_api_version_conflict"),
+        "billing_event_conflict" => Some("billing_event_conflict"),
+        "billing_graph_ambiguous" => Some("billing_graph_ambiguous"),
+        "billing_graph_limit" => Some("billing_graph_limit"),
+        "billing_response_invalid" => Some("billing_response_invalid"),
+        "continuation_not_found" => Some("continuation_not_found"),
+        "paid_order_mismatch" => Some("paid_order_mismatch"),
+        "paid_period_mismatch" => Some("paid_period_mismatch"),
+        "tax_configuration_required" => Some("tax_configuration_required"),
+        "unpaid_subscription" => Some("unpaid_subscription"),
+        "obsolete_bootstrap_workspace" => Some("obsolete_bootstrap_workspace"),
+        "merchant_not_ready" => Some("merchant_not_ready"),
+        "merchant_identity_mismatch" => Some("merchant_identity_mismatch"),
+        "statement_descriptor_invalid" => Some("statement_descriptor_invalid"),
+        "product_isolation_violation" => Some("product_isolation_violation"),
         "payment_pending" => Some("payment_pending"),
         "billing_not_configured" => Some("billing_not_configured"),
         "billing_unavailable" => Some("billing_unavailable"),
@@ -1310,6 +1334,8 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "organization_verification_required"
         | "signup_required"
         | "payment_required"
+        | "unpaid_subscription"
+        | "obsolete_bootstrap_workspace"
         | "pending_fulfillment"
         | "billing_binding_required"
         | "overage_not_enabled"
@@ -1336,7 +1362,20 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "outcome_integrity_failed"
         | "receipt_cursor_mismatch"
         | "organization_already_enrolled"
-        | "policy_template_conflict" => Some(AdapterErrorKind::Conflict),
+        | "policy_template_conflict"
+        | "quote_stale"
+        | "billing_amendment_pending"
+        | "billing_portal_conflict"
+        | "billing_binding_conflict"
+        | "billing_catalog_conflict"
+        | "billing_environment_conflict"
+        | "billing_api_version_conflict"
+        | "billing_event_conflict"
+        | "paid_order_mismatch"
+        | "paid_period_mismatch"
+        | "merchant_identity_mismatch"
+        | "statement_descriptor_invalid"
+        | "product_isolation_violation" => Some(AdapterErrorKind::Conflict),
         "receipt_cursor_gap" | "receipt_sequence_regression" | "receipt_stream_truncated" => {
             Some(AdapterErrorKind::Corrupt)
         }
@@ -1350,7 +1389,11 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         } else {
             AdapterErrorKind::Authorization
         }),
-        "tenant_upgrading" => Some(if (500..=599).contains(&status) {
+        "tenant_upgrading"
+        | "billing_quote_unavailable"
+        | "billing_reconciliation_pending"
+        | "billing_graph_ambiguous"
+        | "billing_graph_limit" => Some(if (500..=599).contains(&status) {
             AdapterErrorKind::Unavailable
         } else {
             AdapterErrorKind::Conflict
@@ -1363,6 +1406,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         "rate_limited" => Some(AdapterErrorKind::RateLimited),
         "provenance_origin_mismatch"
         | "receipt_schema_mismatch"
+        | "billing_response_invalid"
         | "invalid_context"
         | "malformed_context"
         | "invalid_request_binding" => Some(AdapterErrorKind::Protocol),
@@ -1384,6 +1428,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "member_not_found"
         | "invitation_not_found"
         | "flow_not_found"
+        | "continuation_not_found"
         | "row_not_found" => Some(AdapterErrorKind::NotFound),
         "constraint_failed"
         | "unique_violation"
@@ -1397,6 +1442,9 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         "storage_unavailable"
         | "provider_unavailable"
         | "billing_unavailable"
+        | "live_sale_disabled"
+        | "tax_configuration_required"
+        | "merchant_not_ready"
         | "service_unavailable" => Some(AdapterErrorKind::Unavailable),
         _ => None,
     }
@@ -2508,11 +2556,124 @@ mod commercial_allowlist_tests {
             "org_recovery_required",
             "policy_template_conflict",
             "provenance_origin_mismatch",
+            "quote_stale",
+            "live_sale_disabled",
+            "billing_amendment_pending",
+            "billing_reconciliation_pending",
+            "billing_quote_unavailable",
+            "billing_portal_conflict",
+            "billing_binding_conflict",
+            "billing_catalog_conflict",
+            "billing_environment_conflict",
+            "billing_api_version_conflict",
+            "billing_event_conflict",
+            "billing_graph_ambiguous",
+            "billing_graph_limit",
+            "billing_response_invalid",
+            "continuation_not_found",
+            "paid_order_mismatch",
+            "paid_period_mismatch",
+            "tax_configuration_required",
+            "unpaid_subscription",
+            "obsolete_bootstrap_workspace",
+            "merchant_not_ready",
+            "merchant_identity_mismatch",
+            "statement_descriptor_invalid",
+            "product_isolation_violation",
         ] {
             assert_eq!(allowlisted_cloud_code(code), Some(code));
         }
         assert_eq!(allowlisted_cloud_code("untrusted_arbitrary_code"), None);
         assert_eq!(allowlisted_cloud_code(""), None);
+    }
+
+    #[test]
+    fn live_billing_merchant_firewall_and_bootstrap_codes_map_to_expected_kinds() {
+        for (status, code, expected) in [
+            (409, "quote_stale", AdapterErrorKind::Conflict),
+            (503, "live_sale_disabled", AdapterErrorKind::Unavailable),
+            (409, "billing_amendment_pending", AdapterErrorKind::Conflict),
+            (
+                503,
+                "billing_reconciliation_pending",
+                AdapterErrorKind::Unavailable,
+            ),
+            (
+                409,
+                "billing_reconciliation_pending",
+                AdapterErrorKind::Conflict,
+            ),
+            (409, "billing_quote_unavailable", AdapterErrorKind::Conflict),
+            (
+                503,
+                "billing_quote_unavailable",
+                AdapterErrorKind::Unavailable,
+            ),
+            (409, "billing_portal_conflict", AdapterErrorKind::Conflict),
+            (409, "billing_binding_conflict", AdapterErrorKind::Conflict),
+            (409, "billing_catalog_conflict", AdapterErrorKind::Conflict),
+            (
+                409,
+                "billing_environment_conflict",
+                AdapterErrorKind::Conflict,
+            ),
+            (
+                409,
+                "billing_api_version_conflict",
+                AdapterErrorKind::Conflict,
+            ),
+            (409, "billing_event_conflict", AdapterErrorKind::Conflict),
+            (
+                503,
+                "billing_graph_ambiguous",
+                AdapterErrorKind::Unavailable,
+            ),
+            (409, "billing_graph_ambiguous", AdapterErrorKind::Conflict),
+            (503, "billing_graph_limit", AdapterErrorKind::Unavailable),
+            (409, "billing_graph_limit", AdapterErrorKind::Conflict),
+            (503, "billing_response_invalid", AdapterErrorKind::Protocol),
+            (404, "continuation_not_found", AdapterErrorKind::NotFound),
+            (409, "paid_order_mismatch", AdapterErrorKind::Conflict),
+            (409, "paid_period_mismatch", AdapterErrorKind::Conflict),
+            (
+                503,
+                "tax_configuration_required",
+                AdapterErrorKind::Unavailable,
+            ),
+            (402, "unpaid_subscription", AdapterErrorKind::Authorization),
+            (
+                403,
+                "obsolete_bootstrap_workspace",
+                AdapterErrorKind::Authorization,
+            ),
+            (503, "merchant_not_ready", AdapterErrorKind::Unavailable),
+            (
+                409,
+                "merchant_identity_mismatch",
+                AdapterErrorKind::Conflict,
+            ),
+            (
+                409,
+                "statement_descriptor_invalid",
+                AdapterErrorKind::Conflict,
+            ),
+            (
+                409,
+                "product_isolation_violation",
+                AdapterErrorKind::Conflict,
+            ),
+        ] {
+            assert_eq!(
+                allowlisted_cloud_code(code),
+                Some(code),
+                "code {code} must be allowlisted"
+            );
+            assert_eq!(
+                cloud_error_kind_for_code(status, code),
+                Some(expected),
+                "unexpected kind for HTTP {status} {code}"
+            );
+        }
     }
 
     #[test]

@@ -62,7 +62,7 @@ fn portable_connector_types_redact_secrets_and_reject_local_misuse() {
     assert!(AccountOperation::DeviceStepUp.is_mutating());
     assert!(AccountOperation::DeviceRevoke.is_mutating());
     assert!(AccountOperation::RepositoryEnroll.is_mutating());
-    assert!(!AccountOperation::ResourceLimits.is_mutating());
+    assert!(AccountOperation::ResourceLimits.is_mutating());
     assert!(AccountOperation::OrgAdmins.is_mutating());
     assert!(AccountOperation::OrgRecovery.is_mutating());
     assert!(AccountOperation::PolicyTemplates.is_mutating());

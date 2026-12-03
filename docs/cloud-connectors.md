@@ -129,10 +129,12 @@ Its `AccountOperation` selects one fixed POST endpoint beneath
 `org-upgrades`. `AccountOperation::is_mutating` classifies `Register`,
 `Checkout`, `Manage`, `Portal`, `BillingOveragePolicy`, `DeviceEnroll`,
 `DeviceSession`, `DeviceRefresh`, `DeviceStepUp`, `DeviceRevoke`,
-`RepositoryEnroll`, `OrgAdmins`, `OrgRecovery`, `PolicyTemplates`, and
-`OrgUpgrades` as mutating/state-changing and `Status`, `Quote`,
-`DeviceChallenge`, `DeviceKeys`, `DeviceSessions`, and `ResourceLimits` as
-non-mutating calls. `AccountOperation::requires_human_bearer` is `true` for all
+`RepositoryEnroll`, `ResourceLimits`, `OrgAdmins`, `OrgRecovery`,
+`PolicyTemplates`, and `OrgUpgrades` as mutating/state-changing (including
+`ResourceLimits`, because `/resource-limits` handles both reads and mutating
+limit/overage writes so post-send transport loss must attach
+`MutationOutcome::Uncertain`) and `Status`, `Quote`, `DeviceChallenge`,
+`DeviceKeys`, and `DeviceSessions` as non-mutating calls. `AccountOperation::requires_human_bearer` is `true` for all
 operations except `DeviceRefresh` and `DeviceRevoke`, so `dpc_at_` device
 session tokens and empty bearer credentials are rejected locally before dispatch
 (`AdapterErrorKind::Authentication`, code `authentication_required`,

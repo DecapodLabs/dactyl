@@ -1,7 +1,8 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "8b16958e0977844842c057d0c4b15c880c7e2fa1",
+    "accepted_commit": "b3a7a848899cdde7094b8ee308f43f597cf4d7ce",
+    "release": "v0.23.0",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -120,51 +121,40 @@
     }
   },
   "change": {
-    "id": "change_01M8XA08D76WEKMAXPZBXS34QH",
-    "base_commit": "8b16958e0977844842c057d0c4b15c880c7e2fa1",
+    "id": "change_01M8YEXB7Q05YDS12HB7K92PZ6",
+    "base_commit": "b3a7a848899cdde7094b8ee308f43f597cf4d7ce",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-action-receipt-idempotency-163": {
-      "statement": "Local SQLite and Cloud HTTP/RPC durably persist versioned hash-chained action receipts with deterministic canonical request_digest, returning DuplicateIdempotent on exact replay, IdempotencyConflict on mutated replay, and never converting OutcomeUnknown/TimedOut/Interrupted into Completed",
-      "falsifier": "Any test in tests/action_receipt_transport_163.rs showing duplicate rows, laundered status, conflicting digest accepted, or SQLite/Cloud divergence",
-      "status": "supported",
+    "claim:billing-allowlist-and-resource-limits-mutating": {
+      "statement": "Dactyl allowlists all 24 Propodus live billing, merchant-firewall, and obsolete_bootstrap_workspace error codes with exact AdapterErrorKind mappings matching Propodus origin/main HTTP statuses, and classifies AccountOperation::ResourceLimits as mutating so post-send transport loss yields outcome_unknown and MutationOutcome::Uncertain without auto-retry.",
+      "falsifier": "Any of the 24 Propodus billing/merchant-firewall/bootstrap codes is dropped or mapped to a contradictory AdapterErrorKind, AccountOperation::ResourceLimits.is_mutating() returns false or drops MutationOutcome::Uncertain on post-send loss, any secret/raw error message leaks, or decapod validate / rust-contract fails.",
+      "status": "open",
       "proof_refs": [
-        "tests/action_receipt_transport_163.rs",
-        "tests/fixtures/wire_compat/action_receipt_fixtures.json"
-      ]
-    },
-    "claim-action-receipt-streaming-integrity-163": {
-      "statement": "Bounded cursor streaming enforces max_items, max_bytes, contiguous sequence ordering, and hash-chain integrity across Local SQLite and Cloud HTTP/RPC, failing closed on gaps, truncation, tampering, stale cursors, and schema mismatch without silent SQLite fallback",
-      "falsifier": "Any undetected gap, truncation, tampering, status laundering, or implicit local SQLite creation during Cloud transport failure",
-      "status": "supported",
-      "proof_refs": [
-        "tests/action_receipt_transport_163.rs",
-        "tests/trust_and_egress.rs"
+        "src/connector.rs",
+        "src/http_pool.rs",
+        "tests/cloud_connector.rs",
+        "tests/logical_connector.rs",
+        "tools/proof/check.py"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-action-receipts-163-v1",
-      "summary": "Implement Dactyl #163 durable idempotent action receipts, hash-chained SQLite persistence, Cloud HTTP/RPC transport, wire fixtures, integration tests, guarantee matrix, and living specs",
-      "input_digest": "sha256:7594cb459a0c1ade7b5813b3213a33a89cc4fe4444485cbf334e5dab9ab63d3f",
+      "id": "chk-billing-allowlist-resource-limits-1",
+      "summary": "Allowlist 24 Propodus billing, merchant-firewall, and obsolete_bootstrap_workspace error codes in src/http_pool.rs; classify AccountOperation::ResourceLimits as mutating in src/connector.rs; update unit/wire tests, docs/cloud-connectors.md, and living specs.",
+      "input_digest": "sha256:e6661b5a1c145e5ac722bb5562f2961e82ce0a2f932babbf2d1e8bbd30815881",
       "proof_refs": [
-        "tests/action_receipt_transport_163.rs",
-        "tests/fixtures/wire_compat/action_receipt_fixtures.json"
-      ]
-    },
-    {
-      "id": "cp-action-receipts-163-spec-review",
-      "summary": "Record explicit current-content-bound spec reviews for INTERFACES, ARCHITECTURE, and SECURITY",
-      "input_digest": "sha256:a55eea4e798f4c9813b06d49b5fffb1c12ab68df5f6a2440e6217543f5f43277",
-      "proof_refs": [
-        "tests/action_receipt_transport_163.rs"
+        "docs/cloud-connectors.md",
+        "src/connector.rs",
+        "src/http_pool.rs",
+        "tests/cloud_connector.rs",
+        "tests/logical_connector.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M8XA08D76WEKMAXPZBXS34QH": {
+    "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -174,14 +164,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8XA08D76WEKMAXPZBXS34QH",
+      "id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement Dactyl #163: Durable idempotent action receipts and bounded streaming with replay integrity",
-      "refined_intent": "Implement Dactyl #163: Durable idempotent action receipts and bounded streaming with replay integrity",
+      "raw_intent": "Align billing error allowlist and ResourceLimits mutation classification for live billing",
+      "refined_intent": "Align billing error allowlist and ResourceLimits mutation classification for live billing",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -194,148 +184,132 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement Dactyl #163: Durable idempotent action receipts and bounded streaming with replay integrity",
+      "intent": "Allowlist all 24 Propodus live billing, merchant-firewall, and bootstrap-workspace error codes in src/http_pool.rs with status-accurate AdapterErrorKind mappings, classify AccountOperation::ResourceLimits as mutating in src/connector.rs so post-send transport loss attaches MutationOutcome::Uncertain, update tests/docs/living specs, and verify via decapod validate.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate"
+        "decapod validate",
+        "tools/proof/check.py (via decapod validate)"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented zero-dependency pure-Rust SHA-256 receipt core, SQLite append-only ledger, and Cloud HTTP/RPC parity architecture",
-          "reviewed_code_fingerprint": "14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede",
-          "spec_material_hash": "74a6a3f09a6a2990bff365f80cd3ff6a7769fa52d12fdc25eef8e79d13617f6e"
+          "reason": "Documented shared billing/merchant-firewall/bootstrap allowlist mappings and ResourceLimits mutating dispatch path.",
+          "reviewed_code_fingerprint": "0760c735501cb3a0c5ac2d8fcf0b9dd26931e37040a642d61d0523301b623f40",
+          "spec_material_hash": "db656ae5758cd75f047e89d9e42aa13c9b30973daca29fe115abbeb22ab9492f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented unconditional action receipt exports, Connection and CloudConnector sync/async methods, and typed receipt error codes",
-          "reviewed_code_fingerprint": "14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede",
-          "spec_material_hash": "5a632d601c03fa69df77fefc87ec8e773c2085de137e315dac021920ceaaafb0"
+          "reason": "Documented the 24 allowlisted error codes, AdapterErrorKind mappings, and AccountOperation::ResourceLimits.is_mutating() == true.",
+          "reviewed_code_fingerprint": "0760c735501cb3a0c5ac2d8fcf0b9dd26931e37040a642d61d0523301b623f40",
+          "spec_material_hash": "74449ba102781fbff0a9a2e170ec534a44c9f92eaa73f6d25952d264d252c5e3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented tamper-evident request_digest anti-laundering, status verification, zero-egress SQLite isolation, and zero Cloud fallback",
-          "reviewed_code_fingerprint": "14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede",
-          "spec_material_hash": "377563578fca29461e1ec044ecf8eb0cb3ae2943f5f838014fa912905d4e2c7c"
+          "reason": "Documented closed allowlist message/secret scrubbing, non-retryable billing_response_invalid Protocol mapping, and ResourceLimits fail-closed uncertainty.",
+          "reviewed_code_fingerprint": "0760c735501cb3a0c5ac2d8fcf0b9dd26931e37040a642d61d0523301b623f40",
+          "spec_material_hash": "c00612d9818d4b85f18594e1df1b298ce1f8a35f494ae26592a1843688342322"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement Dactyl #163: Durable idempotent action receipts and bounded streaming with replay integrity",
+      "title": "Align billing error allowlist and ResourceLimits mutation classification for live billing",
       "todo_ids": [
-        "feat_01m8x9z6sjpeq4x9"
+        "bugs_01m8yews0bqmxa23"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796281523Z"
+      "updated_at": "1796319457Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:bcbe1b6814c6505ed411ba84d9e0cf9be9c57816e7c3f2f0b5075c6eaf9af4ed",
-      "checks": [
-        {
-          "name": "cargo_clippy_all_features",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_feature_matrix",
-          "status": "passed"
-        },
-        {
-          "name": "hosted_propodus_receipts",
-          "status": "unavailable"
-        },
-        {
-          "name": "trust_and_egress",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:13947129157c9de5f1ccd203ff0f51bbb27d1ce4eabf05e04c4c6ded54b7731d",
+      "checks": [],
       "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8XA08D76WEKMAXPZBXS34QH",
+            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8XA08D76WEKMAXPZBXS34QH",
+            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8XA08HR6KM9D06FCNNM12A7",
+            "detail": "trajectory:branch_01M8YEXBB3D1BH66W7WTAMCFYM",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8XA08D76WEKMAXPZBXS34QH",
+            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8YEXBB3D1BH66W7WTAMCFYM",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8XA08HR6KM9D06FCNNM12A7": {
+          "branch_01M8YEXBB3D1BH66W7WTAMCFYM": {
             "evidence_only": true,
-            "id": "branch_01M8XA08HR6KM9D06FCNNM12A7",
-            "intent_id": "intent:change_01M8XA08D76WEKMAXPZBXS34QH",
+            "id": "branch_01M8YEXBB3D1BH66W7WTAMCFYM",
+            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
             "steps": [
               {
-                "action": "verification",
+                "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/lib.rs",
-                  "src/error.rs",
-                  "src/adapter/mod.rs",
-                  "src/adapter/sqlite/mod.rs",
-                  "src/adapter/supabase.rs",
-                  "src/cloud.rs",
                   "src/http_pool.rs",
-                  "src/budget.rs",
-                  "docs/guarantee-matrix.md",
-                  "src/action_receipt.rs",
-                  "src/adapter/sqlite/receipts.rs",
-                  "src/adapter/sqlite/mod.rs",
-                  "src/adapter/mod.rs",
-                  "src/adapter/supabase.rs",
-                  "src/budget.rs",
+                  "src/connector.rs",
                   "src/cloud.rs",
                   "src/error.rs",
-                  "src/http_pool.rs",
-                  "src/lib.rs",
-                  "docs/guarantee-matrix.md",
-                  "tests/fixtures/wire_compat/action_receipt_fixtures.json",
-                  "tests/action_receipt_transport_163.rs",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "All Cargo feature sets (--no-default-features, sqlite, neon, supabase, --all-features), fmt, clippy -D warnings, trust_and_egress, wire_compatibility, and 12/12 action_receipt_transport_163 tests passed on host"
+                  "tests/cloud_connector.rs",
+                  "tests/logical_connector.rs",
+                  "docs/cloud-connectors.md"
                 ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "cargo_clippy_all_features",
-                  "cargo_test_feature_matrix",
-                  "trust_and_egress",
-                  "hosted_propodus_receipts"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": [
+                  "Offline synthetic_http and unit tests verify wire error normalization, secret redaction, and ResourceLimits uncertain-mutation semantics; live Propodus Stripe checkout/billing execution remains outside offline validation scope."
+                ]
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/http_pool.rs",
+                  "src/connector.rs",
+                  "tests/cloud_connector.rs",
+                  "tests/logical_connector.rs",
+                  "docs/cloud-connectors.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -344,54 +318,45 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "All Cargo feature sets (--no-default-features, sqlite, neon, supabase, --all-features), fmt, clippy -D warnings, trust_and_egress, wire_compatibility, and 12/12 action_receipt_transport_163 tests passed on host"
-      ],
+      "evidence": [],
       "inspected_files": [
-        "docs/guarantee-matrix.md",
-        "src/adapter/mod.rs",
-        "src/adapter/sqlite/mod.rs",
-        "src/adapter/supabase.rs",
-        "src/budget.rs",
+        "docs/cloud-connectors.md",
         "src/cloud.rs",
+        "src/connector.rs",
         "src/error.rs",
         "src/http_pool.rs",
-        "src/lib.rs"
+        "tests/cloud_connector.rs",
+        "tests/logical_connector.rs"
       ],
-      "intent_id": "intent:change_01M8XA08D76WEKMAXPZBXS34QH",
+      "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
       "modified_files": [
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "docs/guarantee-matrix.md",
-        "src/action_receipt.rs",
-        "src/adapter/mod.rs",
-        "src/adapter/sqlite/mod.rs",
-        "src/adapter/sqlite/receipts.rs",
-        "src/adapter/supabase.rs",
-        "src/budget.rs",
-        "src/cloud.rs",
-        "src/error.rs",
+        "docs/cloud-connectors.md",
+        "src/connector.rs",
         "src/http_pool.rs",
-        "src/lib.rs",
-        "tests/action_receipt_transport_163.rs",
-        "tests/fixtures/wire_compat/action_receipt_fixtures.json"
+        "tests/cloud_connector.rs",
+        "tests/logical_connector.rs"
       ],
       "next_transitions": [
-        "Checkpoint, commit candidate, and run decapod validate",
+        "Checkpoint, commit candidate, and run plain decapod validate",
+        "Implement allowlist and ResourceLimits mutation fixes, update tests/docs/living specs, checkpoint, commit, and run decapod validate",
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8XA08HR6KM9D06FCNNM12A7",
+      "run_id": "branch_01M8YEXBB3D1BH66W7WTAMCFYM",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m8x9z6sjpeq4x9",
+      "task_id": "bugs_01m8yews0bqmxa23",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Offline synthetic_http and unit tests verify wire error normalization, secret redaction, and ResourceLimits uncertain-mutation semantics; live Propodus Stripe checkout/billing execution remains outside offline validation scope."
+      ]
     }
   },
   "legacy_digests": {

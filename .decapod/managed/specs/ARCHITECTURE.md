@@ -1,5 +1,10 @@
 # Architecture
 
+## Live billing error normalization and `ResourceLimits` mutation boundary (`bugs_01m8yews0bqmxa23`)
+
+- **Shared Cloud error-code allowlist and status-aware classification (`src/http_pool.rs::{allowlisted_cloud_code, cloud_error_kind_for_code}`)**: Both `CloudConnector` (`src/cloud.rs`) and `SupabaseAdapter` (`src/adapter/supabase.rs`) share the static allowlist and kind mapper. Extending them with the 24 Propodus live billing (`billing.js`), merchant-firewall (`merchant-firewall.js`), and bootstrap-workspace (`accounts.js` / SQL `049`) codes preserves zero-allocation `&'static str` allowlisting and maps each code consistently with Propodus HTTP statuses: `Conflict` for `409` quote/catalog/binding/portal/environment/event/order/period/merchant/descriptor/product conflicts, status-aware `Unavailable` (`5xx`) / `Conflict` (non-`5xx`) for `billing_quote_unavailable`, `billing_reconciliation_pending`, `billing_graph_ambiguous`, and `billing_graph_limit`, `Unavailable` for `503` `live_sale_disabled`, `tax_configuration_required`, and `merchant_not_ready`, `Protocol` (`FailureOrigin::MalformedResponse`, non-retryable) for `503` `billing_response_invalid`, `NotFound` for `404` `continuation_not_found`, and `Authorization` for `unpaid_subscription` and `403` `obsolete_bootstrap_workspace`.
+- **Unified mutating dispatch for `AccountOperation::ResourceLimits` (`src/connector.rs`, `src/cloud.rs`)**: Adding `AccountOperation::ResourceLimits` to `AccountOperation::is_mutating()` routes `resource-limits` requests through Dactyl's mutating provenance (`OperationKind::Write`) and post-send uncertainty guards in `handle_cloud_response` (`src/cloud.rs`), attaching `outcome_unknown` + `MutationOutcome::Uncertain` on post-send socket drops or bare `5xx` responses while still honoring explicit server `pre_dispatch` recovery or `Refused`/`NotAttempted`/`RolledBack` provenance.
+
 ## Action receipt envelope, SQLite ledger, and Cloud HTTP/RPC transport (issue #163)
 
 - **Zero-dependency canonical receipt core (`src/action_receipt.rs`)**: Compiled unconditionally across all Cargo feature combinations (including `--no-default-features` and `sqlite`, preserving zero-egress isolation from `reqwest`/`sha2`). Implements pure-Rust FIPS 180-4 SHA-256 and canonical key-sorted JSON serialization so `ActionReceiptAppendRequest::request_digest()` and `ActionReceiptEnvelope::compute_envelope_digest(...)` produce byte-identical `sha256:<64-hex>` digests across platforms and backends. `ActionReceiptEnvelope::verify_integrity` and `ActionReceiptPage::validate_against_cursor` enforce schema version, sequence contiguity, predecessor hash-chain linkage from `GENESIS_RECEIPT_CHAIN_HASH`, digest integrity, truncation detection, and byte/item backpressure limits.
@@ -328,7 +333,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede`
+- Repository signal fingerprint: `0760c735501cb3a0c5ac2d8fcf0b9dd26931e37040a642d61d0523301b623f40`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
