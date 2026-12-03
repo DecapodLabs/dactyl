@@ -1,5 +1,11 @@
 # Architecture
 
+## Action receipt envelope, SQLite ledger, and Cloud HTTP/RPC transport (issue #163)
+
+- **Zero-dependency canonical receipt core (`src/action_receipt.rs`)**: Compiled unconditionally across all Cargo feature combinations (including `--no-default-features` and `sqlite`, preserving zero-egress isolation from `reqwest`/`sha2`). Implements pure-Rust FIPS 180-4 SHA-256 and canonical key-sorted JSON serialization so `ActionReceiptAppendRequest::request_digest()` and `ActionReceiptEnvelope::compute_envelope_digest(...)` produce byte-identical `sha256:<64-hex>` digests across platforms and backends. `ActionReceiptEnvelope::verify_integrity` and `ActionReceiptPage::validate_against_cursor` enforce schema version, sequence contiguity, predecessor hash-chain linkage from `GENESIS_RECEIPT_CHAIN_HASH`, digest integrity, truncation detection, and byte/item backpressure limits.
+- **Append-only SQLite persistence (`src/adapter/sqlite/receipts.rs`)**: Persists receipts in `dactyl_action_receipts` (`PRIMARY KEY (stream_id, sequence)`, `UNIQUE (stream_id, action_nonce, attempt_id)`) inside `BEGIN IMMEDIATE` transactions. Existing keys with identical `request_digest` return `DuplicateIdempotent`; differing digests roll back and return `IdempotencyConflict`. `reconcile_action_receipt` and `stream_action_receipts` execute inside read-only snapshot transactions without DDL so `AccessMode::ReadOnly` connections verify persisted chains cleanly.
+- **Authenticated Cloud HTTP/RPC parity (`src/adapter/supabase.rs`, `src/cloud.rs`, `src/http_pool.rs`)**: `SupabaseAdapter` (behind `Connection`) and `CloudConnector` expose symmetric sync and async `append_action_receipt*`, `reconcile_action_receipt*`, and `stream_action_receipts*` operations over `/rest/v1/rpc/dactyl_receipt_{append,reconcile,stream}_v1`, device-gateway `/functions/v1/decapod-onboarding/cloud-receipt-*` / `cloud-control`, or explicit `/receipts/*` routes. Every append/reconcile carries `OperationAttempt` headers, DPoP + `RequestProofIntegrity` bindings, and `ObservationSource::ServerReadback` on reconciliation; client-side validation refuses altered statuses, gapped/reordered/truncated pages, and tampered digests with zero silent SQLite fallback. Unsupported adapters (`NeonAdapter`) fail closed locally with `AdapterErrorKind::Capability` (`unsupported_action_receipts`).
+
 ## Transport-owned request integrity
 
 The HTTP transport computes the target and body digests before signing and
@@ -313,7 +319,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (12): `adapter`, `budget`, `cloud`, `connector`, `contract`, `error`, `http_pool`, `inspection`, `lib`, `rows`, `schema`, `supabase_rpc`
+- Core modules (13): `action_receipt`, `adapter`, `budget`, `cloud`, `connector`, `contract`, `error`, `http_pool`, `inspection`, `lib`, `rows`, `schema`, `supabase_rpc`
 - Plugin/extension modules (0): none detected
 - Build manifests (1): `Cargo.toml`
 <!-- decapod:codebase-contract:end -->
@@ -322,8 +328,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b97091dc18a68502a880074921c116071f75d01403da47dc26265abec62b686f`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
+- Repository signal fingerprint: `14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

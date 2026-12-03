@@ -28,7 +28,6 @@ const DEFAULT_HTTP_MAX_IN_FLIGHT: usize = 16;
 const DEFAULT_HTTP_MAX_IDLE_PER_HOST: usize = 32;
 const DEFAULT_HTTP_IDLE_TIMEOUT: Duration = Duration::from_secs(15);
 
-#[cfg(any(feature = "neon", feature = "supabase", test))]
 const MAX_JSON_DEPTH: usize = 64;
 
 /// Where a storage or resource failure originated.
@@ -555,7 +554,6 @@ pub(crate) fn read_bounded_body(
     Ok(bytes)
 }
 
-#[cfg(any(feature = "neon", feature = "supabase", test))]
 pub(crate) fn ensure_json_depth(value: &serde_json::Value) -> Result<(), DactylError> {
     fn check(value: &serde_json::Value, depth: usize) -> bool {
         if depth > MAX_JSON_DEPTH {

@@ -1,5 +1,11 @@
 # Interfaces
 
+## Durable action receipt and bounded streaming surface (issue #163)
+
+- **Unconditional exports (`src/action_receipt.rs`, `src/lib.rs`)**: Re-exports `ACTION_RECEIPT_ENVELOPE_VERSION` (`1`), `GENESIS_RECEIPT_CHAIN_HASH`, `MAX_ACTION_RECEIPT_PAYLOAD_BYTES` (`65536`), `MAX_ACTION_RECEIPT_CAUSAL_PARENTS` (`32`), `MAX_ACTION_RECEIPT_STREAM_PAGE_ITEMS` (`256`), `MAX_ACTION_RECEIPT_STREAM_PAGE_BYTES` (`262144`), `ActionReceiptStatus` (`Admitted`, `Started`, `Completed`, `Failed`, `Denied`, `TimedOut`, `Interrupted`, `OutcomeUnknown` with `as_str`, `parse_str`, `is_terminal`, `is_uncertain`, `is_confirmed_completed`), `ActionReceiptAppendRequest` (`validate`, `request_digest`), `ActionReceiptEnvelope` (`to_request`, `compute_envelope_digest`, `from_request`, `verify_integrity`, `serialized_byte_len`), `ActionReceiptAppendOutcome` (`Appended`, `DuplicateIdempotent`), `ReceiptCursor` (`start`, `with_bounds`, `validate`), `ActionReceiptPage` (`validate_against_cursor`, `resume_cursor`), and `ActionReceiptReconciliation` (`Found`, `NotFound`, `Conflict`, `Uncertain`).
+- **Driver and Cloud connector methods (`src/lib.rs`, `src/adapter/mod.rs`, `src/cloud.rs`)**: Adds sync and async `append_action_receipt*`, `reconcile_action_receipt*`, and `stream_action_receipts*` on `Connection` (implemented by `SqliteAdapter` and `SupabaseAdapter`; fail-closed `Capability` `unsupported_action_receipts` on `NeonAdapter`) and on `CloudConnector` (carrying `OperationAttempt`, `DPoP` + `RequestProofIntegrity`, and `CloudResponseMetadata`).
+- **Stable typed error codes (`src/error.rs`, `src/http_pool.rs`)**: Exposes and allowlists `receipt_schema_mismatch` (`Protocol`), `receipt_cursor_gap` (`Corrupt`), `receipt_cursor_mismatch` (`Conflict`), `receipt_sequence_regression` (`Corrupt`), `receipt_stream_truncated` (`Corrupt`), `receipt_payload_too_large` (`Quota`, `FailureOrigin::LocalBudget` on local preflight / `RemotePolicy` on remote `413`), `idempotency_conflict` (`IdempotencyConflict`), `outcome_integrity_failed` (`Corrupt`), and `unsupported_action_receipts` (`Capability`, `MutationOutcome::NotAttempted`).
+
 ## Version 1 request integrity
 
 `RequestProofInput::request_integrity` supplies the version, target hash and
@@ -372,8 +378,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b97091dc18a68502a880074921c116071f75d01403da47dc26265abec62b686f`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
+- Repository signal fingerprint: `14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

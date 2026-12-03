@@ -8,6 +8,7 @@
 
 mod ffi;
 mod inspection;
+mod receipts;
 #[cfg(any(target_os = "linux", target_os = "android"))]
 mod recovery;
 
@@ -20,6 +21,10 @@ use std::sync::{Arc, Mutex, MutexGuard, OnceLock};
 use std::thread;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use crate::action_receipt::{
+    ActionReceiptAppendOutcome, ActionReceiptAppendRequest, ActionReceiptPage,
+    ActionReceiptReconciliation, ReceiptCursor,
+};
 use crate::adapter::Adapter;
 use crate::budget::{
     mark_local_rollback, mark_remote_uncertain, preflight_batch, preflight_statement,
@@ -503,6 +508,36 @@ impl Adapter for SqliteAdapter {
             ));
         }
         recover_database(self, options)
+    }
+
+    fn append_action_receipt(
+        &self,
+        req: &ActionReceiptAppendRequest,
+    ) -> Result<ActionReceiptAppendOutcome, DactylError> {
+        receipts::append_action_receipt(self, req)
+    }
+
+    fn reconcile_action_receipt(
+        &self,
+        stream_id: &str,
+        action_nonce: &str,
+        attempt_id: &str,
+        expected_request_digest: Option<&str>,
+    ) -> Result<ActionReceiptReconciliation, DactylError> {
+        receipts::reconcile_action_receipt(
+            self,
+            stream_id,
+            action_nonce,
+            attempt_id,
+            expected_request_digest,
+        )
+    }
+
+    fn stream_action_receipts(
+        &self,
+        cursor: &ReceiptCursor,
+    ) -> Result<ActionReceiptPage, DactylError> {
+        receipts::stream_action_receipts(self, cursor)
     }
 }
 

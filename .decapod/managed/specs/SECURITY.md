@@ -1,5 +1,10 @@
 # Security
 
+## Action receipt integrity, anti-laundering, and zero-fallback invariants (issue #163)
+
+- **Tamper-evident replay & status anti-laundering (`src/action_receipt.rs`, `src/adapter/sqlite/receipts.rs`, `src/adapter/supabase.rs`, `src/cloud.rs`)**: Every append binds all 14 request fields (including `source_custody`, `policy_decision_ref`, `input_digest`, `effect_digest`, `status`, `expected_custody_generation`, and canonicalized `payload`) into `request_digest`, preventing a mutated request or mixed-epoch/wrong-custody replay from reusing `(stream_id, action_nonce, attempt_id)` (`IdempotencyConflict`). Client-side response verification rejects any server attempt to alter `status` (e.g., upgrading `OutcomeUnknown` to `Completed`), break `prev_chain_hash` linkage, omit/reorder sequences, or return oversized/malformed payloads.
+- **Zero-egress SQLite & zero-fallback Cloud isolation**: Pure-Rust SHA-256 in `src/action_receipt.rs` keeps `default` and `sqlite` features free of optional crypto/HTTP crates (`tests/trust_and_egress.rs`). Cloud receipt errors, dropped acks, and `409 custody_conflict` responses never touch or create local SQLite files, and Dactyl never infers authorization or executes arbitrary commands from receipt payloads.
+
 ## Request integrity and device key custody
 
 The signer receives bounded digests and retains custody of the device key.
@@ -221,8 +226,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b97091dc18a68502a880074921c116071f75d01403da47dc26265abec62b686f`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
+- Repository signal fingerprint: `14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

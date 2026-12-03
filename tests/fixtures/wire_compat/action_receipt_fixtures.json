@@ -1,0 +1,666 @@
+{
+  "schema_version": 1,
+  "description": "Deterministic action receipt wire & replay-integrity fixtures for Dactyl #163 (consumable by Decapod and Darkmatter)",
+  "genesis_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "supported": {
+    "canonical_chain_requests": [
+      {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-001",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "status": "admitted",
+        "causal_parents": [],
+        "timestamp_basis": "2026-12-03T00:00:01Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-1",
+          "obligation": "obl-1",
+          "phase": "admission"
+        },
+        "expected_custody_generation": 7
+      },
+      {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-002",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "status": "started",
+        "causal_parents": [
+          "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:02Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-1",
+          "obligation": "obl-1",
+          "phase": "dispatch"
+        },
+        "expected_custody_generation": 7
+      },
+      {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-003",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "effect_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "status": "completed",
+        "causal_parents": [
+          "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:05Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-1",
+          "obligation": "obl-1",
+          "proof_ref": "proof:sha256:aaa"
+        },
+        "expected_custody_generation": 7
+      },
+      {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-2",
+        "attempt_id": "att-163-004",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-102",
+        "input_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "status": "outcome_unknown",
+        "causal_parents": [
+          "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:09Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "reason": "commit_ack_dropped",
+          "requires_reconcile": true
+        },
+        "expected_custody_generation": 7
+      }
+    ],
+    "canonical_chain_envelopes": [
+      {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-001",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "status": "admitted",
+        "causal_parents": [],
+        "timestamp_basis": "2026-12-03T00:00:01Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-1",
+          "obligation": "obl-1",
+          "phase": "admission"
+        },
+        "expected_custody_generation": 7,
+        "sequence": 1,
+        "request_digest": "sha256:47406d70b42321d41315c26c60402067e0ffb6919397f8ebb2cbb65b0ffdeda1",
+        "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+        "envelope_digest": "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7"
+      },
+      {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-002",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "status": "started",
+        "causal_parents": [
+          "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:02Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-1",
+          "obligation": "obl-1",
+          "phase": "dispatch"
+        },
+        "expected_custody_generation": 7,
+        "sequence": 2,
+        "request_digest": "sha256:6e587e547b8d1f65b2144454bbb6c70411d6defbfafffa75adf97c22e49f68c5",
+        "prev_chain_hash": "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7",
+        "envelope_digest": "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+      },
+      {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-003",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "effect_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "status": "completed",
+        "causal_parents": [
+          "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:05Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-1",
+          "obligation": "obl-1",
+          "proof_ref": "proof:sha256:aaa"
+        },
+        "expected_custody_generation": 7,
+        "sequence": 3,
+        "request_digest": "sha256:a67d0733cd4b66f8bd6d85f0982ecdb7c8cc0faee95bc82dddb9124b0a4eecd6",
+        "prev_chain_hash": "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec",
+        "envelope_digest": "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5"
+      },
+      {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-2",
+        "attempt_id": "att-163-004",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-102",
+        "input_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "status": "outcome_unknown",
+        "causal_parents": [
+          "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:09Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "reason": "commit_ack_dropped",
+          "requires_reconcile": true
+        },
+        "expected_custody_generation": 7,
+        "sequence": 4,
+        "request_digest": "sha256:6b004bafb7e3997a9fdb1a0c9dc54cb838ab4b5156707f99df6094681961e0c2",
+        "prev_chain_hash": "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5",
+        "envelope_digest": "sha256:a660a1cb442c84d9d9ed1f96725fc85b0e7144721a9c4b7adc8b6df54f2584ac"
+      }
+    ],
+    "first_page": {
+      "stream_id": "org:acme/repo:dactyl/task:feat_163",
+      "items": [
+        {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:dactyl/task:feat_163",
+          "action_nonce": "nonce-action-1",
+          "attempt_id": "att-163-001",
+          "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+          "policy_decision_ref": "policy:decapod:decision:dec-101",
+          "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "status": "admitted",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T00:00:01Z",
+          "producer_identity": "decapod-kernel/0.166.2",
+          "payload": {
+            "intent_rev": "rev-1",
+            "obligation": "obl-1",
+            "phase": "admission"
+          },
+          "expected_custody_generation": 7,
+          "sequence": 1,
+          "request_digest": "sha256:47406d70b42321d41315c26c60402067e0ffb6919397f8ebb2cbb65b0ffdeda1",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7"
+        },
+        {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:dactyl/task:feat_163",
+          "action_nonce": "nonce-action-1",
+          "attempt_id": "att-163-002",
+          "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+          "policy_decision_ref": "policy:decapod:decision:dec-101",
+          "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "status": "started",
+          "causal_parents": [
+            "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7"
+          ],
+          "timestamp_basis": "2026-12-03T00:00:02Z",
+          "producer_identity": "decapod-kernel/0.166.2",
+          "payload": {
+            "intent_rev": "rev-1",
+            "obligation": "obl-1",
+            "phase": "dispatch"
+          },
+          "expected_custody_generation": 7,
+          "sequence": 2,
+          "request_digest": "sha256:6e587e547b8d1f65b2144454bbb6c70411d6defbfafffa75adf97c22e49f68c5",
+          "prev_chain_hash": "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7",
+          "envelope_digest": "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+        }
+      ],
+      "next_cursor": {
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "after_sequence": 2,
+        "last_envelope_digest": "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec",
+        "max_items": 2,
+        "max_bytes": 65536
+      },
+      "has_more": true,
+      "high_water_sequence": 4
+    },
+    "second_page": {
+      "stream_id": "org:acme/repo:dactyl/task:feat_163",
+      "items": [
+        {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:dactyl/task:feat_163",
+          "action_nonce": "nonce-action-1",
+          "attempt_id": "att-163-003",
+          "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+          "policy_decision_ref": "policy:decapod:decision:dec-101",
+          "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "effect_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "status": "completed",
+          "causal_parents": [
+            "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+          ],
+          "timestamp_basis": "2026-12-03T00:00:05Z",
+          "producer_identity": "decapod-kernel/0.166.2",
+          "payload": {
+            "intent_rev": "rev-1",
+            "obligation": "obl-1",
+            "proof_ref": "proof:sha256:aaa"
+          },
+          "expected_custody_generation": 7,
+          "sequence": 3,
+          "request_digest": "sha256:a67d0733cd4b66f8bd6d85f0982ecdb7c8cc0faee95bc82dddb9124b0a4eecd6",
+          "prev_chain_hash": "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec",
+          "envelope_digest": "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5"
+        },
+        {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:dactyl/task:feat_163",
+          "action_nonce": "nonce-action-2",
+          "attempt_id": "att-163-004",
+          "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+          "policy_decision_ref": "policy:decapod:decision:dec-102",
+          "input_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+          "status": "outcome_unknown",
+          "causal_parents": [
+            "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5"
+          ],
+          "timestamp_basis": "2026-12-03T00:00:09Z",
+          "producer_identity": "decapod-kernel/0.166.2",
+          "payload": {
+            "reason": "commit_ack_dropped",
+            "requires_reconcile": true
+          },
+          "expected_custody_generation": 7,
+          "sequence": 4,
+          "request_digest": "sha256:6b004bafb7e3997a9fdb1a0c9dc54cb838ab4b5156707f99df6094681961e0c2",
+          "prev_chain_hash": "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5",
+          "envelope_digest": "sha256:a660a1cb442c84d9d9ed1f96725fc85b0e7144721a9c4b7adc8b6df54f2584ac"
+        }
+      ],
+      "next_cursor": null,
+      "has_more": false,
+      "high_water_sequence": 4
+    },
+    "reconciliations": {
+      "found_completed": {
+        "disposition": "found",
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-003",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "effect_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "status": "completed",
+        "causal_parents": [
+          "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:05Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-1",
+          "obligation": "obl-1",
+          "proof_ref": "proof:sha256:aaa"
+        },
+        "expected_custody_generation": 7,
+        "sequence": 3,
+        "request_digest": "sha256:a67d0733cd4b66f8bd6d85f0982ecdb7c8cc0faee95bc82dddb9124b0a4eecd6",
+        "prev_chain_hash": "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec",
+        "envelope_digest": "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5"
+      },
+      "found_outcome_unknown": {
+        "disposition": "found",
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-2",
+        "attempt_id": "att-163-004",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-102",
+        "input_digest": "sha256:3333333333333333333333333333333333333333333333333333333333333333",
+        "status": "outcome_unknown",
+        "causal_parents": [
+          "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:09Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "reason": "commit_ack_dropped",
+          "requires_reconcile": true
+        },
+        "expected_custody_generation": 7,
+        "sequence": 4,
+        "request_digest": "sha256:6b004bafb7e3997a9fdb1a0c9dc54cb838ab4b5156707f99df6094681961e0c2",
+        "prev_chain_hash": "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5",
+        "envelope_digest": "sha256:a660a1cb442c84d9d9ed1f96725fc85b0e7144721a9c4b7adc8b6df54f2584ac"
+      },
+      "not_found": {
+        "disposition": "not_found"
+      },
+      "conflict": {
+        "disposition": "conflict",
+        "existing_request_digest": "sha256:a67d0733cd4b66f8bd6d85f0982ecdb7c8cc0faee95bc82dddb9124b0a4eecd6",
+        "existing_envelope": {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:dactyl/task:feat_163",
+          "action_nonce": "nonce-action-1",
+          "attempt_id": "att-163-003",
+          "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+          "policy_decision_ref": "policy:decapod:decision:dec-101",
+          "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "effect_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "status": "completed",
+          "causal_parents": [
+            "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+          ],
+          "timestamp_basis": "2026-12-03T00:00:05Z",
+          "producer_identity": "decapod-kernel/0.166.2",
+          "payload": {
+            "intent_rev": "rev-1",
+            "obligation": "obl-1",
+            "proof_ref": "proof:sha256:aaa"
+          },
+          "expected_custody_generation": 7,
+          "sequence": 3,
+          "request_digest": "sha256:a67d0733cd4b66f8bd6d85f0982ecdb7c8cc0faee95bc82dddb9124b0a4eecd6",
+          "prev_chain_hash": "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec",
+          "envelope_digest": "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5"
+        }
+      },
+      "uncertain": {
+        "disposition": "uncertain",
+        "reason": "transport_ack_lost_awaiting_readback"
+      }
+    },
+    "four_way_subject": {
+      "positive": {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-003",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "effect_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "status": "completed",
+        "causal_parents": [
+          "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:05Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-1",
+          "obligation": "obl-1",
+          "proof_ref": "proof:sha256:aaa"
+        },
+        "expected_custody_generation": 7
+      },
+      "mixed_epoch_conflict": {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-003",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "effect_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "status": "completed",
+        "causal_parents": [
+          "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:05Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-2",
+          "obligation": "obl-1",
+          "proof_ref": "proof:sha256:aaa"
+        },
+        "expected_custody_generation": 7
+      },
+      "wrong_tenant_subject": {
+        "schema_version": 1,
+        "stream_id": "org:other/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-003",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "effect_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "status": "completed",
+        "causal_parents": [
+          "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:05Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-1",
+          "obligation": "obl-1",
+          "proof_ref": "proof:sha256:aaa"
+        },
+        "expected_custody_generation": 7
+      },
+      "wrong_custody_generation": {
+        "schema_version": 1,
+        "stream_id": "org:acme/repo:dactyl/task:feat_163",
+        "action_nonce": "nonce-action-1",
+        "attempt_id": "att-163-003",
+        "source_custody": "custody:org-acme:repo-dactyl:gen-99:agent-beta",
+        "policy_decision_ref": "policy:decapod:decision:dec-101",
+        "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+        "effect_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+        "status": "completed",
+        "causal_parents": [
+          "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+        ],
+        "timestamp_basis": "2026-12-03T00:00:05Z",
+        "producer_identity": "decapod-kernel/0.166.2",
+        "payload": {
+          "intent_rev": "rev-1",
+          "obligation": "obl-1",
+          "proof_ref": "proof:sha256:aaa"
+        },
+        "expected_custody_generation": 99
+      }
+    }
+  },
+  "rejected": {
+    "schema_v0_downgrade": {
+      "schema_version": 0,
+      "stream_id": "org:acme/repo:dactyl/task:feat_163",
+      "action_nonce": "nonce-action-1",
+      "attempt_id": "att-163-001",
+      "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+      "policy_decision_ref": "policy:decapod:decision:dec-101",
+      "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "admitted",
+      "causal_parents": [],
+      "timestamp_basis": "2026-12-03T00:00:01Z",
+      "producer_identity": "decapod-kernel/0.166.2",
+      "payload": {
+        "intent_rev": "rev-1",
+        "obligation": "obl-1",
+        "phase": "admission"
+      },
+      "expected_custody_generation": 7
+    },
+    "schema_v2_unsupported": {
+      "schema_version": 2,
+      "stream_id": "org:acme/repo:dactyl/task:feat_163",
+      "action_nonce": "nonce-action-1",
+      "attempt_id": "att-163-001",
+      "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+      "policy_decision_ref": "policy:decapod:decision:dec-101",
+      "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "admitted",
+      "causal_parents": [],
+      "timestamp_basis": "2026-12-03T00:00:01Z",
+      "producer_identity": "decapod-kernel/0.166.2",
+      "payload": {
+        "intent_rev": "rev-1",
+        "obligation": "obl-1",
+        "phase": "admission"
+      },
+      "expected_custody_generation": 7
+    },
+    "tampered_payload_envelope": {
+      "schema_version": 1,
+      "stream_id": "org:acme/repo:dactyl/task:feat_163",
+      "action_nonce": "nonce-action-1",
+      "attempt_id": "att-163-001",
+      "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+      "policy_decision_ref": "policy:decapod:decision:dec-101",
+      "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "admitted",
+      "causal_parents": [],
+      "timestamp_basis": "2026-12-03T00:00:01Z",
+      "producer_identity": "decapod-kernel/0.166.2",
+      "payload": {
+        "intent_rev": "rev-tampered"
+      },
+      "expected_custody_generation": 7,
+      "sequence": 1,
+      "request_digest": "sha256:47406d70b42321d41315c26c60402067e0ffb6919397f8ebb2cbb65b0ffdeda1",
+      "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "envelope_digest": "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7"
+    },
+    "broken_chain_envelope": {
+      "schema_version": 1,
+      "stream_id": "org:acme/repo:dactyl/task:feat_163",
+      "action_nonce": "nonce-action-1",
+      "attempt_id": "att-163-002",
+      "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+      "policy_decision_ref": "policy:decapod:decision:dec-101",
+      "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+      "status": "started",
+      "causal_parents": [
+        "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7"
+      ],
+      "timestamp_basis": "2026-12-03T00:00:02Z",
+      "producer_identity": "decapod-kernel/0.166.2",
+      "payload": {
+        "intent_rev": "rev-1",
+        "obligation": "obl-1",
+        "phase": "dispatch"
+      },
+      "expected_custody_generation": 7,
+      "sequence": 2,
+      "request_digest": "sha256:6e587e547b8d1f65b2144454bbb6c70411d6defbfafffa75adf97c22e49f68c5",
+      "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "envelope_digest": "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+    },
+    "gapped_page": {
+      "stream_id": "org:acme/repo:dactyl/task:feat_163",
+      "items": [
+        {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:dactyl/task:feat_163",
+          "action_nonce": "nonce-action-1",
+          "attempt_id": "att-163-001",
+          "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+          "policy_decision_ref": "policy:decapod:decision:dec-101",
+          "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "status": "admitted",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T00:00:01Z",
+          "producer_identity": "decapod-kernel/0.166.2",
+          "payload": {
+            "intent_rev": "rev-1",
+            "obligation": "obl-1",
+            "phase": "admission"
+          },
+          "expected_custody_generation": 7,
+          "sequence": 1,
+          "request_digest": "sha256:47406d70b42321d41315c26c60402067e0ffb6919397f8ebb2cbb65b0ffdeda1",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7"
+        },
+        {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:dactyl/task:feat_163",
+          "action_nonce": "nonce-action-1",
+          "attempt_id": "att-163-003",
+          "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+          "policy_decision_ref": "policy:decapod:decision:dec-101",
+          "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "effect_digest": "sha256:2222222222222222222222222222222222222222222222222222222222222222",
+          "status": "completed",
+          "causal_parents": [
+            "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec"
+          ],
+          "timestamp_basis": "2026-12-03T00:00:05Z",
+          "producer_identity": "decapod-kernel/0.166.2",
+          "payload": {
+            "intent_rev": "rev-1",
+            "obligation": "obl-1",
+            "proof_ref": "proof:sha256:aaa"
+          },
+          "expected_custody_generation": 7,
+          "sequence": 3,
+          "request_digest": "sha256:a67d0733cd4b66f8bd6d85f0982ecdb7c8cc0faee95bc82dddb9124b0a4eecd6",
+          "prev_chain_hash": "sha256:6ab260d6984d8693eae482cadb688d58b9dca9a955fa6cfe474526a8a06ab6ec",
+          "envelope_digest": "sha256:b41b80b6a15d25310ae90b0631b471cdb9c10ca563df2a734bab36c0582d7cb5"
+        }
+      ],
+      "next_cursor": null,
+      "has_more": false,
+      "high_water_sequence": 3
+    },
+    "truncated_page": {
+      "stream_id": "org:acme/repo:dactyl/task:feat_163",
+      "items": [
+        {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:dactyl/task:feat_163",
+          "action_nonce": "nonce-action-1",
+          "attempt_id": "att-163-001",
+          "source_custody": "custody:org-acme:repo-dactyl:gen-7:agent-alpha",
+          "policy_decision_ref": "policy:decapod:decision:dec-101",
+          "input_digest": "sha256:1111111111111111111111111111111111111111111111111111111111111111",
+          "status": "admitted",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T00:00:01Z",
+          "producer_identity": "decapod-kernel/0.166.2",
+          "payload": {
+            "intent_rev": "rev-1",
+            "obligation": "obl-1",
+            "phase": "admission"
+          },
+          "expected_custody_generation": 7,
+          "sequence": 1,
+          "request_digest": "sha256:47406d70b42321d41315c26c60402067e0ffb6919397f8ebb2cbb65b0ffdeda1",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:08d8369d610766f843c0433933150084efe95e27b940f7ac2aa7066066eea4f7"
+        }
+      ],
+      "next_cursor": null,
+      "has_more": false,
+      "high_water_sequence": 4
+    }
+  }
+}

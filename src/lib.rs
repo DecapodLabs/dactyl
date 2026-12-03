@@ -7,6 +7,7 @@
 //! mode, and local durability. It does not own schema policy, migration
 //! ids/order, retries, analytics, or business logic.
 
+mod action_receipt;
 mod adapter;
 mod budget;
 #[cfg(feature = "supabase")]
@@ -22,6 +23,13 @@ mod supabase_rpc;
 
 pub mod error;
 
+pub use crate::action_receipt::{
+    ActionReceiptAppendOutcome, ActionReceiptAppendRequest, ActionReceiptEnvelope,
+    ActionReceiptPage, ActionReceiptReconciliation, ActionReceiptStatus, ReceiptCursor,
+    ACTION_RECEIPT_ENVELOPE_VERSION, GENESIS_RECEIPT_CHAIN_HASH, MAX_ACTION_RECEIPT_CAUSAL_PARENTS,
+    MAX_ACTION_RECEIPT_PAYLOAD_BYTES, MAX_ACTION_RECEIPT_STREAM_PAGE_BYTES,
+    MAX_ACTION_RECEIPT_STREAM_PAGE_ITEMS,
+};
 pub use crate::budget::{FailureOrigin, MutationOutcome, ResourceBudget, RESOURCE_BUDGET_VERSION};
 pub use crate::connector::{
     AccountOperation, AuthScheme, AuthenticationSecrets, AuthenticationStart, CloudRecoveryFacts,
@@ -673,6 +681,80 @@ impl Connection {
         options: RecoveryOptions,
     ) -> Result<RecoveryResult, DactylError> {
         self.adapter.recover_from_dump_reload(&options)
+    }
+
+    /// Durably and idempotently append a versioned action receipt envelope.
+    ///
+    /// Exact replays of `(stream_id, action_nonce, attempt_id)` with an
+    /// identical `request_digest` return
+    /// [`ActionReceiptAppendOutcome::DuplicateIdempotent`]. Mutating any field
+    /// under an existing idempotency key fails closed with
+    /// `AdapterErrorKind::IdempotencyConflict` (`idempotency_conflict`).
+    pub fn append_action_receipt(
+        &self,
+        req: &ActionReceiptAppendRequest,
+    ) -> Result<ActionReceiptAppendOutcome, DactylError> {
+        self.adapter.append_action_receipt(req)
+    }
+
+    /// Asynchronously append a versioned action receipt envelope.
+    pub async fn append_action_receipt_async(
+        &self,
+        req: &ActionReceiptAppendRequest,
+    ) -> Result<ActionReceiptAppendOutcome, DactylError> {
+        self.adapter.append_action_receipt_async(req).await
+    }
+
+    /// Independently read back and reconcile an action receipt by its
+    /// `(stream_id, action_nonce, attempt_id)` key without mutating state.
+    pub fn reconcile_action_receipt(
+        &self,
+        stream_id: &str,
+        action_nonce: &str,
+        attempt_id: &str,
+        expected_request_digest: Option<&str>,
+    ) -> Result<ActionReceiptReconciliation, DactylError> {
+        self.adapter.reconcile_action_receipt(
+            stream_id,
+            action_nonce,
+            attempt_id,
+            expected_request_digest,
+        )
+    }
+
+    /// Asynchronously read back and reconcile an action receipt without mutating state.
+    pub async fn reconcile_action_receipt_async(
+        &self,
+        stream_id: &str,
+        action_nonce: &str,
+        attempt_id: &str,
+        expected_request_digest: Option<&str>,
+    ) -> Result<ActionReceiptReconciliation, DactylError> {
+        self.adapter
+            .reconcile_action_receipt_async(
+                stream_id,
+                action_nonce,
+                attempt_id,
+                expected_request_digest,
+            )
+            .await
+    }
+
+    /// Stream a bounded, integrity-verified page of contiguous action receipt
+    /// envelopes starting strictly after `cursor.after_sequence`.
+    pub fn stream_action_receipts(
+        &self,
+        cursor: &ReceiptCursor,
+    ) -> Result<ActionReceiptPage, DactylError> {
+        self.adapter.stream_action_receipts(cursor)
+    }
+
+    /// Asynchronously stream a bounded, integrity-verified page of action receipts.
+    pub async fn stream_action_receipts_async(
+        &self,
+        cursor: &ReceiptCursor,
+    ) -> Result<ActionReceiptPage, DactylError> {
+        self.adapter.stream_action_receipts_async(cursor).await
     }
 }
 
