@@ -155,6 +155,11 @@
       "id": "legacy-receipt-numeric-author-3",
       "summary": "Record exact legacy action receipt compatibility",
       "input_digest": "sha256:4f746fe51133f9d59f3096a504e5b4a8fc11349cfe0ce60aab174abec34978e5"
+    },
+    {
+      "id": "legacy-receipt-numeric-author-4",
+      "summary": "Document portable numeric receipt fixtures",
+      "input_digest": "sha256:1ca853b7e0aabb80212d804a5477f32326efbd435076180cae9b2aa9d48588f9"
     }
   ],
   "intents": {

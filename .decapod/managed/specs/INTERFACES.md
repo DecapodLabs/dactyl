@@ -423,3 +423,7 @@ Wire limits and deadlines apply; SQL and datastore-row budgets do not.
 `docs/control-rpc.md` specifies consumer migration from published 0.16.1, which
 lacks this seam. The eventual registry version and native/hosted authorization
 proof require independent release/deployment evidence.
+
+## Version-one numeric compatibility
+
+The numeric request fixture carries the released v1 digest beside an exact payload JSON sample. It covers narrow and wide integers, fractions, integral floats, exponents, signed zero, and nested Unicode data.
