@@ -427,3 +427,7 @@ proof require independent release/deployment evidence.
 ## Version-one numeric compatibility
 
 The numeric request fixture carries the released v1 digest beside an exact payload JSON sample. It covers narrow and wide integers, fractions, integral floats, exponents, signed zero, and nested Unicode data.
+
+## Structured numeric receipt payload version two
+
+The encode_receipt_numeric_payload_v2 and decode_receipt_numeric_payload_v2 functions exchange an object with version 2, json and numbers. Every numeric leaf in json is unsigned zero. Consume one word per leaf in array order and UTF-8 byte order of object keys. A u word holds canonical unsigned decimal, an i word holds canonical strictly negative decimal, and an f word holds exactly sixteen lowercase hexadecimal digits of finite IEEE 754 binary64 bits. The calling protocol owns raw JSON admission, version negotiation and digest selection.
