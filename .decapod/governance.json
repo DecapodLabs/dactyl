@@ -199,6 +199,11 @@
       "id": "structured-receipt-numeric-projection-10",
       "summary": "Refresh the receipt codec projection in .decapod/managed/specs/README.md",
       "input_digest": "sha256:314c43be25eea4b51f836ec75f822152566f4d247c1566d1fff2c19f0d7d8e84"
+    },
+    {
+      "id": "structured-receipt-numeric-projection-11",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/SECURITY.md",
+      "input_digest": "sha256:b3c72d8efa4c102cffeca80f4ec78a62811f4b374bfe86a6615e87485bd87f73"
     }
   ],
   "intents": {
