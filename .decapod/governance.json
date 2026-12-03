@@ -240,6 +240,11 @@
       "id": "legacy-numeric-release-source-refresh",
       "summary": "Reconcile the stale accepted source pin after the signed 0.23.0 release",
       "input_digest": "sha256:3383d067c1eeb7d0cb2845a23419f126d37bd71c23eaf0a482c7b753a6d4ec35"
+    },
+    {
+      "id": "legacy-numeric-release-source-projection-0",
+      "summary": "Refresh the version-bound inventory projection in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:a9f0e9713e92780517182b1a62962200ec3423f7405bfe5d483ca27f2c8a8c77"
     }
   ],
   "intents": {
