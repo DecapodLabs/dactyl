@@ -235,6 +235,11 @@
       "id": "legacy-receipt-numeric-projection-13",
       "summary": "Refresh the release-bound fixture projection in .decapod/managed/specs/VALIDATION.md",
       "input_digest": "sha256:8b8ebde6b9fd0a071803707335d7ce85e67cf95844baec3bbcb547ec675feb05"
+    },
+    {
+      "id": "legacy-numeric-release-source-refresh",
+      "summary": "Reconcile the stale accepted source pin after the signed 0.23.0 release",
+      "input_digest": "sha256:3383d067c1eeb7d0cb2845a23419f126d37bd71c23eaf0a482c7b753a6d4ec35"
     }
   ],
   "intents": {
@@ -313,14 +318,26 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:90beaa9eb1a9cd738f69e05f1bd8500ac9e6bb95a30d82f4d23a7f779cbd3c60",
+      "artifact_hash": "sha256:01f9038bc38f00ad428d71be65cf73f4242fb3740c1b33935d2868f04b8c2909",
       "checks": [
+        {
+          "name": "candidate_source_inventory_equal_to_base",
+          "status": "passed"
+        },
         {
           "name": "checked_released_golden_vectors",
           "status": "passed"
         },
         {
+          "name": "independently_accepted_release_version_delta",
+          "status": "passed"
+        },
+        {
           "name": "legacy_wire_replay",
+          "status": "passed"
+        },
+        {
+          "name": "proof_commands_unchanged",
           "status": "passed"
         }
       ],
@@ -345,10 +362,17 @@
             "intent_id": "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M8YH8GJZMW9JCZG0WK8WEHNZ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8YH8GJZMW9JCZG0WK8WEHNZ": {
@@ -374,6 +398,26 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "implementation",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".decapod/config.toml",
+                  "The independently verified release merge changed exactly the Dactyl package version in Cargo.toml and Cargo.lock. Each of the seven discovered proof-source files is byte-identical between this candidate and the accepted revision. Required commands, execution and coverage declarations retain their accepted bytes. The declared digest now records the actual accepted release inventory."
+                ],
+                "proof_refs": [
+                  "independently_accepted_release_version_delta",
+                  "candidate_source_inventory_equal_to_base",
+                  "proof_commands_unchanged"
+                ],
+                "scope": [
+                  ".decapod/managed/specs",
+                  "src/action_receipt.rs",
+                  "tests/fixtures/action_receipt_v1_numeric.json"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -382,11 +426,13 @@
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "The fixture uses digests emitted by the registry-checksum-verified Dactyl 0.23.0 crate. Targeted current public-API and serialized replay assertions passed for ordinary, integral float, exponent, wide integer, signed zero and nested Unicode vectors."
+        "The fixture uses digests emitted by the registry-checksum-verified Dactyl 0.23.0 crate. Targeted current public-API and serialized replay assertions passed for ordinary, integral float, exponent, wide integer, signed zero and nested Unicode vectors.",
+        "The independently verified release merge changed exactly the Dactyl package version in Cargo.toml and Cargo.lock. Each of the seven discovered proof-source files is byte-identical between this candidate and the accepted revision. Required commands, execution and coverage declarations retain their accepted bytes. The declared digest now records the actual accepted release inventory."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8YH8G94AWDPXSE4WTS6F9MM",
       "modified_files": [
+        ".decapod/config.toml",
         "src/action_receipt.rs"
       ],
       "next_transitions": [
