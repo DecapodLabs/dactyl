@@ -285,7 +285,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede`
+- Repository signal fingerprint: `5a3edc47a435872b08a944e65f912e28497eda5cb4290a36e9d1eb00b3703a18`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -314,3 +314,7 @@ caller owner label is never authority. No billing route, policy interpreter or
 local fallback is introduced; existing SQL and owner-repair batch consumers
 retain their contracts. Source readiness, registry release and deployed
 authorization acceptance are separate outcomes.
+
+## Verifiable legacy numeric receipts
+
+A compatible reader can independently verify the digest of a legacy numeric receipt and its exact replay.
