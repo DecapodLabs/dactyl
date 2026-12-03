@@ -8,6 +8,10 @@ use std::time::Instant;
 
 use serde::{Deserialize, Serialize};
 
+use crate::action_receipt::{
+    validate_reconcile_lookup, ActionReceiptAppendOutcome, ActionReceiptAppendRequest,
+    ActionReceiptPage, ActionReceiptReconciliation, ReceiptCursor, ACTION_RECEIPT_ENVELOPE_VERSION,
+};
 use crate::adapter::{Adapter, AdapterFuture};
 use crate::budget::{
     ensure_json_depth, mark_remote_uncertain, preflight_batch, preflight_limit,
@@ -61,6 +65,35 @@ struct Request<'a> {
 #[derive(Serialize)]
 struct BatchRequest<'a> {
     operations: &'a [Operation],
+    access_mode: AccessMode,
+    context: &'a StorageContext,
+}
+
+#[derive(Serialize)]
+struct ReceiptAppendWireRequest<'a> {
+    schema_version: u32,
+    receipt: &'a ActionReceiptAppendRequest,
+    request_digest: &'a str,
+    access_mode: AccessMode,
+    context: &'a StorageContext,
+}
+
+#[derive(Serialize)]
+struct ReceiptReconcileWireRequest<'a> {
+    schema_version: u32,
+    stream_id: &'a str,
+    action_nonce: &'a str,
+    attempt_id: &'a str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    expected_request_digest: Option<&'a str>,
+    access_mode: AccessMode,
+    context: &'a StorageContext,
+}
+
+#[derive(Serialize)]
+struct ReceiptStreamWireRequest<'a> {
+    schema_version: u32,
+    cursor: &'a ReceiptCursor,
     access_mode: AccessMode,
     context: &'a StorageContext,
 }
@@ -609,6 +642,7 @@ impl SupabaseAdapter {
         validate_rows: bool,
         operation_kind: OperationKind,
         attempt: Option<&OperationAttempt>,
+        observation_source: ObservationSource,
         metadata_out: &mut CloudResponseMetadata,
     ) -> Result<RequestExecutionContext, DactylError> {
         let max_wire_bytes = self.budget.max_wire_bytes();
@@ -638,6 +672,9 @@ impl SupabaseAdapter {
             match path {
                 "/query" => "/functions/v1/decapod-onboarding/cloud-query",
                 "/batch" => "/functions/v1/decapod-onboarding/cloud-batch",
+                "/receipts/append" => "/functions/v1/decapod-onboarding/cloud-receipt-append",
+                "/receipts/reconcile" => "/functions/v1/decapod-onboarding/cloud-receipt-reconcile",
+                "/receipts/stream" => "/functions/v1/decapod-onboarding/cloud-receipt-stream",
                 _ => {
                     return Err(self.record_preflight(
                         protocol_error("unsupported RPC operation"),
@@ -654,6 +691,9 @@ impl SupabaseAdapter {
                     "/rest/v1/rpc/dactyl_read_batch_v1"
                 }
                 "/batch" => "/rest/v1/rpc/dactyl_batch_v1",
+                "/receipts/append" => "/rest/v1/rpc/dactyl_receipt_append_v1",
+                "/receipts/reconcile" => "/rest/v1/rpc/dactyl_receipt_reconcile_v1",
+                "/receipts/stream" => "/rest/v1/rpc/dactyl_receipt_stream_v1",
                 _ => {
                     return Err(self.record_preflight(
                         protocol_error("unsupported RPC operation"),
@@ -692,8 +732,13 @@ impl SupabaseAdapter {
                 metadata_out,
             ));
         }
+        let body_for_digest = if observation_source == ObservationSource::ServerReadback {
+            None
+        } else {
+            Some(body.as_slice())
+        };
         let (resolved_digest, attempt_headers) =
-            build_attempt_headers(attempt, Some(body.as_slice()), Some(operation_kind))
+            build_attempt_headers(attempt, body_for_digest, Some(operation_kind))
                 .map_err(|err| self.record_preflight(err, operation_kind, attempt, metadata_out))?;
         Ok(RequestExecutionContext {
             expected_origin: self.expected_origin.clone(),
@@ -711,7 +756,7 @@ impl SupabaseAdapter {
             attempt: attempt.cloned(),
             resolved_digest,
             attempt_headers,
-            observation_source: ObservationSource::DirectResponse,
+            observation_source,
             proof_signer: self.proof_signer.clone(),
         })
     }
@@ -726,13 +771,38 @@ impl SupabaseAdapter {
         attempt: Option<&OperationAttempt>,
         metadata_out: &mut CloudResponseMetadata,
     ) -> Result<T, DactylError> {
-        let mut req_ctx = self.prepare_send(
+        self.send_typed_with_attempt(
             path,
             request,
             mutates,
             true,
             operation_kind,
             attempt,
+            ObservationSource::DirectResponse,
+            metadata_out,
+        )
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    fn send_typed_with_attempt<T: for<'de> Deserialize<'de> + Send + 'static>(
+        &self,
+        path: &str,
+        request: &impl Serialize,
+        mutates: bool,
+        validate_rows: bool,
+        operation_kind: OperationKind,
+        attempt: Option<&OperationAttempt>,
+        observation_source: ObservationSource,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<T, DactylError> {
+        let mut req_ctx = self.prepare_send(
+            path,
+            request,
+            mutates,
+            validate_rows,
+            operation_kind,
+            attempt,
+            observation_source,
             metadata_out,
         )?;
         let client = self.http_client.clone();
@@ -765,13 +835,39 @@ impl SupabaseAdapter {
         attempt: Option<&OperationAttempt>,
         metadata_out: &mut CloudResponseMetadata,
     ) -> Result<T, DactylError> {
-        let mut req_ctx = self.prepare_send(
+        self.send_typed_with_attempt_async(
             path,
             request,
             mutates,
             true,
             operation_kind,
             attempt,
+            ObservationSource::DirectResponse,
+            metadata_out,
+        )
+        .await
+    }
+
+    #[allow(clippy::too_many_arguments)]
+    async fn send_typed_with_attempt_async<T: for<'de> Deserialize<'de> + Send + 'static>(
+        &self,
+        path: &str,
+        request: &impl Serialize,
+        mutates: bool,
+        validate_rows: bool,
+        operation_kind: OperationKind,
+        attempt: Option<&OperationAttempt>,
+        observation_source: ObservationSource,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<T, DactylError> {
+        let mut req_ctx = self.prepare_send(
+            path,
+            request,
+            mutates,
+            validate_rows,
+            operation_kind,
+            attempt,
+            observation_source,
             metadata_out,
         )?;
         let (outcome, captured_meta) = send_request_async(&self.http_client, &mut req_ctx).await;
@@ -1934,6 +2030,209 @@ impl Adapter for SupabaseAdapter {
 
     fn access_mode(&self) -> AccessMode {
         self.access_mode
+    }
+
+    fn append_action_receipt(
+        &self,
+        req: &ActionReceiptAppendRequest,
+    ) -> Result<ActionReceiptAppendOutcome, DactylError> {
+        ensure_writable(self.access_mode)?;
+        let request_digest = req.request_digest()?;
+        let attempt =
+            OperationAttempt::new(&req.attempt_id)?.with_request_digest(&request_digest)?;
+        let mut metadata = CloudResponseMetadata::default();
+        let outcome: ActionReceiptAppendOutcome = self.send_typed_with_attempt(
+            "/receipts/append",
+            &ReceiptAppendWireRequest {
+                schema_version: ACTION_RECEIPT_ENVELOPE_VERSION,
+                receipt: req,
+                request_digest: &request_digest,
+                access_mode: self.access_mode,
+                context: &self.context,
+            },
+            true,
+            false,
+            OperationKind::Write,
+            Some(&attempt),
+            ObservationSource::DirectResponse,
+            &mut metadata,
+        )?;
+        outcome.validate_against_request(req)?;
+        Ok(outcome)
+    }
+
+    fn append_action_receipt_async<'a>(
+        &'a self,
+        req: &'a ActionReceiptAppendRequest,
+    ) -> AdapterFuture<'a, ActionReceiptAppendOutcome> {
+        Box::pin(async move {
+            ensure_writable(self.access_mode)?;
+            let request_digest = req.request_digest()?;
+            let attempt =
+                OperationAttempt::new(&req.attempt_id)?.with_request_digest(&request_digest)?;
+            let mut metadata = CloudResponseMetadata::default();
+            let outcome: ActionReceiptAppendOutcome = self
+                .send_typed_with_attempt_async(
+                    "/receipts/append",
+                    &ReceiptAppendWireRequest {
+                        schema_version: ACTION_RECEIPT_ENVELOPE_VERSION,
+                        receipt: req,
+                        request_digest: &request_digest,
+                        access_mode: self.access_mode,
+                        context: &self.context,
+                    },
+                    true,
+                    false,
+                    OperationKind::Write,
+                    Some(&attempt),
+                    ObservationSource::DirectResponse,
+                    &mut metadata,
+                )
+                .await?;
+            outcome.validate_against_request(req)?;
+            Ok(outcome)
+        })
+    }
+
+    fn reconcile_action_receipt(
+        &self,
+        stream_id: &str,
+        action_nonce: &str,
+        attempt_id: &str,
+        expected_request_digest: Option<&str>,
+    ) -> Result<ActionReceiptReconciliation, DactylError> {
+        validate_reconcile_lookup(stream_id, action_nonce, attempt_id, expected_request_digest)?;
+        let mut attempt = OperationAttempt::new(attempt_id)?;
+        if let Some(digest) = expected_request_digest {
+            attempt = attempt.with_request_digest(digest)?;
+        }
+        let mut metadata = CloudResponseMetadata::default();
+        let reconciliation: ActionReceiptReconciliation = self.send_typed_with_attempt(
+            "/receipts/reconcile",
+            &ReceiptReconcileWireRequest {
+                schema_version: ACTION_RECEIPT_ENVELOPE_VERSION,
+                stream_id,
+                action_nonce,
+                attempt_id,
+                expected_request_digest,
+                access_mode: AccessMode::ReadOnly,
+                context: &self.context,
+            },
+            false,
+            false,
+            OperationKind::Read,
+            Some(&attempt),
+            ObservationSource::ServerReadback,
+            &mut metadata,
+        )?;
+        reconciliation.validate_for_lookup(
+            stream_id,
+            action_nonce,
+            attempt_id,
+            expected_request_digest,
+        )
+    }
+
+    fn reconcile_action_receipt_async<'a>(
+        &'a self,
+        stream_id: &'a str,
+        action_nonce: &'a str,
+        attempt_id: &'a str,
+        expected_request_digest: Option<&'a str>,
+    ) -> AdapterFuture<'a, ActionReceiptReconciliation> {
+        Box::pin(async move {
+            validate_reconcile_lookup(
+                stream_id,
+                action_nonce,
+                attempt_id,
+                expected_request_digest,
+            )?;
+            let mut attempt = OperationAttempt::new(attempt_id)?;
+            if let Some(digest) = expected_request_digest {
+                attempt = attempt.with_request_digest(digest)?;
+            }
+            let mut metadata = CloudResponseMetadata::default();
+            let reconciliation: ActionReceiptReconciliation = self
+                .send_typed_with_attempt_async(
+                    "/receipts/reconcile",
+                    &ReceiptReconcileWireRequest {
+                        schema_version: ACTION_RECEIPT_ENVELOPE_VERSION,
+                        stream_id,
+                        action_nonce,
+                        attempt_id,
+                        expected_request_digest,
+                        access_mode: AccessMode::ReadOnly,
+                        context: &self.context,
+                    },
+                    false,
+                    false,
+                    OperationKind::Read,
+                    Some(&attempt),
+                    ObservationSource::ServerReadback,
+                    &mut metadata,
+                )
+                .await?;
+            reconciliation.validate_for_lookup(
+                stream_id,
+                action_nonce,
+                attempt_id,
+                expected_request_digest,
+            )
+        })
+    }
+
+    fn stream_action_receipts(
+        &self,
+        cursor: &ReceiptCursor,
+    ) -> Result<ActionReceiptPage, DactylError> {
+        cursor.validate()?;
+        let mut metadata = CloudResponseMetadata::default();
+        let page: ActionReceiptPage = self.send_typed_with_attempt(
+            "/receipts/stream",
+            &ReceiptStreamWireRequest {
+                schema_version: ACTION_RECEIPT_ENVELOPE_VERSION,
+                cursor,
+                access_mode: AccessMode::ReadOnly,
+                context: &self.context,
+            },
+            false,
+            false,
+            OperationKind::Read,
+            None,
+            ObservationSource::DirectResponse,
+            &mut metadata,
+        )?;
+        page.validate_against_cursor(cursor)?;
+        Ok(page)
+    }
+
+    fn stream_action_receipts_async<'a>(
+        &'a self,
+        cursor: &'a ReceiptCursor,
+    ) -> AdapterFuture<'a, ActionReceiptPage> {
+        Box::pin(async move {
+            cursor.validate()?;
+            let mut metadata = CloudResponseMetadata::default();
+            let page: ActionReceiptPage = self
+                .send_typed_with_attempt_async(
+                    "/receipts/stream",
+                    &ReceiptStreamWireRequest {
+                        schema_version: ACTION_RECEIPT_ENVELOPE_VERSION,
+                        cursor,
+                        access_mode: AccessMode::ReadOnly,
+                        context: &self.context,
+                    },
+                    false,
+                    false,
+                    OperationKind::Read,
+                    None,
+                    ObservationSource::DirectResponse,
+                    &mut metadata,
+                )
+                .await?;
+            page.validate_against_cursor(cursor)?;
+            Ok(page)
+        })
     }
 }
 

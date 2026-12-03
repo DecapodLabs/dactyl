@@ -1183,6 +1183,13 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "unsupported_codec" => Some("unsupported_codec"),
         "unsupported_schema" => Some("unsupported_schema"),
         "unsupported_rpc" => Some("unsupported_rpc"),
+        "unsupported_action_receipts" => Some("unsupported_action_receipts"),
+        "receipt_schema_mismatch" => Some("receipt_schema_mismatch"),
+        "receipt_cursor_gap" => Some("receipt_cursor_gap"),
+        "receipt_cursor_mismatch" => Some("receipt_cursor_mismatch"),
+        "receipt_sequence_regression" => Some("receipt_sequence_regression"),
+        "receipt_stream_truncated" => Some("receipt_stream_truncated"),
+        "receipt_payload_too_large" => Some("receipt_payload_too_large"),
         "legacy_endpoint_retired" => Some("legacy_endpoint_retired"),
         "missing_context" => Some("missing_context"),
         "invalid_context" => Some("invalid_context"),
@@ -1327,8 +1334,12 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "stale_reconciliation"
         | "request_conflict"
         | "outcome_integrity_failed"
+        | "receipt_cursor_mismatch"
         | "organization_already_enrolled"
         | "policy_template_conflict" => Some(AdapterErrorKind::Conflict),
+        "receipt_cursor_gap" | "receipt_sequence_regression" | "receipt_stream_truncated" => {
+            Some(AdapterErrorKind::Corrupt)
+        }
         "repository_capacity_exhausted"
         | "repository_reservation_exhausted"
         | "seat_capacity_exceeded"
@@ -1345,11 +1356,13 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
             AdapterErrorKind::Conflict
         }),
         "payload_too_large"
+        | "receipt_payload_too_large"
         | "quota_exceeded"
         | "overage_cap_exhausted"
         | "result_limit_exceeded" => Some(AdapterErrorKind::Quota),
         "rate_limited" => Some(AdapterErrorKind::RateLimited),
         "provenance_origin_mismatch"
+        | "receipt_schema_mismatch"
         | "invalid_context"
         | "malformed_context"
         | "invalid_request_binding" => Some(AdapterErrorKind::Protocol),
@@ -1360,6 +1373,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "unsupported_codec"
         | "unsupported_schema"
         | "unsupported_rpc"
+        | "unsupported_action_receipts"
         | "unsupported_request_proof"
         | "legacy_endpoint_retired" => Some(AdapterErrorKind::Capability),
         "not_found"

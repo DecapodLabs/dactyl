@@ -7,6 +7,10 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 use serde::Deserialize;
 
+use crate::action_receipt::{
+    validate_reconcile_lookup, ActionReceiptAppendOutcome, ActionReceiptAppendRequest,
+    ActionReceiptPage, ActionReceiptReconciliation, ReceiptCursor, ACTION_RECEIPT_ENVELOPE_VERSION,
+};
 use crate::budget::mark_remote_uncertain;
 use crate::connector::{
     validate_canonical_path_segment, validate_dpop_nonce, validate_opaque_credential,
@@ -1068,6 +1072,249 @@ impl CloudConnector {
             payload,
             metadata_out.clone(),
         ))
+    }
+
+    /// Durably and idempotently append a versioned action receipt envelope over
+    /// the authenticated Decapod Cloud RPC/gateway transport (`#163`).
+    ///
+    /// Carries [`OperationAttempt`] headers, DPoP proof & [`RequestProofIntegrity`]
+    /// bindings when configured, strictly validates the returned envelope digest
+    /// and status, and never falls back to local SQLite.
+    #[allow(clippy::too_many_arguments)]
+    pub fn append_action_receipt(
+        &self,
+        req: &ActionReceiptAppendRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<ActionReceiptAppendOutcome, DactylError> {
+        let request_digest = req.request_digest()?;
+        let attempt =
+            OperationAttempt::new(&req.attempt_id)?.with_request_digest(&request_digest)?;
+        let body = serde_json::json!({
+            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+            "receipt": req,
+            "request_digest": request_digest,
+        });
+        let raw = self.control_request_internal(
+            "dactyl_receipt_append_v1",
+            &body,
+            bearer,
+            dpop_nonce,
+            OperationKind::Write,
+            budget,
+            Some(&attempt),
+            ObservationSource::DirectResponse,
+            metadata_out,
+        )?;
+        let outcome: ActionReceiptAppendOutcome = serde_json::from_value(raw).map_err(|_| {
+            mark_remote_uncertain(protocol("invalid action receipt append response"))
+        })?;
+        outcome.validate_against_request(req)?;
+        Ok(outcome)
+    }
+
+    /// Asynchronously append a versioned action receipt envelope over the
+    /// authenticated Decapod Cloud RPC/gateway transport (`#163`).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn append_action_receipt_async(
+        &self,
+        req: &ActionReceiptAppendRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<ActionReceiptAppendOutcome, DactylError> {
+        let request_digest = req.request_digest()?;
+        let attempt =
+            OperationAttempt::new(&req.attempt_id)?.with_request_digest(&request_digest)?;
+        let body = serde_json::json!({
+            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+            "receipt": req,
+            "request_digest": request_digest,
+        });
+        let raw = self
+            .control_request_internal_async(
+                "dactyl_receipt_append_v1",
+                &body,
+                bearer,
+                dpop_nonce,
+                OperationKind::Write,
+                budget,
+                Some(&attempt),
+                ObservationSource::DirectResponse,
+                metadata_out,
+            )
+            .await?;
+        let outcome: ActionReceiptAppendOutcome = serde_json::from_value(raw).map_err(|_| {
+            mark_remote_uncertain(protocol("invalid action receipt append response"))
+        })?;
+        outcome.validate_against_request(req)?;
+        Ok(outcome)
+    }
+
+    /// Independently read back and reconcile an action receipt over the
+    /// authenticated Decapod Cloud RPC/gateway transport without mutating state.
+    #[allow(clippy::too_many_arguments)]
+    pub fn reconcile_action_receipt(
+        &self,
+        stream_id: &str,
+        action_nonce: &str,
+        attempt_id: &str,
+        expected_request_digest: Option<&str>,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<ActionReceiptReconciliation, DactylError> {
+        validate_reconcile_lookup(stream_id, action_nonce, attempt_id, expected_request_digest)?;
+        let mut attempt = OperationAttempt::new(attempt_id)?;
+        if let Some(digest) = expected_request_digest {
+            attempt = attempt.with_request_digest(digest)?;
+        }
+        let body = serde_json::json!({
+            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+            "stream_id": stream_id,
+            "action_nonce": action_nonce,
+            "attempt_id": attempt_id,
+            "expected_request_digest": expected_request_digest,
+        });
+        let raw = self.control_request_internal(
+            "dactyl_receipt_reconcile_v1",
+            &body,
+            bearer,
+            dpop_nonce,
+            OperationKind::Read,
+            budget,
+            Some(&attempt),
+            ObservationSource::ServerReadback,
+            metadata_out,
+        )?;
+        let reconciliation: ActionReceiptReconciliation = serde_json::from_value(raw)
+            .map_err(|_| protocol("invalid action receipt reconciliation response"))?;
+        reconciliation.validate_for_lookup(
+            stream_id,
+            action_nonce,
+            attempt_id,
+            expected_request_digest,
+        )
+    }
+
+    /// Asynchronously read back and reconcile an action receipt over Cloud RPC.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn reconcile_action_receipt_async(
+        &self,
+        stream_id: &str,
+        action_nonce: &str,
+        attempt_id: &str,
+        expected_request_digest: Option<&str>,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<ActionReceiptReconciliation, DactylError> {
+        validate_reconcile_lookup(stream_id, action_nonce, attempt_id, expected_request_digest)?;
+        let mut attempt = OperationAttempt::new(attempt_id)?;
+        if let Some(digest) = expected_request_digest {
+            attempt = attempt.with_request_digest(digest)?;
+        }
+        let body = serde_json::json!({
+            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+            "stream_id": stream_id,
+            "action_nonce": action_nonce,
+            "attempt_id": attempt_id,
+            "expected_request_digest": expected_request_digest,
+        });
+        let raw = self
+            .control_request_internal_async(
+                "dactyl_receipt_reconcile_v1",
+                &body,
+                bearer,
+                dpop_nonce,
+                OperationKind::Read,
+                budget,
+                Some(&attempt),
+                ObservationSource::ServerReadback,
+                metadata_out,
+            )
+            .await?;
+        let reconciliation: ActionReceiptReconciliation = serde_json::from_value(raw)
+            .map_err(|_| protocol("invalid action receipt reconciliation response"))?;
+        reconciliation.validate_for_lookup(
+            stream_id,
+            action_nonce,
+            attempt_id,
+            expected_request_digest,
+        )
+    }
+
+    /// Stream a bounded, integrity-verified page of action receipts over the
+    /// authenticated Decapod Cloud RPC/gateway transport (`#163`).
+    #[allow(clippy::too_many_arguments)]
+    pub fn stream_action_receipts(
+        &self,
+        cursor: &ReceiptCursor,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<ActionReceiptPage, DactylError> {
+        cursor.validate()?;
+        let body = serde_json::json!({
+            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+            "cursor": cursor,
+        });
+        let raw = self.control_request_internal(
+            "dactyl_receipt_stream_v1",
+            &body,
+            bearer,
+            dpop_nonce,
+            OperationKind::Read,
+            budget,
+            None,
+            ObservationSource::DirectResponse,
+            metadata_out,
+        )?;
+        let page: ActionReceiptPage = serde_json::from_value(raw)
+            .map_err(|_| protocol("invalid action receipt stream page response"))?;
+        page.validate_against_cursor(cursor)?;
+        Ok(page)
+    }
+
+    /// Asynchronously stream a bounded, integrity-verified page of action receipts
+    /// over the authenticated Decapod Cloud RPC/gateway transport (`#163`).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn stream_action_receipts_async(
+        &self,
+        cursor: &ReceiptCursor,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<ActionReceiptPage, DactylError> {
+        cursor.validate()?;
+        let body = serde_json::json!({
+            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+            "cursor": cursor,
+        });
+        let raw = self
+            .control_request_internal_async(
+                "dactyl_receipt_stream_v1",
+                &body,
+                bearer,
+                dpop_nonce,
+                OperationKind::Read,
+                budget,
+                None,
+                ObservationSource::DirectResponse,
+                metadata_out,
+            )
+            .await?;
+        let page: ActionReceiptPage = serde_json::from_value(raw)
+            .map_err(|_| protocol("invalid action receipt stream page response"))?;
+        page.validate_against_cursor(cursor)?;
+        Ok(page)
     }
 
     pub fn start_authentication(

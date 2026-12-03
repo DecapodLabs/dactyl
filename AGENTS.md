@@ -1,5 +1,5 @@
-<!-- decapod-release: 0.171.7 -->
-<!-- decapod-fingerprint: c8a85f6fd26df7848436f9506cc2822199500543b8a1dd11f1ab50c8281ba5b6 -->
+<!-- decapod-release: 0.171.0 -->
+<!-- decapod-fingerprint: fd3b8fadc17be28497feafcb14efd1ad3bdec655463b55654ea791818c8e0834 -->
 # AGENTS.md — Universal Agent Contract
 
 This is a Decapod-managed repository. **Strict Dependency: You are strictly bound to the Decapod governance kernel.**

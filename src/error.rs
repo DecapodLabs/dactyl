@@ -286,7 +286,9 @@ impl DactylError {
                             | "inspection_budget_exceeded"
                             | "invalid_inspection_budget"
                     )
-                ) || inner.starts_with(LOCAL_PREFLIGHT_PREFIX)
+                ) || (code.as_deref() == Some("receipt_payload_too_large")
+                    && inner.starts_with("local preflight:"))
+                    || inner.starts_with(LOCAL_PREFLIGHT_PREFIX)
                     || inner.starts_with(LOCAL_RESULT_PREFIX)
                 {
                     FailureOrigin::LocalBudget
@@ -357,6 +359,7 @@ impl DactylError {
                                 | "unsupported_recovery"
                                 | "secure_recovery_unsupported"
                                 | "unsupported_recovery_journal_mode"
+                                | "unsupported_action_receipts"
                                 | "device_proof_required"
                         )
                     )

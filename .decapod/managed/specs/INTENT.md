@@ -1,5 +1,11 @@
 # Intent
 
+## Durable idempotent action receipts and bounded streaming with replay integrity (issue #163)
+
+- **Truthful, domain-agnostic receipt transport (`src/action_receipt.rs`, `src/adapter/sqlite/receipts.rs`, `src/adapter/supabase.rs`, `src/cloud.rs`, `src/lib.rs`)**: Equips Dactyl with versioned (`ACTION_RECEIPT_ENVELOPE_VERSION = 1`), append-only, hash-chained action receipt persistence and bounded cursor streaming across both Local SQLite and Cloud HTTP/RPC so downstream consumers (such as Decapod `#2145` and read-only projections like Darkmatter) share identical logical ordering, deterministic `request_digest` / `envelope_digest` integrity, and truthful status custody without turning Dactyl into a policy engine, execution scheduler, or cryptographic attestation authority.
+- **Explicit uncertainty & idempotency preservation**: Distinguishes `Admitted`, `Started`, `Completed`, `Failed`, `Denied`, `TimedOut`, `Interrupted`, and `OutcomeUnknown` (`is_terminal()`, `is_uncertain()`, `is_confirmed_completed()`), never converting uncertain or non-terminal outcomes into `Completed`. Exact `(stream_id, action_nonce, attempt_id)` replays return `DuplicateIdempotent`, mutated requests under the same key fail closed with `IdempotencyConflict`, dropped-ack mutations remain `MutationOutcome::Uncertain` -> `OperationalAction::Reconcile` until resolved by independent `reconcile_action_receipt` readback, and Cloud routes never fall back silently to local SQLite.
+- **Bounded streaming & explicit tamper/gap refusal**: `stream_action_receipts` enforces both item (`MAX_ACTION_RECEIPT_STREAM_PAGE_ITEMS`) and byte (`MAX_ACTION_RECEIPT_STREAM_PAGE_BYTES`) backpressure limits alongside strict sequence contiguity and hash-chain verification, failing closed with typed codes (`receipt_schema_mismatch`, `receipt_cursor_gap`, `receipt_cursor_mismatch`, `receipt_sequence_regression`, `receipt_stream_truncated`, `receipt_payload_too_large`, `outcome_integrity_failed`, `idempotency_conflict`).
+
 ## Exact request proof input
 
 Dactyl gives the caller-owned device signer the digests of the target and
@@ -271,16 +277,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 64 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (19), `tests/` (34), `tools/` (3)
-- Core modules: 12 | Workflows: 4 | Integration targets: 31
+- Tracked significant codebase files: 67 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (21), `tests/` (35), `tools/` (3)
+- Core modules: 13 | Workflows: 4 | Integration targets: 32
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b97091dc18a68502a880074921c116071f75d01403da47dc26265abec62b686f`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
+- Repository signal fingerprint: `14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

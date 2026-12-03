@@ -1,5 +1,15 @@
 # Validation
 
+## Action receipt durability, streaming, and replay-integrity proof (issue #163)
+
+- **Deterministic wire fixtures (`tests/fixtures/wire_compat/action_receipt_fixtures.json`)**: Provides canonical `schema_version = 1` chained receipt requests/envelopes (`admitted -> started -> completed -> outcome_unknown`), paginated `ActionReceiptPage` / `ReceiptCursor` pairs, all four `ActionReceiptReconciliation` dispositions (`found`, `not_found`, `conflict`, `uncertain`), four-way subject positive + mixed-epoch / wrong-tenant / wrong-custody negative variants, and rejected skew/tamper/gap/truncation fixtures consumable by Decapod and Darkmatter.
+- **Cross-feature integration & fault-injection suite (`tests/action_receipt_transport_163.rs`)**: Verified across all Cargo feature subsets (`--no-default-features`, `--features sqlite`, `--features neon`, `--features supabase`, pairwise, `--all-features`), exercising:
+  1. Pure-Rust FIPS 180-4 SHA-256 NIST vector parity, canonical JSON key-order independence, schema `v0`/`v2` refusal, payload/causal-parent/cursor budget refusal, and all 8 `ActionReceiptStatus` predicates.
+  2. Real SQLite 8-thread concurrent appends (`80` receipts, exact contiguous `1..=80` hash chain verified by an independent `AccessMode::ReadOnly` connection), crash-after-commit idempotent replay & `IdempotencyConflict` refusal, independent readback reconciliation, `OutcomeUnknown` preservation, item- and byte-bounded multi-page cursor streaming + `resume_cursor`, and injected SQLite gap (`receipt_cursor_gap`), head/anchor truncation (`receipt_stream_truncated`), stale cursor (`receipt_cursor_mismatch`), tampered row/status (`outcome_integrity_failed`), schema mismatch (`receipt_schema_mismatch`), sequence regression (`receipt_sequence_regression`), and `ReadOnly` write refusal.
+  3. Neon fail-closed `unsupported_action_receipts` (`Capability`, `NotAttempted`) without SQLite fallback.
+  4. Cloud HTTP/RPC (`Connection` + `CloudConnector`, sync + async) with `OperationAttempt` headers, DPoP + `RequestProofIntegrity` + single `401 use_dpop_nonce` retry, dropped-ack after commit (`MutationOutcome::Uncertain` -> `OperationalAction::Reconcile` -> `ServerReadback` `Found`), `409 custody_conflict` (`Conflict` -> `InspectAndDecide`), status-laundering refusal, gapped/reordered/truncated/tampered/mismatched-cursor stream fault injection, zero silent local SQLite fallback, and byte-for-byte local SQLite vs. Cloud HTTP envelope/page parity.
+- **Evidence boundary**: Offline `local_sqlite` and `synthetic_http` transport proofs pass; live hosted Propodus/Supabase receipt endpoints remain separately scoped (`unavailable` offline).
+
 ## Exact request integrity proof
 
 The HTTP fixture compares the signer's digests to the raw target and body
@@ -367,15 +377,15 @@ Generated capability obligations: `public-api` is declared for this project. The
 ## Codebase Contract Snapshot
 
 - CI workflows (4): `.github/workflows/decapod-validate.yml`, `.github/workflows/pages.yml`, `.github/workflows/release.yml`, `.github/workflows/rust-contract.yml`
-- Integration test targets (31): `tests/backend_contract.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cloud_connector.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, `tests/native_service.rs`, `tests/nested_host_fanout_135.rs`, `tests/operational_disposition_150.rs`, `tests/release_configuration.rs`, `tests/released_claim_qualification_158.rs`, `tests/resource_budgets.rs`, (+15 more)
+- Integration test targets (32): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cloud_connector.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, `tests/native_service.rs`, `tests/nested_host_fanout_135.rs`, `tests/operational_disposition_150.rs`, `tests/release_configuration.rs`, `tests/released_claim_qualification_158.rs`, (+16 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `b97091dc18a68502a880074921c116071f75d01403da47dc26265abec62b686f`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (19 files), `tests/` (34 files), `tools/` (3 files)
+- Repository signal fingerprint: `14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

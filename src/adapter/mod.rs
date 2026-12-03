@@ -3,6 +3,10 @@
 use std::future::Future;
 use std::pin::Pin;
 
+use crate::action_receipt::{
+    ActionReceiptAppendOutcome, ActionReceiptAppendRequest, ActionReceiptPage,
+    ActionReceiptReconciliation, ReceiptCursor,
+};
 use crate::connector::{CloudResponseMetadata, EffectProvenance, OperationAttempt};
 use crate::contract::{
     AccessMode, AtomicResult, BackupResult, IntegrityReport, Operation, OperationKind,
@@ -171,6 +175,71 @@ pub trait Adapter: Send + Sync {
             "unsupported_recovery",
             "SQLite dump-reload recovery is unavailable for this datastore",
         ))
+    }
+
+    fn append_action_receipt(
+        &self,
+        _req: &ActionReceiptAppendRequest,
+    ) -> Result<ActionReceiptAppendOutcome, DactylError> {
+        Err(DactylError::adapter_with_code(
+            AdapterErrorKind::Capability,
+            "unsupported_action_receipts",
+            "action receipt transport is unavailable for this datastore",
+        ))
+    }
+
+    fn append_action_receipt_async<'a>(
+        &'a self,
+        req: &'a ActionReceiptAppendRequest,
+    ) -> AdapterFuture<'a, ActionReceiptAppendOutcome> {
+        Box::pin(std::future::ready(self.append_action_receipt(req)))
+    }
+
+    fn reconcile_action_receipt(
+        &self,
+        _stream_id: &str,
+        _action_nonce: &str,
+        _attempt_id: &str,
+        _expected_request_digest: Option<&str>,
+    ) -> Result<ActionReceiptReconciliation, DactylError> {
+        Err(DactylError::adapter_with_code(
+            AdapterErrorKind::Capability,
+            "unsupported_action_receipts",
+            "action receipt reconciliation is unavailable for this datastore",
+        ))
+    }
+
+    fn reconcile_action_receipt_async<'a>(
+        &'a self,
+        stream_id: &'a str,
+        action_nonce: &'a str,
+        attempt_id: &'a str,
+        expected_request_digest: Option<&'a str>,
+    ) -> AdapterFuture<'a, ActionReceiptReconciliation> {
+        Box::pin(std::future::ready(self.reconcile_action_receipt(
+            stream_id,
+            action_nonce,
+            attempt_id,
+            expected_request_digest,
+        )))
+    }
+
+    fn stream_action_receipts(
+        &self,
+        _cursor: &ReceiptCursor,
+    ) -> Result<ActionReceiptPage, DactylError> {
+        Err(DactylError::adapter_with_code(
+            AdapterErrorKind::Capability,
+            "unsupported_action_receipts",
+            "action receipt streaming is unavailable for this datastore",
+        ))
+    }
+
+    fn stream_action_receipts_async<'a>(
+        &'a self,
+        cursor: &'a ReceiptCursor,
+    ) -> AdapterFuture<'a, ActionReceiptPage> {
+        Box::pin(std::future::ready(self.stream_action_receipts(cursor)))
     }
 }
 
