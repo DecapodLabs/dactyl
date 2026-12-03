@@ -269,6 +269,11 @@
       "id": "exact-dactyl-request-refusal-converged-projection-8",
       "summary": "Refresh request proof refusal proof in .manifest.json",
       "input_digest": "sha256:a3d64296aa7521cfa6347cf1f25908be0970660cfe6623d6c64ec1c000a22bfb"
+    },
+    {
+      "id": "dactyl-0221-source-inventory",
+      "summary": "Reconcile the exact accepted 0.22.1 proof source inventory",
+      "input_digest": "sha256:94e5586400abcaa88dfd9e36d2c597a0299cb7f0bd55f676f96ef89d4a493c86"
     }
   ],
   "intents": {
@@ -345,7 +350,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:cac42c029f6b8d3381cbf5b130dbdc01ee8cf341347cad5286c51de84113dca4",
+      "artifact_hash": "sha256:ecd3098087702235298a056cda73f4db5555bc71d562abc70ecbdb95462e90bf",
       "checks": [
         {
           "name": "connector_gateway_refusals",
@@ -360,7 +365,15 @@
           "status": "passed"
         },
         {
+          "name": "exact_release_inventory",
+          "status": "passed"
+        },
+        {
           "name": "prior_fixed_codes_lost",
+          "status": "failed"
+        },
+        {
+          "name": "stale_accepted_inventory",
           "status": "failed"
         },
         {
@@ -396,10 +409,17 @@
             "intent_id": "intent:change_01M8WE7CPA1BYW6HMEGEVEBFT3",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01M8WE7CV0198TKKWP06Q7MH5Z",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01M8WE7CPA1BYW6HMEGEVEBFT3",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8WE7CV0198TKKWP06Q7MH5Z": {
@@ -442,6 +462,23 @@
                 ],
                 "sequence": 5,
                 "validation_findings": []
+              },
+              {
+                "action": "integration",
+                "custody_event_id": "event:6",
+                "observations": [
+                  ".decapod/config.toml",
+                  "The accepted release changed the two Cargo version files and changelog. All seven inventoried proof source hashes match the exact accepted release and candidate. The command contract is identical. Preserve the normal independent policy transition requirement for the updated inventory declaration."
+                ],
+                "proof_refs": [
+                  "exact_release_inventory",
+                  "stale_accepted_inventory"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
+                "validation_findings": []
               }
             ]
           }
@@ -451,11 +488,13 @@
       "destination": "pull request",
       "evidence": [
         "Both connectors previously treated the service proof version refusal as generic authentication. The fixed capability and protocol outcomes now preserve the public codes and redact private messages without a second attempt. Complete focused Cloud and Supabase RPC suites passed twenty-one and twelve tests.",
-        "Composed the verified 0.22.1 release metadata and typed refusal treatment. All exercised source and test bytes remained identical. The guide preserves the accepted exact signer instructions and typed refusals."
+        "Composed the verified 0.22.1 release metadata and typed refusal treatment. All exercised source and test bytes remained identical. The guide preserves the accepted exact signer instructions and typed refusals.",
+        "The accepted release changed the two Cargo version files and changelog. All seven inventoried proof source hashes match the exact accepted release and candidate. The command contract is identical. Preserve the normal independent policy transition requirement for the updated inventory declaration."
       ],
       "inspected_files": [],
       "intent_id": "intent:change_01M8WE7CPA1BYW6HMEGEVEBFT3",
       "modified_files": [
+        ".decapod/config.toml",
         "src/http_pool.rs",
         "tests/cloud_connector.rs",
         "tests/supabase_rpc.rs"
