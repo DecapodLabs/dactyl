@@ -153,6 +153,14 @@
         "tests/action_receipt_transport_163.rs",
         "tests/fixtures/wire_compat/action_receipt_fixtures.json"
       ]
+    },
+    {
+      "id": "cp-action-receipts-163-spec-review",
+      "summary": "Record explicit current-content-bound spec reviews for INTERFACES, ARCHITECTURE, and SECURITY",
+      "input_digest": "sha256:a55eea4e798f4c9813b06d49b5fffb1c12ab68df5f6a2440e6217543f5f43277",
+      "proof_refs": [
+        "tests/action_receipt_transport_163.rs"
+      ]
     }
   ],
   "intents": {
@@ -192,6 +200,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented zero-dependency pure-Rust SHA-256 receipt core, SQLite append-only ledger, and Cloud HTTP/RPC parity architecture",
+          "reviewed_code_fingerprint": "14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede",
+          "spec_material_hash": "74a6a3f09a6a2990bff365f80cd3ff6a7769fa52d12fdc25eef8e79d13617f6e"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented unconditional action receipt exports, Connection and CloudConnector sync/async methods, and typed receipt error codes",
+          "reviewed_code_fingerprint": "14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede",
+          "spec_material_hash": "5a632d601c03fa69df77fefc87ec8e773c2085de137e315dac021920ceaaafb0"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documented tamper-evident request_digest anti-laundering, status verification, zero-egress SQLite isolation, and zero Cloud fallback",
+          "reviewed_code_fingerprint": "14ae7e1ea85c55c80b06d6abadaa5ff16942c8c1cc0512e34f22738d4e7a8ede",
+          "spec_material_hash": "377563578fca29461e1ec044ecf8eb0cb3ae2943f5f838014fa912905d4e2c7c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Implement Dactyl #163: Durable idempotent action receipts and bounded streaming with replay integrity",
@@ -200,7 +231,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796281352Z"
+      "updated_at": "1796281523Z"
     },
     "trajectory": {
       "active_boundaries": [
