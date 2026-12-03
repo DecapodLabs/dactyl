@@ -139,6 +139,11 @@
       "id": "structured-receipt-numeric-author-0",
       "summary": "Share bounded JSON serialization with the receipt codec",
       "input_digest": "sha256:110d290b06294f50b357eb8bd9fbfa69af379052433b9e9f873089676a33b280"
+    },
+    {
+      "id": "structured-receipt-numeric-author-1",
+      "summary": "Preserve exact numeric words in structured receipt payloads",
+      "input_digest": "sha256:715949523330ebe6de6b4015aee067d0e3ebb4c91d82fcdaa1a550ca752ab27f"
     }
   ],
   "intents": {
