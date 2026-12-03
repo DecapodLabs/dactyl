@@ -185,6 +185,11 @@
       "id": "legacy-receipt-numeric-projection-3",
       "summary": "Refresh the release-bound fixture projection in GEMINI.md",
       "input_digest": "sha256:124c2046a48fc32fe53aee69dac183fbd91db770fbc56b1439fcfe207d09bedc"
+    },
+    {
+      "id": "legacy-receipt-numeric-projection-4",
+      "summary": "Refresh the release-bound fixture projection in .decapod/managed/Dockerfile.decapod",
+      "input_digest": "sha256:5adb76eec39f3624e6c69ab078bf2f9493312e88ed734da4bfa9326583d452e2"
     }
   ],
   "intents": {
