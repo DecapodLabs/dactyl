@@ -1,5 +1,10 @@
 # Security
 
+## Closed billing error allowlist, redaction, and safe `ResourceLimits` uncertainty (`bugs_01m8yews0bqmxa23`)
+
+- **Closed static allowlist with message/secret stripping (`src/http_pool.rs`, `src/cloud.rs`)**: Extending `allowlisted_cloud_code` with the 24 Propodus billing, merchant-firewall (`merchant_not_ready`, `merchant_identity_mismatch`, `statement_descriptor_invalid`, `product_isolation_violation`), and `obsolete_bootstrap_workspace` codes preserves Dactyl's closed `&'static str` allowlist boundary. Unknown wire codes continue to be stripped (`None`), raw remote error messages and bearer credentials remain scrubbed from `Display`/`Debug`/`CloudResponseMetadata`, and malformed upstream billing responses (`billing_response_invalid`) map to non-retryable `AdapterErrorKind::Protocol` (`FailureOrigin::MalformedResponse`).
+- **Fail-closed mutation uncertainty on `ResourceLimits` (`src/connector.rs`, `src/cloud.rs`)**: Reclassifying `AccountOperation::ResourceLimits` as mutating prevents callers from blindly replaying ambiguous `/resource-limits` limit/overage mutations after socket loss or bare `5xx` responses (`MutationOutcome::Uncertain` + `outcome_unknown`), while keeping human-Bearer preflight isolation (`requires_human_bearer() == true`) intact.
+
 ## Action receipt integrity, anti-laundering, and zero-fallback invariants (issue #163)
 
 - **Tamper-evident replay & status anti-laundering (`src/action_receipt.rs`, `src/adapter/sqlite/receipts.rs`, `src/adapter/supabase.rs`, `src/cloud.rs`)**: Every append binds all 14 request fields (including `source_custody`, `policy_decision_ref`, `input_digest`, `effect_digest`, `status`, `expected_custody_generation`, and canonicalized `payload`) into `request_digest`, preventing a mutated request or mixed-epoch/wrong-custody replay from reusing `(stream_id, action_nonce, attempt_id)` (`IdempotencyConflict`). Client-side response verification rejects any server attempt to alter `status` (e.g., upgrading `OutcomeUnknown` to `Completed`), break `prev_chain_hash` linkage, omit/reorder sequences, or return oversized/malformed payloads.
@@ -226,7 +231,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4e4f0eebab98353170351069cd58181796bb5ff639d2d71af8092a5b945daec5`
+- Repository signal fingerprint: `8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

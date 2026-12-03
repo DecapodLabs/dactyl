@@ -1000,6 +1000,7 @@ impl AccountOperation {
                 | Self::Portal
                 | Self::BillingOveragePolicy
                 | Self::RepositoryEnroll
+                | Self::ResourceLimits
                 | Self::OrgAdmins
                 | Self::OrgRecovery
                 | Self::PolicyTemplates

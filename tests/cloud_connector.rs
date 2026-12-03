@@ -1165,7 +1165,7 @@ fn billing_overage_policy_quota_codes_and_retry_after_are_preserved_with_default
         handle.join().unwrap();
     }
 
-    // Non-mutating ResourceLimits preserves 503 tenant_upgrading + Retry-After.
+    // Non-mutating Status preserves bare 503 tenant_upgrading + Retry-After.
     let (origin, rx, handle) = server_with_headers(vec![(
         503,
         "Retry-After: 10\r\n".into(),
@@ -1174,7 +1174,7 @@ fn billing_overage_policy_quota_codes_and_retry_after_are_preserved_with_default
     let mut meta = CloudResponseMetadata::default();
     let err = connector(&origin)
         .account_request_with_metadata(
-            AccountOperation::ResourceLimits,
+            AccountOperation::Status,
             &json!({"version": 1, "organization_id": "org-1"}),
             "user-access",
             None,
@@ -1187,6 +1187,83 @@ fn billing_overage_policy_quota_codes_and_retry_after_are_preserved_with_default
     assert_ne!(err.mutation_outcome(), MutationOutcome::Uncertain);
     assert_eq!(meta.retry_after(), Some("10"));
     assert!(!format!("{err} {err:?}").contains("raw-internal-upgrade-msg"));
+    rx.recv().unwrap();
+    handle.join().unwrap();
+
+    // Mutating ResourceLimits preserves 503 tenant_upgrading + Retry-After when the
+    // server explicitly attests pre_dispatch recovery, and reports outcome_unknown +
+    // Uncertain on bare 503 or post-send transport loss without pre_dispatch proof.
+    assert!(AccountOperation::ResourceLimits.is_mutating());
+    let (origin, rx, handle) = server_with_headers(vec![
+        (
+            503,
+            "Retry-After: 10\r\n".into(),
+            json!({
+                "error": {
+                    "code": "tenant_upgrading",
+                    "message": "raw-internal-upgrade-msg",
+                    "recovery": {
+                        "version": 1,
+                        "classification": "recoverable_within_authority",
+                        "dispatch_phase": "pre_dispatch",
+                        "retry_after_seconds": 10
+                    }
+                }
+            }),
+        ),
+        (
+            503,
+            "Retry-After: 10\r\n".into(),
+            json!({"error": {"code": "tenant_upgrading", "message": "raw-internal-upgrade-msg"}}),
+        ),
+        (0, String::new(), json!({})),
+    ]);
+    let mut meta = CloudResponseMetadata::default();
+    let pre_err = connector(&origin)
+        .account_request_with_metadata(
+            AccountOperation::ResourceLimits,
+            &json!({"version": 1, "action": "set_limit", "organization_id": "org-1"}),
+            "user-access",
+            None,
+            None,
+            &mut meta,
+        )
+        .unwrap_err();
+    assert_eq!(pre_err.adapter_kind(), Some(AdapterErrorKind::Unavailable));
+    assert_eq!(pre_err.adapter_code(), Some("tenant_upgrading"));
+    assert_ne!(pre_err.mutation_outcome(), MutationOutcome::Uncertain);
+    assert_eq!(meta.retry_after(), Some("10"));
+    assert!(!format!("{pre_err} {pre_err:?}").contains("raw-internal-upgrade-msg"));
+
+    let mut bare_meta = CloudResponseMetadata::default();
+    let bare_err = connector(&origin)
+        .account_request_with_metadata(
+            AccountOperation::ResourceLimits,
+            &json!({"version": 1, "action": "set_limit", "organization_id": "org-1"}),
+            "user-access",
+            None,
+            None,
+            &mut bare_meta,
+        )
+        .unwrap_err();
+    assert_eq!(bare_err.adapter_kind(), Some(AdapterErrorKind::Unavailable));
+    assert_eq!(bare_err.adapter_code(), Some("outcome_unknown"));
+    assert_eq!(bare_err.mutation_outcome(), MutationOutcome::Uncertain);
+    assert_eq!(bare_meta.retry_after(), Some("10"));
+    assert!(!format!("{bare_err} {bare_err:?}").contains("raw-internal-upgrade-msg"));
+
+    let drop_err = connector(&origin)
+        .account_request(
+            AccountOperation::ResourceLimits,
+            &json!({"version": 1, "action": "set_limit", "organization_id": "org-1"}),
+            "user-access",
+            None,
+        )
+        .unwrap_err();
+    assert_eq!(drop_err.adapter_code(), Some("outcome_unknown"));
+    assert_eq!(drop_err.mutation_outcome(), MutationOutcome::Uncertain);
+    rx.recv().unwrap();
+    rx.recv().unwrap();
     rx.recv().unwrap();
     handle.join().unwrap();
 
@@ -1575,8 +1652,8 @@ fn admin_and_onboarding_account_operations_enforce_auth_policy_provenance_and_re
         (
             AccountOperation::ResourceLimits,
             "resource-limits",
-            false,
-            "read",
+            true,
+            "write",
         ),
         (AccountOperation::OrgAdmins, "org-admins", true, "write"),
         (AccountOperation::OrgRecovery, "org-recovery", true, "write"),
@@ -1696,7 +1773,7 @@ fn admin_and_onboarding_account_operations_enforce_auth_policy_provenance_and_re
             "req-limits-fallback",
             "committed_observed",
             "allowed",
-            "read",
+            "write",
             "bearer",
             None,
             Some("dec-limits-fallback"),
@@ -1721,7 +1798,7 @@ fn admin_and_onboarding_account_operations_enforce_auth_policy_provenance_and_re
         ),
         json!({"error": {"code": "authorization_denied", "message": "private-admin-secret"}}),
     ));
-    // [9..15) Post-send TCP drop (`status = 0`) for all 6 operations (5 mutating + ResourceLimits read)
+    // [9..15) Post-send TCP drop (`status = 0`) for all 6 mutating operations (including ResourceLimits)
     for _ in 0..new_ops.len() {
         responses.push((0, String::new(), Value::Null));
     }
@@ -1874,7 +1951,7 @@ fn admin_and_onboarding_account_operations_enforce_auth_policy_provenance_and_re
     assert!(!format!("{ref_err:?}{ref_err}").contains(human_secret));
     rx.recv().unwrap();
 
-    // Execute [9..15) post-send drops across all 6 new operations; preserve uncertain outcome on the 5 mutating ops
+    // Execute [9..15) post-send drops across all 6 mutating operations; preserve uncertain outcome on each
     let mut dropped_upgrades_attempt = None;
     let mut dropped_upgrades_status = None;
     for (idx, (op, _, is_mutating, _)) in new_ops.iter().enumerate() {
@@ -2116,5 +2193,252 @@ fn cloud_error_recovery_metadata_propagates_and_blocks_uncertain_dpop_retry() {
         2,
         "after_send outcome_unknown 401 must not trigger automatic DPoP nonce retry"
     );
+    handle.join().unwrap();
+}
+
+#[test]
+fn live_billing_merchant_firewall_and_bootstrap_codes_normalize_and_redact_over_wire() {
+    let cases = [
+        (
+            AccountOperation::Checkout,
+            409_u16,
+            "quote_stale",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            503,
+            "live_sale_disabled",
+            AdapterErrorKind::Unavailable,
+            false,
+        ),
+        (
+            AccountOperation::Manage,
+            409,
+            "billing_amendment_pending",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            503,
+            "billing_reconciliation_pending",
+            AdapterErrorKind::Unavailable,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            409,
+            "billing_quote_unavailable",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Portal,
+            409,
+            "billing_portal_conflict",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Checkout,
+            409,
+            "billing_binding_conflict",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            409,
+            "billing_catalog_conflict",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            409,
+            "billing_environment_conflict",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            409,
+            "billing_api_version_conflict",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Manage,
+            409,
+            "billing_event_conflict",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            503,
+            "billing_graph_ambiguous",
+            AdapterErrorKind::Unavailable,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            503,
+            "billing_graph_limit",
+            AdapterErrorKind::Unavailable,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            503,
+            "billing_response_invalid",
+            AdapterErrorKind::Protocol,
+            false,
+        ),
+        (
+            AccountOperation::Manage,
+            404,
+            "continuation_not_found",
+            AdapterErrorKind::NotFound,
+            false,
+        ),
+        (
+            AccountOperation::Manage,
+            409,
+            "paid_order_mismatch",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Manage,
+            409,
+            "paid_period_mismatch",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            503,
+            "tax_configuration_required",
+            AdapterErrorKind::Unavailable,
+            false,
+        ),
+        (
+            AccountOperation::Status,
+            402,
+            "unpaid_subscription",
+            AdapterErrorKind::Authorization,
+            false,
+        ),
+        (
+            AccountOperation::Register,
+            403,
+            "obsolete_bootstrap_workspace",
+            AdapterErrorKind::Authorization,
+            false,
+        ),
+        (
+            AccountOperation::Quote,
+            503,
+            "merchant_not_ready",
+            AdapterErrorKind::Unavailable,
+            false,
+        ),
+        (
+            AccountOperation::Checkout,
+            409,
+            "merchant_identity_mismatch",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Checkout,
+            409,
+            "statement_descriptor_invalid",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::Checkout,
+            409,
+            "product_isolation_violation",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        // Mutating Checkout receiving 503 live_sale_disabled with pre_dispatch recovery
+        // preserves the allowlisted code instead of collapsing to outcome_unknown.
+        (
+            AccountOperation::Checkout,
+            503,
+            "live_sale_disabled",
+            AdapterErrorKind::Unavailable,
+            true,
+        ),
+    ];
+
+    let responses: Vec<(u16, String, Value)> = cases
+        .iter()
+        .map(|&(_, status, code, _, with_pre_dispatch)| {
+            let body = if with_pre_dispatch {
+                json!({
+                    "error": {
+                        "code": code,
+                        "message": "raw-secret-stripe-detail",
+                        "recovery": {
+                            "version": 1,
+                            "classification": "requires_human_action",
+                            "dispatch_phase": "pre_dispatch"
+                        }
+                    }
+                })
+            } else {
+                json!({
+                    "error": {
+                        "code": code,
+                        "message": "raw-secret-stripe-detail"
+                    }
+                })
+            };
+            (status, String::new(), body)
+        })
+        .collect();
+
+    let (origin, rx, handle) = server_with_headers(responses);
+    let client = connector(&origin);
+
+    for (op, status, code, expected_kind, _) in cases {
+        let mut meta = CloudResponseMetadata::default();
+        let err = client
+            .account_request_with_metadata(
+                op,
+                &json!({"version": 1, "organization_id": "org-billing-test"}),
+                "user-access-secret-token",
+                None,
+                None,
+                &mut meta,
+            )
+            .unwrap_err();
+        assert_eq!(
+            err.adapter_kind(),
+            Some(expected_kind),
+            "wrong kind for {op:?} HTTP {status} {code}"
+        );
+        assert_eq!(
+            err.adapter_code(),
+            Some(code),
+            "code {code} dropped for {op:?} HTTP {status}"
+        );
+        assert_ne!(
+            err.mutation_outcome(),
+            MutationOutcome::Uncertain,
+            "unexpected uncertain outcome for {op:?} HTTP {status} {code}"
+        );
+        let rendered = format!("{err} {err:?} {meta:?}");
+        assert!(!rendered.contains("raw-secret-stripe-detail"));
+        assert!(!rendered.contains("user-access-secret-token"));
+        rx.recv().unwrap();
+    }
     handle.join().unwrap();
 }
