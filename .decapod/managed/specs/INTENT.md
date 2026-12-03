@@ -318,3 +318,7 @@ authorization acceptance are separate outcomes.
 ## Verifiable legacy numeric receipts
 
 A compatible reader can independently verify the digest of a legacy numeric receipt and its exact replay.
+
+## Exact typed receipt numbers
+
+Readers can preserve wide integers, finite fractions and signed zero when an explicitly versioned protocol sends a receipt payload through a generic JSON carrier.

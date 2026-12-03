@@ -154,6 +154,11 @@
       "id": "structured-receipt-numeric-author-3",
       "summary": "Describe exact typed receipt payload transport",
       "input_digest": "sha256:3b5ca31e3ff565f2a4bc64994a790e74aab9bc835e25729b39ad42a603cdcc2f"
+    },
+    {
+      "id": "structured-receipt-numeric-author-4",
+      "summary": "Document portable receipt number semantics",
+      "input_digest": "sha256:d8e2b18f9521fb00eb16c5aa2f41d815c6388325c6ffd9f098fafc19509c536b"
     }
   ],
   "intents": {
