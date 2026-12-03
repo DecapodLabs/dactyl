@@ -195,6 +195,14 @@
         ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "chk-trajectory-native-linux-validate-run-3",
+      "summary": "Start clean trajectory run_billing_restore_3 for exact-head native Linux decapod validate.",
+      "input_digest": "sha256:4338137bc4547976b5950b4afadfb4a95c21e861ab10ca80e2fe0990b16367de",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -272,49 +280,9 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:7e6431afa2b1f9f4487d1d903abaa351f7a40d38359b64290c8b432ff6b671d5",
-      "blockers": [
-        "decapod validate inside local Podman Fedora CoreOS VM fails tools/proof/check.py solely on the 14 pre-existing Linux-only adapter::sqlite::recovery::tests due to security.selinux xattrs on /tmp; PR creation held per Golden Rule 7."
-      ],
-      "checks": [
-        {
-          "name": "cargo_clippy_all_features",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_clippy_sqlite_neon",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_fmt",
-          "status": "passed"
-        },
-        {
-          "name": "cargo_test_all_8_features_host",
-          "status": "passed"
-        },
-        {
-          "name": "decapod validate",
-          "status": "passed"
-        },
-        {
-          "name": "decapod_validate_governance_197_gates",
-          "status": "passed"
-        },
-        {
-          "name": "live_propodus_billing",
-          "status": "unavailable"
-        },
-        {
-          "name": "msrv_1_85_0_billing_connector_tests",
-          "status": "passed"
-        },
-        {
-          "name": "podman_linux_recovery_14_selinux_tmp",
-          "status": "failed"
-        }
-      ],
-      "current_phase": "validation",
+      "artifact_hash": "sha256:5114892035397e04e9bdcff47693a5df0fa45f2e172c2dc254ea79335d88e695",
+      "checks": [],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -377,10 +345,17 @@
             "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
             "kind": "trajectory_step_recorded",
             "sequence": 10
+          },
+          {
+            "detail": "trajectory:run_billing_restore_3",
+            "event_id": "event:11",
+            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 10,
+        "next_sequence": 11,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8YEXBB3D1BH66W7WTAMCFYM": {
@@ -557,17 +532,50 @@
                 "validation_findings": []
               }
             ]
+          },
+          "run_billing_restore_3": {
+            "evidence_only": true,
+            "id": "run_billing_restore_3",
+            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:11",
+                "observations": [
+                  "src/http_pool.rs",
+                  "src/connector.rs",
+                  "src/cloud.rs",
+                  "src/error.rs",
+                  "tests/cloud_connector.rs",
+                  "tests/logical_connector.rs",
+                  "docs/cloud-connectors.md",
+                  "src/http_pool.rs",
+                  "src/connector.rs",
+                  "tests/cloud_connector.rs",
+                  "tests/logical_connector.rs",
+                  "docs/cloud-connectors.md",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 11,
+                "validation_findings": [
+                  "Offline native Linux proof (tools/proof/check.py) verifies all unit, wire, feature-matrix, SQLite recovery, MSRV 1.85.0, and package checks; live Propodus Stripe checkout/billing execution remains outside offline validation scope."
+                ]
+              }
+            ]
           }
         }
       },
-      "declared_commands": [
-        "decapod validate"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "Host 8-feature matrix (all-features, none, sqlite, neon, supabase, sqlite+neon, sqlite+supabase, neon+supabase), cargo fmt, clippy (-D warnings), package --list, and MSRV 1.85.0 Linux billing/connector suites (commercial_allowlist_tests 4/4, cloud_connector 22/22, logical_connector 9/9) all passed.",
-        "validation epoch ve_68721a6c18a9d495 completed with zero failures"
-      ],
+      "evidence": [],
       "inspected_files": [
         "docs/cloud-connectors.md",
         "src/cloud.rs",
@@ -579,8 +587,6 @@
       ],
       "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
       "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/governance.json",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
@@ -590,23 +596,21 @@
         "src/connector.rs",
         "src/http_pool.rs",
         "tests/cloud_connector.rs",
-        "tests/logical_connector.rs",
-        "tools/proof/Containerfile"
+        "tests/logical_connector.rs"
       ],
       "next_transitions": [
-        "Verify project-check passes on fresh validation epoch, push branch, and report status and Podman SELinux /tmp blocker.",
-        "publish"
+        "Run exact-head decapod validate inside unlabelled native Linux ARM64 container (localhost/dactyl-proof:0.171.0-portfolio-debian), then fast-forward push and open PR."
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "run_billing_restore_2",
+      "run_id": "run_billing_restore_3",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
       "task_id": "bugs_01m8yews0bqmxa23",
       "tool_calls": [],
       "unresolved_assumptions": [
-        "macOS Fedora CoreOS Podman VM attaches security.selinux xattrs to /tmp, causing the 14 pre-existing Linux-only adapter::sqlite::recovery::tests to fail with recovery_metadata_unsupported inside tools/proof/check.py; requires unlabelled Linux ext4 /tmp (such as CI ubuntu-24.04-arm) for full decapod validate publication_ready=true."
+        "Offline native Linux proof (tools/proof/check.py) verifies all unit, wire, feature-matrix, SQLite recovery, MSRV 1.85.0, and package checks; live Propodus Stripe checkout/billing execution remains outside offline validation scope."
       ]
     }
   },
