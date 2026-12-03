@@ -314,3 +314,7 @@ caller owner label is never authority. No billing route, policy interpreter or
 local fallback is introduced; existing SQL and owner-repair batch consumers
 retain their contracts. Source readiness, registry release and deployed
 authorization acceptance are separate outcomes.
+
+## Verifiable legacy numeric receipts
+
+A compatible reader can independently verify the digest of a legacy numeric receipt and its exact replay.
