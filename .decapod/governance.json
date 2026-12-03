@@ -175,6 +175,11 @@
       "id": "legacy-receipt-numeric-projection-1",
       "summary": "Refresh the release-bound fixture projection in CLAUDE.md",
       "input_digest": "sha256:e6c9b94542db8e67f41a03a80f9bf9b3c924da9080c0b9a1846380e1caeed714"
+    },
+    {
+      "id": "legacy-receipt-numeric-projection-2",
+      "summary": "Refresh the release-bound fixture projection in CODEX.md",
+      "input_digest": "sha256:a7a63eac733a13c272302a573ae19fcb95889ef8d456cebfc9607944049303d3"
     }
   ],
   "intents": {
