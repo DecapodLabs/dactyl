@@ -160,6 +160,14 @@
         ".decapod/config.toml",
         "tools/proof/Containerfile"
       ]
+    },
+    {
+      "id": "chk-verification-evidence-and-blocker-3",
+      "summary": "Record observed host 8-feature/MSRV 1.85.0 test results, 197/197 governance gate pass, and exact Fedora CoreOS Podman SELinux /tmp blocker in VALIDATION.md and governance trajectory.",
+      "input_digest": "sha256:9d01b350e1edb4c2dd3d18925934bcec1f47111956d02db9f09cae094589af6d",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -251,21 +259,21 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified after 0.23.0 proof inventory and v0.171.0 Containerfile alignment.",
+          "reason": "Verified architecture spec matches final billing allowlist and ResourceLimits mutating implementation.",
           "reviewed_code_fingerprint": "0760c735501cb3a0c5ac2d8fcf0b9dd26931e37040a642d61d0523301b623f40",
           "spec_material_hash": "db656ae5758cd75f047e89d9e42aa13c9b30973daca29fe115abbeb22ab9492f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified after 0.23.0 proof inventory and v0.171.0 Containerfile alignment.",
+          "reason": "Verified interfaces spec matches all 24 allowlisted billing/firewall/bootstrap codes and ResourceLimits is_mutating()==true.",
           "reviewed_code_fingerprint": "0760c735501cb3a0c5ac2d8fcf0b9dd26931e37040a642d61d0523301b623f40",
           "spec_material_hash": "74449ba102781fbff0a9a2e170ec534a44c9f92eaa73f6d25952d264d252c5e3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified after 0.23.0 proof inventory and v0.171.0 Containerfile alignment.",
+          "reason": "Verified security spec matches closed allowlist, non-retryable billing_response_invalid Protocol mapping, and ResourceLimits uncertainty guard.",
           "reviewed_code_fingerprint": "0760c735501cb3a0c5ac2d8fcf0b9dd26931e37040a642d61d0523301b623f40",
           "spec_material_hash": "c00612d9818d4b85f18594e1df1b298ce1f8a35f494ae26592a1843688342322"
         }
@@ -278,17 +286,52 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796320013Z"
+      "updated_at": "1796321724Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:adca41601f4c36ef2c6130cc5208fc4e5c2c2f015b22aac4c7e1939f6780e10a",
+      "artifact_hash": "sha256:4d6f09a99cc29b32a9fcd8c3e89df7d02313a10727de0edb1254e8195259f27a",
+      "blockers": [
+        "decapod validate inside local Podman Fedora CoreOS VM fails tools/proof/check.py solely on the 14 pre-existing Linux-only adapter::sqlite::recovery::tests due to security.selinux xattrs on /tmp; PR creation held per Golden Rule 7."
+      ],
       "checks": [
+        {
+          "name": "cargo_clippy_all_features",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_sqlite_neon",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_all_8_features_host",
+          "status": "passed"
+        },
         {
           "name": "decapod validate",
           "status": "passed"
+        },
+        {
+          "name": "decapod_validate_governance_197_gates",
+          "status": "passed"
+        },
+        {
+          "name": "live_propodus_billing",
+          "status": "unavailable"
+        },
+        {
+          "name": "msrv_1_85_0_billing_connector_tests",
+          "status": "passed"
+        },
+        {
+          "name": "podman_linux_recovery_14_selinux_tmp",
+          "status": "failed"
         }
       ],
       "current_phase": "verification",
@@ -333,10 +376,17 @@
             "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
             "kind": "trajectory_step_recorded",
             "sequence": 7
+          },
+          {
+            "detail": "trajectory:branch_01M8YEXBB3D1BH66W7WTAMCFYM",
+            "event_id": "event:8",
+            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 8
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 7,
+        "next_sequence": 8,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8YEXBB3D1BH66W7WTAMCFYM": {
@@ -419,6 +469,30 @@
                 ],
                 "sequence": 7,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:8",
+                "observations": [
+                  "Host 8-feature matrix (all-features, none, sqlite, neon, supabase, sqlite+neon, sqlite+supabase, neon+supabase), cargo fmt, clippy (-D warnings), package --list, and MSRV 1.85.0 Linux billing/connector suites (commercial_allowlist_tests 4/4, cloud_connector 22/22, logical_connector 9/9) all passed."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_features",
+                  "cargo_clippy_sqlite_neon",
+                  "cargo_test_all_8_features_host",
+                  "msrv_1_85_0_billing_connector_tests",
+                  "decapod_validate_governance_197_gates",
+                  "podman_linux_recovery_14_selinux_tmp",
+                  "live_propodus_billing"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 8,
+                "validation_findings": [
+                  "macOS Fedora CoreOS Podman VM attaches security.selinux xattrs to /tmp, causing the 14 pre-existing Linux-only adapter::sqlite::recovery::tests to fail with recovery_metadata_unsupported inside tools/proof/check.py; requires unlabelled Linux ext4 /tmp (such as CI ubuntu-24.04-arm) for full decapod validate publication_ready=true."
+                ]
               }
             ]
           }
@@ -429,6 +503,7 @@
       ],
       "destination": "pull request",
       "evidence": [
+        "Host 8-feature matrix (all-features, none, sqlite, neon, supabase, sqlite+neon, sqlite+supabase, neon+supabase), cargo fmt, clippy (-D warnings), package --list, and MSRV 1.85.0 Linux billing/connector suites (commercial_allowlist_tests 4/4, cloud_connector 22/22, logical_connector 9/9) all passed.",
         "validation epoch ve_80c555c1c8a6ec98 completed with zero failures"
       ],
       "inspected_files": [
@@ -459,6 +534,7 @@
       "next_transitions": [
         "Checkpoint, commit candidate, and run plain decapod validate",
         "Implement allowlist and ResourceLimits mutation fixes, update tests/docs/living specs, checkpoint, commit, and run decapod validate",
+        "Push work branch and report exact commit SHA, verification results, and Podman SELinux /tmp blocker to coordinator/human.",
         "Refine plan and declare falsifiable checks",
         "publish"
       ],
@@ -471,7 +547,8 @@
       "task_id": "bugs_01m8yews0bqmxa23",
       "tool_calls": [],
       "unresolved_assumptions": [
-        "Offline synthetic_http and unit tests verify wire error normalization, secret redaction, and ResourceLimits uncertain-mutation semantics; live Propodus Stripe checkout/billing execution remains outside offline validation scope."
+        "Offline synthetic_http and unit tests verify wire error normalization, secret redaction, and ResourceLimits uncertain-mutation semantics; live Propodus Stripe checkout/billing execution remains outside offline validation scope.",
+        "macOS Fedora CoreOS Podman VM attaches security.selinux xattrs to /tmp, causing the 14 pre-existing Linux-only adapter::sqlite::recovery::tests to fail with recovery_metadata_unsupported inside tools/proof/check.py; requires unlabelled Linux ext4 /tmp (such as CI ubuntu-24.04-arm) for full decapod validate publication_ready=true."
       ]
     },
     "validation": {
