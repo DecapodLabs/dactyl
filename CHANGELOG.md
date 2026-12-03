@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.23.0](https://github.com/DecapodLabs/dactyl/compare/v0.22.1...v0.23.0) (2026-12-03)
+
+
+### Features
+
+* **transport:** durable idempotent action receipts and bounded streaming ([#163](https://github.com/DecapodLabs/dactyl/issues/163)) ([a1ae048](https://github.com/DecapodLabs/dactyl/commit/a1ae04805447746ab41b93757f0311a7f5f46264))
+
 ## [0.22.1](https://github.com/DecapodLabs/dactyl/compare/v0.22.0...v0.22.1) (2026-12-02)
 
 
