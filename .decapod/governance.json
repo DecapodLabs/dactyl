@@ -144,6 +144,11 @@
       "id": "structured-receipt-numeric-author-1",
       "summary": "Preserve exact numeric words in structured receipt payloads",
       "input_digest": "sha256:715949523330ebe6de6b4015aee067d0e3ebb4c91d82fcdaa1a550ca752ab27f"
+    },
+    {
+      "id": "structured-receipt-numeric-author-2",
+      "summary": "Export the opt-in receipt numeric codec",
+      "input_digest": "sha256:5e2942eac63f6e33493ecbadb3248121738b3e7304766a2dca1cc20d35d43cb8"
     }
   ],
   "intents": {

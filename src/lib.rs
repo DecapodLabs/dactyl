@@ -17,6 +17,7 @@ mod contract;
 #[cfg(any(feature = "neon", feature = "supabase"))]
 mod http_pool;
 mod inspection;
+mod receipt_numeric_v2;
 mod rows;
 mod schema;
 mod supabase_rpc;
@@ -47,6 +48,9 @@ pub use crate::contract::{
 };
 pub use crate::error::{AdapterErrorKind, DactylError, OperationalAction, OperationalDisposition};
 pub use crate::inspection::{ScanOutcome, SnapshotLimits, SnapshotReader};
+pub use crate::receipt_numeric_v2::{
+    decode_receipt_numeric_payload_v2, encode_receipt_numeric_payload_v2,
+};
 pub use crate::rows::{Parameter, Row, Rows};
 pub use crate::schema::{
     ColumnSchema, ForeignKeyAction, ForeignKeySchema, IndexSchema, StoreSchema, TableSchema,
