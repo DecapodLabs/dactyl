@@ -170,6 +170,11 @@
       "id": "legacy-receipt-numeric-projection-0",
       "summary": "Refresh the release-bound fixture projection in AGENTS.md",
       "input_digest": "sha256:617bdcbc3f0fcc36ea7c976bd3d23ba4a97c73d36b8d088f41488811c6d4513a"
+    },
+    {
+      "id": "legacy-receipt-numeric-projection-1",
+      "summary": "Refresh the release-bound fixture projection in CLAUDE.md",
+      "input_digest": "sha256:e6c9b94542db8e67f41a03a80f9bf9b3c924da9080c0b9a1846380e1caeed714"
     }
   ],
   "intents": {
