@@ -140,6 +140,11 @@
       "id": "legacy-receipt-numeric-author-0",
       "summary": "Record numeric receipt digests from Dactyl 0.23.0",
       "input_digest": "sha256:f57e2e44dafbfe031c7c78b140031efa38cffdc99199acafd0900ccc0904ee89"
+    },
+    {
+      "id": "legacy-receipt-numeric-author-1",
+      "summary": "Verify the released numeric digests through legacy receipt replay",
+      "input_digest": "sha256:e6daf0c1de66bc5436aa6ea79ce1923f813b4280287254ce1312c54b72e31d10"
     }
   ],
   "intents": {
