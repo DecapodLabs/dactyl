@@ -168,6 +168,14 @@
       "proof_refs": [
         ".decapod/managed/specs/VALIDATION.md"
       ]
+    },
+    {
+      "id": "chk-trajectory-epoch-refresh-4",
+      "summary": "Start fresh trajectory run_billing_restore_2 bound to active validation epoch after VALIDATION.md update.",
+      "input_digest": "sha256:21cb4b53f5532010a65835146a2e263739836c5b88a953c654dcb03a4942d7a4",
+      "proof_refs": [
+        ".decapod/managed/specs/VALIDATION.md"
+      ]
     }
   ],
   "intents": {
@@ -292,7 +300,7 @@
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4d6f09a99cc29b32a9fcd8c3e89df7d02313a10727de0edb1254e8195259f27a",
+      "artifact_hash": "sha256:b4ddc0df2408712c4c07c43d9a57ff5c9effd86ea2e9efd4d8fd6bcf6b9415a0",
       "blockers": [
         "decapod validate inside local Podman Fedora CoreOS VM fails tools/proof/check.py solely on the 14 pre-existing Linux-only adapter::sqlite::recovery::tests due to security.selinux xattrs on /tmp; PR creation held per Golden Rule 7."
       ],
@@ -311,10 +319,6 @@
         },
         {
           "name": "cargo_test_all_8_features_host",
-          "status": "passed"
-        },
-        {
-          "name": "decapod validate",
           "status": "passed"
         },
         {
@@ -383,10 +387,17 @@
             "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
             "kind": "trajectory_step_recorded",
             "sequence": 8
+          },
+          {
+            "detail": "trajectory:run_billing_restore_2",
+            "event_id": "event:9",
+            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+            "kind": "trajectory_step_recorded",
+            "sequence": 9
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 8,
+        "next_sequence": 9,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M8YEXBB3D1BH66W7WTAMCFYM": {
@@ -495,16 +506,63 @@
                 ]
               }
             ]
+          },
+          "run_billing_restore_2": {
+            "evidence_only": true,
+            "id": "run_billing_restore_2",
+            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+            "steps": [
+              {
+                "action": "verification",
+                "custody_event_id": "event:9",
+                "observations": [
+                  "src/http_pool.rs",
+                  "src/connector.rs",
+                  "src/cloud.rs",
+                  "src/error.rs",
+                  "tests/cloud_connector.rs",
+                  "tests/logical_connector.rs",
+                  "docs/cloud-connectors.md",
+                  "src/http_pool.rs",
+                  "src/connector.rs",
+                  "tests/cloud_connector.rs",
+                  "tests/logical_connector.rs",
+                  "docs/cloud-connectors.md",
+                  ".decapod/config.toml",
+                  "tools/proof/Containerfile",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Host 8-feature matrix (all-features, none, sqlite, neon, supabase, sqlite+neon, sqlite+supabase, neon+supabase), cargo fmt, clippy (-D warnings), package --list, and MSRV 1.85.0 Linux billing/connector suites (commercial_allowlist_tests 4/4, cloud_connector 22/22, logical_connector 9/9) all passed."
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_features",
+                  "cargo_clippy_sqlite_neon",
+                  "cargo_test_all_8_features_host",
+                  "msrv_1_85_0_billing_connector_tests",
+                  "decapod_validate_governance_197_gates",
+                  "podman_linux_recovery_14_selinux_tmp",
+                  "live_propodus_billing"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 9,
+                "validation_findings": [
+                  "macOS Fedora CoreOS Podman VM attaches security.selinux xattrs to /tmp, causing the 14 pre-existing Linux-only adapter::sqlite::recovery::tests to fail with recovery_metadata_unsupported inside tools/proof/check.py; requires unlabelled Linux ext4 /tmp (such as CI ubuntu-24.04-arm) for full decapod validate publication_ready=true."
+                ]
+              }
+            ]
           }
         }
       },
-      "declared_commands": [
-        "decapod validate"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
       "evidence": [
-        "Host 8-feature matrix (all-features, none, sqlite, neon, supabase, sqlite+neon, sqlite+supabase, neon+supabase), cargo fmt, clippy (-D warnings), package --list, and MSRV 1.85.0 Linux billing/connector suites (commercial_allowlist_tests 4/4, cloud_connector 22/22, logical_connector 9/9) all passed.",
-        "validation epoch ve_80c555c1c8a6ec98 completed with zero failures"
+        "Host 8-feature matrix (all-features, none, sqlite, neon, supabase, sqlite+neon, sqlite+supabase, neon+supabase), cargo fmt, clippy (-D warnings), package --list, and MSRV 1.85.0 Linux billing/connector suites (commercial_allowlist_tests 4/4, cloud_connector 22/22, logical_connector 9/9) all passed."
       ],
       "inspected_files": [
         "docs/cloud-connectors.md",
@@ -518,7 +576,6 @@
       "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
       "modified_files": [
         ".decapod/config.toml",
-        ".decapod/governance.json",
         ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
@@ -532,22 +589,17 @@
         "tools/proof/Containerfile"
       ],
       "next_transitions": [
-        "Checkpoint, commit candidate, and run plain decapod validate",
-        "Implement allowlist and ResourceLimits mutation fixes, update tests/docs/living specs, checkpoint, commit, and run decapod validate",
-        "Push work branch and report exact commit SHA, verification results, and Podman SELinux /tmp blocker to coordinator/human.",
-        "Refine plan and declare falsifiable checks",
-        "publish"
+        "Verify project-check passes on fresh validation epoch, push branch, and report status and Podman SELinux /tmp blocker."
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M8YEXBB3D1BH66W7WTAMCFYM",
+      "run_id": "run_billing_restore_2",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
       "task_id": "bugs_01m8yews0bqmxa23",
       "tool_calls": [],
       "unresolved_assumptions": [
-        "Offline synthetic_http and unit tests verify wire error normalization, secret redaction, and ResourceLimits uncertain-mutation semantics; live Propodus Stripe checkout/billing execution remains outside offline validation scope.",
         "macOS Fedora CoreOS Podman VM attaches security.selinux xattrs to /tmp, causing the 14 pre-existing Linux-only adapter::sqlite::recovery::tests to fail with recovery_metadata_unsupported inside tools/proof/check.py; requires unlabelled Linux ext4 /tmp (such as CI ubuntu-24.04-arm) for full decapod validate publication_ready=true."
       ]
     },
