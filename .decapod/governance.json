@@ -169,6 +169,11 @@
       "id": "structured-receipt-numeric-author-6",
       "summary": "Document receipt number compatibility checks",
       "input_digest": "sha256:651c10a458f6de8c9c902f2bc0bbbf059d5ccabc479c22a603ae10ad5684847a"
+    },
+    {
+      "id": "structured-receipt-numeric-projection-5",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:244b11f3efdbda435fc4e1127525cdaf1f80849836461432a44337a6cb4277c9"
     }
   ],
   "intents": {
@@ -211,6 +216,29 @@
         "Use exact bits, full-width integers, stable object order, bounds, typed malformed refusals and released v1 digest fixtures."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The opt-in codec preserves legacy digest and authorization behavior. The calling protocol owns raw admission, negotiation and selection.",
+          "reviewed_code_fingerprint": "4e4f0eebab98353170351069cd58181796bb5ff639d2d71af8092a5b945daec5",
+          "spec_material_hash": "8e1fe1143cec33b3617310e258296ceefa3bebfa6eeac4727c10341d8de1f7e9"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The opt-in codec preserves legacy digest and authorization behavior. The calling protocol owns raw admission, negotiation and selection.",
+          "reviewed_code_fingerprint": "4e4f0eebab98353170351069cd58181796bb5ff639d2d71af8092a5b945daec5",
+          "spec_material_hash": "d05d6782316265a282c3f68d96fd1678aab7a308411c03094745a021c8c3d735"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The opt-in codec preserves legacy digest and authorization behavior. The calling protocol owns raw admission, negotiation and selection.",
+          "reviewed_code_fingerprint": "4e4f0eebab98353170351069cd58181796bb5ff639d2d71af8092a5b945daec5",
+          "spec_material_hash": "377563578fca29461e1ec044ecf8eb0cb3ae2943f5f838014fa912905d4e2c7c"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Carry exact typed receipt numbers in a structured v2 codec",
@@ -219,7 +247,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796337172Z"
+      "updated_at": "1796337248Z"
     },
     "trajectory": {
       "active_boundaries": [
