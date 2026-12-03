@@ -501,7 +501,6 @@ fn is_wire_limit_error(error: &serde_json::Error) -> bool {
 }
 
 /// Serialize a request body into JSON while aborting immediately if `max_wire_bytes` is exceeded.
-#[cfg(any(feature = "neon", feature = "supabase", test))]
 pub(crate) fn serialize_bounded_json(
     value: &impl serde::Serialize,
     max_wire_bytes: u64,

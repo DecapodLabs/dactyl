@@ -282,16 +282,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 67 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (21), `tests/` (35), `tools/` (3)
-- Core modules: 13 | Workflows: 4 | Integration targets: 32
+- Tracked significant codebase files: 68 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (22), `tests/` (35), `tools/` (3)
+- Core modules: 14 | Workflows: 4 | Integration targets: 32
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0760c735501cb3a0c5ac2d8fcf0b9dd26931e37040a642d61d0523301b623f40`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
+- Repository signal fingerprint: `8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -319,3 +319,11 @@ caller owner label is never authority. No billing route, policy interpreter or
 local fallback is introduced; existing SQL and owner-repair batch consumers
 retain their contracts. Source readiness, registry release and deployed
 authorization acceptance are separate outcomes.
+
+## Verifiable legacy numeric receipts
+
+A compatible reader can independently verify the digest of a legacy numeric receipt and its exact replay.
+
+## Exact typed receipt numbers
+
+Readers can preserve wide integers, finite fractions and signed zero when an explicitly versioned protocol sends a receipt payload through a generic JSON carrier.

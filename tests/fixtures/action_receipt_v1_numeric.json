@@ -1,0 +1,59 @@
+{
+  "released_dactyl": "0.23.0",
+  "base_request": {
+    "schema_version": 1,
+    "stream_id": "disposable-interoperability-probe",
+    "attempt_id": "attempt-A",
+    "source_custody": "fixture-custody",
+    "policy_decision_ref": "fixture-decision",
+    "input_digest": "sha256:fixture-input",
+    "status": "completed",
+    "causal_parents": [],
+    "timestamp_basis": "utc_rfc3339_host",
+    "producer_identity": "release-vector-probe",
+    "expected_custody_generation": 1,
+    "action_nonce": "legacy-numeric-fixture"
+  },
+  "numeric_vectors": [
+    {
+      "action_nonce": "numeric-vector-integer",
+      "payload_json": "42",
+      "request_digest": "sha256:a4c8c79c09e136c8b0ac8de143c14ddffd635e17759aad2c47b3ea327bb15c4b"
+    },
+    {
+      "action_nonce": "numeric-vector-decimal",
+      "payload_json": "0.5",
+      "request_digest": "sha256:0d9b9842680e1b15275e940d13e9e0adeb2a30f3369a65b1c9798b72be3e111c"
+    },
+    {
+      "action_nonce": "numeric-vector-whole-float",
+      "payload_json": "1.0",
+      "request_digest": "sha256:4d395c9e58c7684eff53d022ec409b67f8407ad432ed60aa19fed42e17d84bb1"
+    },
+    {
+      "action_nonce": "numeric-vector-small-exponent",
+      "payload_json": "1e-18",
+      "request_digest": "sha256:29c4f49553da388f4aaf9e4f2105f6ffdce3a431ca46b5303c5ba80c1bff7102"
+    },
+    {
+      "action_nonce": "numeric-vector-large-exponent",
+      "payload_json": "1e+30",
+      "request_digest": "sha256:9035901c46fce902e2cd684d43b08a97d37afd777c12fb901a7f79dabc2e4c47"
+    },
+    {
+      "action_nonce": "numeric-vector-large-integer",
+      "payload_json": "9007199254740993",
+      "request_digest": "sha256:9b0f8944d8e4fe3d8e43c89acf89335f81c2f5f2cd8ef3ccfe8594e66e8ef781"
+    },
+    {
+      "action_nonce": "numeric-vector-signed-zero",
+      "payload_json": "-0.0",
+      "request_digest": "sha256:a8f002b15dbbb30dfc34c77085cf7df4632ff93fd8782343b2e8757595e73d52"
+    },
+    {
+      "action_nonce": "numeric-vector-unicode-nested",
+      "payload_json": "{\"z\":[null,true],\"巣\":\"meeting notes\"}",
+      "request_digest": "sha256:b023ef400f5e66178779dbfe5c522f6cd4915581f237c14a04fe5150cb2aee55"
+    }
+  ]
+}

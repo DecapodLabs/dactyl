@@ -1,5 +1,5 @@
-<!-- decapod-release: 0.171.0 -->
-<!-- decapod-fingerprint: fd3b8fadc17be28497feafcb14efd1ad3bdec655463b55654ea791818c8e0834 -->
+<!-- decapod-release: 0.173.0 -->
+<!-- decapod-fingerprint: 25c702356c3fb85761e8464764b2a7306c9fa1768979bb30e8395ebd52d6a309 -->
 # AGENTS.md — Universal Agent Contract
 
 This is a Decapod-managed repository. **Strict Dependency: You are strictly bound to the Decapod governance kernel.**
@@ -68,7 +68,7 @@ decapod constitution search --query "<problem>"
 9. **MUST** investigate conflicting or ambiguous requirements via bounded reflection (`decapod govern plan reflect`) and ask the human only when escalation admission confirms irreducible ambiguity or missing authority.
 10. **MUST** respect the interface abstraction boundary.
 11. **MUST** maintain **Living Specs**: treat `.decapod/managed/specs/*` as dynamic documents. Each PR needs a material authored `specs/*.md` rewrite — fingerprint/attestation refresh alone fails with `FINGERPRINT_ONLY_SPECS`.
-12. **MUST** use the command contracts from `decapod docs` output instead of guessing arguments.
+12. **MUST** use the command contracts from `decapod docs` output instead of guessing arguments. When accepted `[security]` policy enforces `host_mediated` or `oci_confined`, route authored changes through `decapod action write` / `decapod action exec` (or `action.admit` -> `action.execute_confined` -> `action.reconcile`) so reconciled causal execution witnesses participate in `decapod validate` and publication readiness; never downgrade accepted policy or rely on unmediated host edits.
 
 ## Decapod Invocation Contract
 Agents act. Decapod governs accepted work. One task may span many ephemeral Decapod invocations; durable state lives in the repository. Call Decapod at decision boundaries: ambiguous requests, public impact, unclear proof, todo lifecycle, scope expansion, context loss, validation and recovery, publication, or multi-agent collision risk.

@@ -389,8 +389,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `0760c735501cb3a0c5ac2d8fcf0b9dd26931e37040a642d61d0523301b623f40`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (21 files), `tests/` (35 files), `tools/` (3 files)
+- Repository signal fingerprint: `8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
@@ -434,3 +434,11 @@ Wire limits and deadlines apply; SQL and datastore-row budgets do not.
 `docs/control-rpc.md` specifies consumer migration from published 0.16.1, which
 lacks this seam. The eventual registry version and native/hosted authorization
 proof require independent release/deployment evidence.
+
+## Version-one numeric compatibility
+
+The numeric request fixture carries the released v1 digest beside an exact payload JSON sample. It covers narrow and wide integers, fractions, integral floats, exponents, signed zero, and nested Unicode data.
+
+## Structured numeric receipt payload version two
+
+The encode_receipt_numeric_payload_v2 and decode_receipt_numeric_payload_v2 functions exchange an object with version 2, json and numbers. Every numeric leaf in json is unsigned zero. Consume one word per leaf in array order and UTF-8 byte order of object keys. A u word holds canonical unsigned decimal, an i word holds canonical strictly negative decimal, and an f word holds exactly sixteen lowercase hexadecimal digits of finite IEEE 754 binary64 bits. The calling protocol owns raw JSON admission, version negotiation and digest selection.

@@ -1159,6 +1159,45 @@ mod tests {
     }
 
     #[test]
+    fn legacy_numeric_wire_vectors_keep_the_released_digest() {
+        #[derive(Deserialize)]
+        struct NumericVectors {
+            base_request: ActionReceiptAppendRequest,
+            numeric_vectors: Vec<NumericVector>,
+        }
+
+        #[derive(Deserialize)]
+        struct NumericVector {
+            action_nonce: String,
+            payload_json: String,
+            request_digest: String,
+        }
+
+        let fixture: NumericVectors = serde_json::from_str(include_str!(
+            "../tests/fixtures/action_receipt_v1_numeric.json"
+        ))
+        .unwrap();
+        assert_eq!(fixture.numeric_vectors.len(), 8);
+
+        for vector in fixture.numeric_vectors {
+            let mut request = fixture.base_request.clone();
+            request.action_nonce = vector.action_nonce;
+            request.payload = serde_json::from_str(&vector.payload_json).unwrap();
+
+            assert_eq!(
+                request.request_digest().unwrap(),
+                vector.request_digest,
+                "{}",
+                request.action_nonce,
+            );
+
+            let encoded = serde_json::to_vec(&request).unwrap();
+            let replay: ActionReceiptAppendRequest = serde_json::from_slice(&encoded).unwrap();
+            assert_eq!(replay.request_digest().unwrap(), vector.request_digest);
+        }
+    }
+
+    #[test]
     fn request_digest_is_canonical_across_json_key_order_and_sensitive_to_mutations() {
         let req_a = sample_request();
         let mut req_b = sample_request();
