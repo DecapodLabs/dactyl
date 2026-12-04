@@ -125,7 +125,7 @@ reviewed_sources_digest = "sha256:f63881c2011ca3a1d36eaa07d8c8095acf7b873876ae52
 
 [repo]
 architecture_direction = "library"
-backend = "local"
+backend = "cloud"
 base_branch = "main"
 container_workspaces = true
 declared_capabilities = [
