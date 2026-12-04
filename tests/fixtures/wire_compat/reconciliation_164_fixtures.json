@@ -1,0 +1,1247 @@
+{
+  "schema_version": 1,
+  "description": "Deterministic forge observation and cleanup effect receipt wire fixtures for Dactyl #164 (reusing #163 action receipt envelopes)",
+  "supported": {
+    "forge_observations": [
+      {
+        "name": "merged_squash_deleted_head",
+        "observation": {
+          "schema_version": 1,
+          "repository": {
+            "provider": "git_hub",
+            "api_origin": "https://api.github.com",
+            "owner": "acme",
+            "repo": "widget",
+            "repo_id": 777
+          },
+          "pr_number": 164,
+          "state": "merged",
+          "merge_method": "squash",
+          "base_ref": "main",
+          "base_sha": "1111111111111111111111111111111111111111",
+          "head_ref": "agent/alpha/task-164",
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "expected_candidate_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "merge_commit_sha": "cccccccccccccccccccccccccccccccccccccccc",
+          "merged_at": "2026-12-03T12:00:00Z",
+          "head_ref_deleted": true,
+          "alternate_merge_paths_blocked_proven": false,
+          "required_checks": [
+            {
+              "name": "ci/rust-contract",
+              "status": "completed",
+              "conclusion": "success",
+              "app_slug": "github-actions",
+              "app_id": 15368,
+              "check_run_id": 1001,
+              "same_name_collision": false
+            }
+          ],
+          "branch_protection": {
+            "branch": "main",
+            "observed": true,
+            "required_status_checks": [
+              "ci/rust-contract"
+            ],
+            "strict_status_checks": true,
+            "enforce_admins": true,
+            "alternate_merge_paths_blocked_proven": false
+          },
+          "cache": {
+            "etag": "\"etag-164-merged\"",
+            "revalidated_304": false,
+            "observed_at_http_date": "Thu, 03 Dec 2026 12:00:00 GMT",
+            "rate_limit_remaining": 4999,
+            "pages_fetched": 1
+          },
+          "authenticated_observation": true,
+          "observation_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b"
+        },
+        "action_receipt_envelope": {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:widget/pr:164",
+          "action_nonce": "nonce-obs-1",
+          "attempt_id": "att-1",
+          "source_custody": "custody:org-acme:repo-widget:gen-1:agent-alpha",
+          "policy_decision_ref": "policy:decapod:164",
+          "input_digest": "sha256:c0a67717015e0a546d6766be1b1a9cea5e763a34b89356dcdd5aba325ba8612d",
+          "effect_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b",
+          "status": "completed",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T12:00:00Z",
+          "producer_identity": "dactyl/0.23.0",
+          "payload": {
+            "kind": "dactyl.forge_observation.v1",
+            "observation": {
+              "schema_version": 1,
+              "repository": {
+                "provider": "git_hub",
+                "api_origin": "https://api.github.com",
+                "owner": "acme",
+                "repo": "widget",
+                "repo_id": 777
+              },
+              "pr_number": 164,
+              "state": "merged",
+              "merge_method": "squash",
+              "base_ref": "main",
+              "base_sha": "1111111111111111111111111111111111111111",
+              "head_ref": "agent/alpha/task-164",
+              "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "expected_candidate_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "merge_commit_sha": "cccccccccccccccccccccccccccccccccccccccc",
+              "merged_at": "2026-12-03T12:00:00Z",
+              "head_ref_deleted": true,
+              "alternate_merge_paths_blocked_proven": false,
+              "required_checks": [
+                {
+                  "name": "ci/rust-contract",
+                  "status": "completed",
+                  "conclusion": "success",
+                  "app_slug": "github-actions",
+                  "app_id": 15368,
+                  "check_run_id": 1001,
+                  "same_name_collision": false
+                }
+              ],
+              "branch_protection": {
+                "branch": "main",
+                "observed": true,
+                "required_status_checks": [
+                  "ci/rust-contract"
+                ],
+                "strict_status_checks": true,
+                "enforce_admins": true,
+                "alternate_merge_paths_blocked_proven": false
+              },
+              "cache": {
+                "etag": "\"etag-164-merged\"",
+                "revalidated_304": false,
+                "observed_at_http_date": "Thu, 03 Dec 2026 12:00:00 GMT",
+                "rate_limit_remaining": 4999,
+                "pages_fetched": 1
+              },
+              "authenticated_observation": true,
+              "observation_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b"
+            }
+          },
+          "expected_custody_generation": 1,
+          "sequence": 1,
+          "request_digest": "sha256:39fbcc941b76d156217f9c42f684722a50b3bf6dce5f56e1e61a6a0b3321e50f",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:3be862c0217dbd8fe2cb3617a028ed2d43915bf725696c0fbe2eae21fd9dc14a"
+        }
+      },
+      {
+        "name": "open_with_same_name_check_collision",
+        "observation": {
+          "schema_version": 1,
+          "repository": {
+            "provider": "git_hub",
+            "api_origin": "https://api.github.com",
+            "owner": "acme",
+            "repo": "widget",
+            "repo_id": 777
+          },
+          "pr_number": 165,
+          "state": "open",
+          "merge_method": "unknown",
+          "base_ref": "main",
+          "base_sha": "1111111111111111111111111111111111111111",
+          "head_ref": "agent/alpha/task-165",
+          "head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "expected_candidate_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+          "alternate_merge_paths_blocked_proven": false,
+          "required_checks": [
+            {
+              "name": "ci/build",
+              "status": "completed",
+              "conclusion": "success",
+              "app_slug": "github-actions",
+              "app_id": 15368,
+              "check_run_id": 2001,
+              "same_name_collision": true
+            },
+            {
+              "name": "ci/build",
+              "status": "completed",
+              "conclusion": "failure",
+              "app_slug": "third-party-bot",
+              "app_id": 99999,
+              "check_run_id": 2002,
+              "same_name_collision": true
+            }
+          ],
+          "cache": {
+            "etag": "\"etag-165-open\"",
+            "revalidated_304": false,
+            "pages_fetched": 1
+          },
+          "authenticated_observation": true,
+          "observation_digest": "sha256:be737557c926d6cdd29378304cc425c4ce06f11422baadc1d44ca0841c79baef"
+        },
+        "action_receipt_envelope": {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:widget/pr:165",
+          "action_nonce": "nonce-obs-2",
+          "attempt_id": "att-1",
+          "source_custody": "custody:org-acme:repo-widget:gen-1:agent-alpha",
+          "policy_decision_ref": "policy:decapod:164",
+          "input_digest": "sha256:1231aaf372b0ec80d7e7d29c613bc99ae010b0183500cf02f3dde9de0243db15",
+          "effect_digest": "sha256:be737557c926d6cdd29378304cc425c4ce06f11422baadc1d44ca0841c79baef",
+          "status": "completed",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T12:00:00Z",
+          "producer_identity": "dactyl/0.23.0",
+          "payload": {
+            "kind": "dactyl.forge_observation.v1",
+            "observation": {
+              "schema_version": 1,
+              "repository": {
+                "provider": "git_hub",
+                "api_origin": "https://api.github.com",
+                "owner": "acme",
+                "repo": "widget",
+                "repo_id": 777
+              },
+              "pr_number": 165,
+              "state": "open",
+              "merge_method": "unknown",
+              "base_ref": "main",
+              "base_sha": "1111111111111111111111111111111111111111",
+              "head_ref": "agent/alpha/task-165",
+              "head_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "expected_candidate_sha": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "alternate_merge_paths_blocked_proven": false,
+              "required_checks": [
+                {
+                  "name": "ci/build",
+                  "status": "completed",
+                  "conclusion": "success",
+                  "app_slug": "github-actions",
+                  "app_id": 15368,
+                  "check_run_id": 2001,
+                  "same_name_collision": true
+                },
+                {
+                  "name": "ci/build",
+                  "status": "completed",
+                  "conclusion": "failure",
+                  "app_slug": "third-party-bot",
+                  "app_id": 99999,
+                  "check_run_id": 2002,
+                  "same_name_collision": true
+                }
+              ],
+              "cache": {
+                "etag": "\"etag-165-open\"",
+                "revalidated_304": false,
+                "pages_fetched": 1
+              },
+              "authenticated_observation": true,
+              "observation_digest": "sha256:be737557c926d6cdd29378304cc425c4ce06f11422baadc1d44ca0841c79baef"
+            }
+          },
+          "expected_custody_generation": 1,
+          "sequence": 1,
+          "request_digest": "sha256:e3339f9fb184d31f1867f8224b34b0da42026c5460e3741970b6321b1d5d2342",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:229ab47aeaf6acbf4c81701b05e1452032a092951bef60d404192b1508651b2a"
+        }
+      },
+      {
+        "name": "unknown_unverified_hint",
+        "observation": {
+          "schema_version": 1,
+          "repository": {
+            "provider": "git_hub",
+            "api_origin": "https://api.github.com",
+            "owner": "acme",
+            "repo": "widget",
+            "repo_id": 777
+          },
+          "pr_number": 166,
+          "state": "unknown",
+          "unknown_reason": "unverified_input",
+          "unknown_detail": "unverified caller hint cannot assert merge state",
+          "merge_method": "unknown",
+          "head_ref": "agent/alpha/task-166",
+          "alternate_merge_paths_blocked_proven": false,
+          "required_checks": [],
+          "cache": {
+            "revalidated_304": false,
+            "pages_fetched": 0
+          },
+          "authenticated_observation": false,
+          "observation_digest": "sha256:9cb2067c7db3ada1f0edbc0c019ffb149caf8c816da610bc360640ea232516d6"
+        },
+        "action_receipt_envelope": {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:widget/pr:166",
+          "action_nonce": "nonce-obs-3",
+          "attempt_id": "att-1",
+          "source_custody": "custody:org-acme:repo-widget:gen-1:agent-alpha",
+          "policy_decision_ref": "policy:decapod:164",
+          "input_digest": "sha256:73f1a7228858ee315ffeac6fd3ccc3a06627f7514b020326441e0b2db76c0b40",
+          "status": "outcome_unknown",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T12:00:00Z",
+          "producer_identity": "dactyl/0.23.0",
+          "payload": {
+            "kind": "dactyl.forge_observation.v1",
+            "observation": {
+              "schema_version": 1,
+              "repository": {
+                "provider": "git_hub",
+                "api_origin": "https://api.github.com",
+                "owner": "acme",
+                "repo": "widget",
+                "repo_id": 777
+              },
+              "pr_number": 166,
+              "state": "unknown",
+              "unknown_reason": "unverified_input",
+              "unknown_detail": "unverified caller hint cannot assert merge state",
+              "merge_method": "unknown",
+              "head_ref": "agent/alpha/task-166",
+              "alternate_merge_paths_blocked_proven": false,
+              "required_checks": [],
+              "cache": {
+                "revalidated_304": false,
+                "pages_fetched": 0
+              },
+              "authenticated_observation": false,
+              "observation_digest": "sha256:9cb2067c7db3ada1f0edbc0c019ffb149caf8c816da610bc360640ea232516d6"
+            }
+          },
+          "expected_custody_generation": 1,
+          "sequence": 1,
+          "request_digest": "sha256:7928d8714b9179ad8ec0a96fb3e1ff38b68ebde21da454e330ff388e514edc42",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:e8be108517cbb32fde4f21b38f9aa6b73af12a97fe05f7f068ee3fa6550751cb"
+        }
+      },
+      {
+        "name": "unknown_moved_or_forked_301",
+        "observation": {
+          "schema_version": 1,
+          "repository": {
+            "provider": "git_hub",
+            "api_origin": "https://api.github.com",
+            "owner": "acme",
+            "repo": "widget",
+            "repo_id": 777
+          },
+          "pr_number": 167,
+          "state": "unknown",
+          "unknown_reason": "repository_moved_or_forked",
+          "unknown_detail": "forge returned HTTP 301 redirect without following",
+          "merge_method": "unknown",
+          "alternate_merge_paths_blocked_proven": false,
+          "required_checks": [],
+          "cache": {
+            "revalidated_304": false,
+            "pages_fetched": 1
+          },
+          "authenticated_observation": true,
+          "observation_digest": "sha256:927d8c15051aefce8a9e6ec9355afd263d9f0473d2f8c706b2a94248e2b69ab9"
+        },
+        "action_receipt_envelope": {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:widget/pr:167",
+          "action_nonce": "nonce-obs-4",
+          "attempt_id": "att-1",
+          "source_custody": "custody:org-acme:repo-widget:gen-1:agent-alpha",
+          "policy_decision_ref": "policy:decapod:164",
+          "input_digest": "sha256:4f67556e0a32ee2b8b3f24f1d30795cb5f6d0796e1387aa0fbae7226fcb80362",
+          "status": "outcome_unknown",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T12:00:00Z",
+          "producer_identity": "dactyl/0.23.0",
+          "payload": {
+            "kind": "dactyl.forge_observation.v1",
+            "observation": {
+              "schema_version": 1,
+              "repository": {
+                "provider": "git_hub",
+                "api_origin": "https://api.github.com",
+                "owner": "acme",
+                "repo": "widget",
+                "repo_id": 777
+              },
+              "pr_number": 167,
+              "state": "unknown",
+              "unknown_reason": "repository_moved_or_forked",
+              "unknown_detail": "forge returned HTTP 301 redirect without following",
+              "merge_method": "unknown",
+              "alternate_merge_paths_blocked_proven": false,
+              "required_checks": [],
+              "cache": {
+                "revalidated_304": false,
+                "pages_fetched": 1
+              },
+              "authenticated_observation": true,
+              "observation_digest": "sha256:927d8c15051aefce8a9e6ec9355afd263d9f0473d2f8c706b2a94248e2b69ab9"
+            }
+          },
+          "expected_custody_generation": 1,
+          "sequence": 1,
+          "request_digest": "sha256:1d2c50c1af0e21c4ff55b22171cd7b099fae0ed5739b0ef79b06fe154c6f766c",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:59fa84096de5d239b3905e705399e9695e434f4f2a67e2775e58b30ad645e095"
+        }
+      }
+    ],
+    "cleanup_receipts": [
+      {
+        "name": "local_scratch_completed_host_verified",
+        "receipt": {
+          "schema_version": 1,
+          "receipt_kind": "dactyl.cleanup_effect.v1",
+          "target": {
+            "backend": "local_scratch_fs",
+            "store_scope": {
+              "kind": "host_fs"
+            },
+            "target_kind": "scratch_directory",
+            "target_id": "/var/lib/dactyl-scratch/task-164",
+            "ownership": {
+              "repo_id": "org:acme/repo:widget",
+              "task_id": "task-164",
+              "agent_id": "agent-alpha",
+              "lease_id": "lease-164",
+              "run_id": "run-164",
+              "owner_scope": "task_exclusive",
+              "retention_class": "ephemeral_scratch"
+            },
+            "authorized_root": "/var/lib/dactyl-scratch"
+          },
+          "outcome": "completed_verified",
+          "reason_code": "retired_verified",
+          "detail": "owned scratch tree deleted and verified absent",
+          "pre_state": {
+            "exists": true,
+            "physical_bytes": 65536,
+            "logical_bytes": 60000,
+            "entry_count": 5,
+            "ownership_verified": true,
+            "store_scope_observed": {
+              "kind": "host_fs"
+            }
+          },
+          "post_state": {
+            "exists": false,
+            "physical_bytes": 0,
+            "logical_bytes": 0,
+            "entry_count": 0,
+            "store_scope_observed": {
+              "kind": "host_fs"
+            }
+          },
+          "independent_readback_performed": true,
+          "reclaimed": {
+            "measurement_truth": "host_readback_verified",
+            "host_reclaimed_bytes": 65536,
+            "logical_bytes_removed": 60000
+          },
+          "trigger_observation_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b",
+          "duration_ms": 14,
+          "effect_digest": "sha256:f137bcf84413bc26c245283a1c7e7c298fa1c77c54d44199aaf612b7736913c6"
+        },
+        "action_receipt_envelope": {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:widget/task:164",
+          "action_nonce": "nonce-clean-1",
+          "attempt_id": "att-1",
+          "source_custody": "custody:org-acme:repo-widget:gen-1:agent-alpha",
+          "policy_decision_ref": "policy:decapod:164",
+          "input_digest": "sha256:ade2d1f85510ee471a62aff39c9377240b2c14c280e05b8a89ee26903e8a51f0",
+          "effect_digest": "sha256:f137bcf84413bc26c245283a1c7e7c298fa1c77c54d44199aaf612b7736913c6",
+          "status": "completed",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T12:00:00Z",
+          "producer_identity": "dactyl/0.23.0",
+          "payload": {
+            "kind": "dactyl.cleanup_effect.v1",
+            "receipt": {
+              "schema_version": 1,
+              "receipt_kind": "dactyl.cleanup_effect.v1",
+              "target": {
+                "backend": "local_scratch_fs",
+                "store_scope": {
+                  "kind": "host_fs"
+                },
+                "target_kind": "scratch_directory",
+                "target_id": "/var/lib/dactyl-scratch/task-164",
+                "ownership": {
+                  "repo_id": "org:acme/repo:widget",
+                  "task_id": "task-164",
+                  "agent_id": "agent-alpha",
+                  "lease_id": "lease-164",
+                  "run_id": "run-164",
+                  "owner_scope": "task_exclusive",
+                  "retention_class": "ephemeral_scratch"
+                },
+                "authorized_root": "/var/lib/dactyl-scratch"
+              },
+              "outcome": "completed_verified",
+              "reason_code": "retired_verified",
+              "detail": "owned scratch tree deleted and verified absent",
+              "pre_state": {
+                "exists": true,
+                "physical_bytes": 65536,
+                "logical_bytes": 60000,
+                "entry_count": 5,
+                "ownership_verified": true,
+                "store_scope_observed": {
+                  "kind": "host_fs"
+                }
+              },
+              "post_state": {
+                "exists": false,
+                "physical_bytes": 0,
+                "logical_bytes": 0,
+                "entry_count": 0,
+                "store_scope_observed": {
+                  "kind": "host_fs"
+                }
+              },
+              "independent_readback_performed": true,
+              "reclaimed": {
+                "measurement_truth": "host_readback_verified",
+                "host_reclaimed_bytes": 65536,
+                "logical_bytes_removed": 60000
+              },
+              "trigger_observation_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b",
+              "duration_ms": 14,
+              "effect_digest": "sha256:f137bcf84413bc26c245283a1c7e7c298fa1c77c54d44199aaf612b7736913c6"
+            }
+          },
+          "expected_custody_generation": 1,
+          "sequence": 1,
+          "request_digest": "sha256:66ae9246cf9a1a4083c549281e45a836ad79a5a148a65429bbbf44b6efa6ce69",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:2743908eed1e7f6ead4f187e6774a41a59b3d9fb2f9d6ca410d4a0daf063c162"
+        }
+      },
+      {
+        "name": "docker_container_completed_guest_trim_only",
+        "receipt": {
+          "schema_version": 1,
+          "receipt_kind": "dactyl.cleanup_effect.v1",
+          "target": {
+            "backend": "docker",
+            "store_scope": {
+              "kind": "docker_default"
+            },
+            "target_kind": "container",
+            "target_id": "dactyl-runner-164",
+            "ownership": {
+              "repo_id": "org:acme/repo:widget",
+              "task_id": "task-164",
+              "agent_id": "agent-alpha",
+              "lease_id": "lease-164",
+              "run_id": "run-164",
+              "owner_scope": "task_exclusive",
+              "retention_class": "ephemeral_scratch"
+            }
+          },
+          "outcome": "completed_verified",
+          "reason_code": "retired_verified",
+          "detail": "stopped container and removed with --volumes=false",
+          "pre_state": {
+            "exists": true,
+            "running": true,
+            "physical_bytes": 131072,
+            "ownership_verified": true,
+            "store_scope_observed": {
+              "kind": "docker_default"
+            }
+          },
+          "post_state": {
+            "exists": false,
+            "running": false,
+            "store_scope_observed": {
+              "kind": "docker_default"
+            }
+          },
+          "independent_readback_performed": true,
+          "stop_before_delete_verified": true,
+          "reclaimed": {
+            "measurement_truth": "guest_trim_only_not_host_reclaimed",
+            "guest_reported_bytes": 131072,
+            "detail": "docker rm --volumes=false; host reclaim unverified"
+          },
+          "trigger_observation_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b",
+          "duration_ms": 210,
+          "effect_digest": "sha256:72b80ce5287b74f03a3f82b0f61991e235ebc0caee6de5b96e313157833d4750"
+        },
+        "action_receipt_envelope": {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:widget/task:164",
+          "action_nonce": "nonce-clean-2",
+          "attempt_id": "att-1",
+          "source_custody": "custody:org-acme:repo-widget:gen-1:agent-alpha",
+          "policy_decision_ref": "policy:decapod:164",
+          "input_digest": "sha256:9532e801a92999d838f697f8009397765e5b61a95e9a82cc08d52ed257f36100",
+          "effect_digest": "sha256:72b80ce5287b74f03a3f82b0f61991e235ebc0caee6de5b96e313157833d4750",
+          "status": "completed",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T12:00:00Z",
+          "producer_identity": "dactyl/0.23.0",
+          "payload": {
+            "kind": "dactyl.cleanup_effect.v1",
+            "receipt": {
+              "schema_version": 1,
+              "receipt_kind": "dactyl.cleanup_effect.v1",
+              "target": {
+                "backend": "docker",
+                "store_scope": {
+                  "kind": "docker_default"
+                },
+                "target_kind": "container",
+                "target_id": "dactyl-runner-164",
+                "ownership": {
+                  "repo_id": "org:acme/repo:widget",
+                  "task_id": "task-164",
+                  "agent_id": "agent-alpha",
+                  "lease_id": "lease-164",
+                  "run_id": "run-164",
+                  "owner_scope": "task_exclusive",
+                  "retention_class": "ephemeral_scratch"
+                }
+              },
+              "outcome": "completed_verified",
+              "reason_code": "retired_verified",
+              "detail": "stopped container and removed with --volumes=false",
+              "pre_state": {
+                "exists": true,
+                "running": true,
+                "physical_bytes": 131072,
+                "ownership_verified": true,
+                "store_scope_observed": {
+                  "kind": "docker_default"
+                }
+              },
+              "post_state": {
+                "exists": false,
+                "running": false,
+                "store_scope_observed": {
+                  "kind": "docker_default"
+                }
+              },
+              "independent_readback_performed": true,
+              "stop_before_delete_verified": true,
+              "reclaimed": {
+                "measurement_truth": "guest_trim_only_not_host_reclaimed",
+                "guest_reported_bytes": 131072,
+                "detail": "docker rm --volumes=false; host reclaim unverified"
+              },
+              "trigger_observation_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b",
+              "duration_ms": 210,
+              "effect_digest": "sha256:72b80ce5287b74f03a3f82b0f61991e235ebc0caee6de5b96e313157833d4750"
+            }
+          },
+          "expected_custody_generation": 1,
+          "sequence": 1,
+          "request_digest": "sha256:ce93818320dbb4796f7b22602fa353592505ccfc3798c8799ec0c9ba95bbee07",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:c4be658d44628a3e8607c29c79b33e1e6e3ddf6386d02175cce2a2603a2b68a2"
+        }
+      },
+      {
+        "name": "local_scratch_already_absent_idempotent",
+        "receipt": {
+          "schema_version": 1,
+          "receipt_kind": "dactyl.cleanup_effect.v1",
+          "target": {
+            "backend": "local_scratch_fs",
+            "store_scope": {
+              "kind": "host_fs"
+            },
+            "target_kind": "scratch_directory",
+            "target_id": "/var/lib/dactyl-scratch/task-164-already-gone",
+            "ownership": {
+              "repo_id": "org:acme/repo:widget",
+              "task_id": "task-164",
+              "agent_id": "agent-alpha",
+              "lease_id": "lease-164",
+              "run_id": "run-164",
+              "owner_scope": "task_exclusive",
+              "retention_class": "ephemeral_scratch"
+            },
+            "authorized_root": "/var/lib/dactyl-scratch"
+          },
+          "outcome": "already_absent_idempotent",
+          "reason_code": "already_absent",
+          "pre_state": {
+            "exists": false,
+            "physical_bytes": 0,
+            "logical_bytes": 0,
+            "entry_count": 0
+          },
+          "post_state": {
+            "exists": false,
+            "physical_bytes": 0,
+            "logical_bytes": 0,
+            "entry_count": 0
+          },
+          "independent_readback_performed": true,
+          "reclaimed": {
+            "measurement_truth": "zero_no_change",
+            "host_reclaimed_bytes": 0,
+            "logical_bytes_removed": 0
+          },
+          "duration_ms": 1,
+          "effect_digest": "sha256:578377e44d21c0b9f67b8950ff911904224e1df4426e687a41ebbbfeb89d8590"
+        },
+        "action_receipt_envelope": {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:widget/task:164",
+          "action_nonce": "nonce-clean-3",
+          "attempt_id": "att-1",
+          "source_custody": "custody:org-acme:repo-widget:gen-1:agent-alpha",
+          "policy_decision_ref": "policy:decapod:164",
+          "input_digest": "sha256:6bc1a80042918fd3bca378ebea15654ffe3e8a1bb2b458fb4909274dc6bd234e",
+          "effect_digest": "sha256:578377e44d21c0b9f67b8950ff911904224e1df4426e687a41ebbbfeb89d8590",
+          "status": "completed",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T12:00:00Z",
+          "producer_identity": "dactyl/0.23.0",
+          "payload": {
+            "kind": "dactyl.cleanup_effect.v1",
+            "receipt": {
+              "schema_version": 1,
+              "receipt_kind": "dactyl.cleanup_effect.v1",
+              "target": {
+                "backend": "local_scratch_fs",
+                "store_scope": {
+                  "kind": "host_fs"
+                },
+                "target_kind": "scratch_directory",
+                "target_id": "/var/lib/dactyl-scratch/task-164-already-gone",
+                "ownership": {
+                  "repo_id": "org:acme/repo:widget",
+                  "task_id": "task-164",
+                  "agent_id": "agent-alpha",
+                  "lease_id": "lease-164",
+                  "run_id": "run-164",
+                  "owner_scope": "task_exclusive",
+                  "retention_class": "ephemeral_scratch"
+                },
+                "authorized_root": "/var/lib/dactyl-scratch"
+              },
+              "outcome": "already_absent_idempotent",
+              "reason_code": "already_absent",
+              "pre_state": {
+                "exists": false,
+                "physical_bytes": 0,
+                "logical_bytes": 0,
+                "entry_count": 0
+              },
+              "post_state": {
+                "exists": false,
+                "physical_bytes": 0,
+                "logical_bytes": 0,
+                "entry_count": 0
+              },
+              "independent_readback_performed": true,
+              "reclaimed": {
+                "measurement_truth": "zero_no_change",
+                "host_reclaimed_bytes": 0,
+                "logical_bytes_removed": 0
+              },
+              "duration_ms": 1,
+              "effect_digest": "sha256:578377e44d21c0b9f67b8950ff911904224e1df4426e687a41ebbbfeb89d8590"
+            }
+          },
+          "expected_custody_generation": 1,
+          "sequence": 1,
+          "request_digest": "sha256:f3a04ebdf92bee3568ca831e89e200c74f9919de99a493e315397d0ba4e1a20e",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:5b23dede0161274ca6703e5041314943178e2503a01b98ea0cc53b456d4f303c"
+        }
+      },
+      {
+        "name": "local_scratch_refused_path_boundary",
+        "receipt": {
+          "schema_version": 1,
+          "receipt_kind": "dactyl.cleanup_effect.v1",
+          "target": {
+            "backend": "local_scratch_fs",
+            "store_scope": {
+              "kind": "host_fs"
+            },
+            "target_kind": "scratch_directory",
+            "target_id": "/var/lib/dactyl-scratch/../etc",
+            "ownership": {
+              "repo_id": "org:acme/repo:widget",
+              "task_id": "task-164",
+              "agent_id": "agent-alpha",
+              "lease_id": "lease-164",
+              "run_id": "run-164",
+              "owner_scope": "task_exclusive",
+              "retention_class": "ephemeral_scratch"
+            },
+            "authorized_root": "/var/lib/dactyl-scratch"
+          },
+          "outcome": "refused_path_boundary_violation",
+          "reason_code": "parent_dir_traversal",
+          "detail": "target path contains forbidden '..' traversal component",
+          "pre_state": {
+            "exists": false
+          },
+          "post_state": {
+            "exists": false
+          },
+          "independent_readback_performed": false,
+          "reclaimed": {
+            "measurement_truth": "zero_no_change",
+            "host_reclaimed_bytes": 0,
+            "logical_bytes_removed": 0
+          },
+          "duration_ms": 0,
+          "effect_digest": "sha256:e94f5beee0c70a18c6558eb17ae930ecba5366b08f678c1ec4167e334fc616d4"
+        },
+        "action_receipt_envelope": {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:widget/task:164",
+          "action_nonce": "nonce-clean-4",
+          "attempt_id": "att-1",
+          "source_custody": "custody:org-acme:repo-widget:gen-1:agent-alpha",
+          "policy_decision_ref": "policy:decapod:164",
+          "input_digest": "sha256:2bb2e7473d965491d15affa1197bef1fd70efb2a7407941885496433d3f75741",
+          "effect_digest": "sha256:e94f5beee0c70a18c6558eb17ae930ecba5366b08f678c1ec4167e334fc616d4",
+          "status": "denied",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T12:00:00Z",
+          "producer_identity": "dactyl/0.23.0",
+          "payload": {
+            "kind": "dactyl.cleanup_effect.v1",
+            "receipt": {
+              "schema_version": 1,
+              "receipt_kind": "dactyl.cleanup_effect.v1",
+              "target": {
+                "backend": "local_scratch_fs",
+                "store_scope": {
+                  "kind": "host_fs"
+                },
+                "target_kind": "scratch_directory",
+                "target_id": "/var/lib/dactyl-scratch/../etc",
+                "ownership": {
+                  "repo_id": "org:acme/repo:widget",
+                  "task_id": "task-164",
+                  "agent_id": "agent-alpha",
+                  "lease_id": "lease-164",
+                  "run_id": "run-164",
+                  "owner_scope": "task_exclusive",
+                  "retention_class": "ephemeral_scratch"
+                },
+                "authorized_root": "/var/lib/dactyl-scratch"
+              },
+              "outcome": "refused_path_boundary_violation",
+              "reason_code": "parent_dir_traversal",
+              "detail": "target path contains forbidden '..' traversal component",
+              "pre_state": {
+                "exists": false
+              },
+              "post_state": {
+                "exists": false
+              },
+              "independent_readback_performed": false,
+              "reclaimed": {
+                "measurement_truth": "zero_no_change",
+                "host_reclaimed_bytes": 0,
+                "logical_bytes_removed": 0
+              },
+              "duration_ms": 0,
+              "effect_digest": "sha256:e94f5beee0c70a18c6558eb17ae930ecba5366b08f678c1ec4167e334fc616d4"
+            }
+          },
+          "expected_custody_generation": 1,
+          "sequence": 1,
+          "request_digest": "sha256:2ed6cf0a1ab57228dc003ff1e00a61d35bf4bae6b1110ef1e2cd6b74b6304ca7",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:2730e06d2dada5f5bc22c2be8b7d522678bd50c2035b08b6ab58bb16abd5d7f4"
+        }
+      },
+      {
+        "name": "container_partial_effect_outcome_unknown",
+        "receipt": {
+          "schema_version": 1,
+          "receipt_kind": "dactyl.cleanup_effect.v1",
+          "target": {
+            "backend": "podman",
+            "store_scope": {
+              "kind": "podman_rootless",
+              "uid": 1000
+            },
+            "target_kind": "container",
+            "target_id": "pod-runner-164",
+            "ownership": {
+              "repo_id": "org:acme/repo:widget",
+              "task_id": "task-164",
+              "agent_id": "agent-alpha",
+              "lease_id": "lease-164",
+              "run_id": "run-164",
+              "owner_scope": "task_exclusive",
+              "retention_class": "ephemeral_scratch"
+            }
+          },
+          "outcome": "partial_effect",
+          "reason_code": "worker_restarted_after_stop",
+          "detail": "container stopped before worker restart; delete pending",
+          "pre_state": {
+            "exists": true,
+            "running": true,
+            "ownership_verified": true,
+            "store_scope_observed": {
+              "kind": "podman_rootless",
+              "uid": 1000
+            }
+          },
+          "post_state": {
+            "exists": true,
+            "running": false,
+            "ownership_verified": true,
+            "store_scope_observed": {
+              "kind": "podman_rootless",
+              "uid": 1000
+            }
+          },
+          "independent_readback_performed": true,
+          "stop_before_delete_verified": true,
+          "reclaimed": {
+            "measurement_truth": "unmeasurable_or_unsupported",
+            "detail": "partial effect; container still present"
+          },
+          "duration_ms": 55,
+          "effect_digest": "sha256:39e7a997a88d3f962a3d45a0aa70123a1a48745a18642d56a7aa154147ef5062"
+        },
+        "action_receipt_envelope": {
+          "schema_version": 1,
+          "stream_id": "org:acme/repo:widget/task:164",
+          "action_nonce": "nonce-clean-5",
+          "attempt_id": "att-1",
+          "source_custody": "custody:org-acme:repo-widget:gen-1:agent-alpha",
+          "policy_decision_ref": "policy:decapod:164",
+          "input_digest": "sha256:1e0f56ba7605f51097e9ba80eaac6a976a66b1fe298da8fa964d2eb16f478ebb",
+          "status": "outcome_unknown",
+          "causal_parents": [],
+          "timestamp_basis": "2026-12-03T12:00:00Z",
+          "producer_identity": "dactyl/0.23.0",
+          "payload": {
+            "kind": "dactyl.cleanup_effect.v1",
+            "receipt": {
+              "schema_version": 1,
+              "receipt_kind": "dactyl.cleanup_effect.v1",
+              "target": {
+                "backend": "podman",
+                "store_scope": {
+                  "kind": "podman_rootless",
+                  "uid": 1000
+                },
+                "target_kind": "container",
+                "target_id": "pod-runner-164",
+                "ownership": {
+                  "repo_id": "org:acme/repo:widget",
+                  "task_id": "task-164",
+                  "agent_id": "agent-alpha",
+                  "lease_id": "lease-164",
+                  "run_id": "run-164",
+                  "owner_scope": "task_exclusive",
+                  "retention_class": "ephemeral_scratch"
+                }
+              },
+              "outcome": "partial_effect",
+              "reason_code": "worker_restarted_after_stop",
+              "detail": "container stopped before worker restart; delete pending",
+              "pre_state": {
+                "exists": true,
+                "running": true,
+                "ownership_verified": true,
+                "store_scope_observed": {
+                  "kind": "podman_rootless",
+                  "uid": 1000
+                }
+              },
+              "post_state": {
+                "exists": true,
+                "running": false,
+                "ownership_verified": true,
+                "store_scope_observed": {
+                  "kind": "podman_rootless",
+                  "uid": 1000
+                }
+              },
+              "independent_readback_performed": true,
+              "stop_before_delete_verified": true,
+              "reclaimed": {
+                "measurement_truth": "unmeasurable_or_unsupported",
+                "detail": "partial effect; container still present"
+              },
+              "duration_ms": 55,
+              "effect_digest": "sha256:39e7a997a88d3f962a3d45a0aa70123a1a48745a18642d56a7aa154147ef5062"
+            }
+          },
+          "expected_custody_generation": 1,
+          "sequence": 1,
+          "request_digest": "sha256:dcb2d95423ea3b6b2669b28d6aa46cac441f0eacea0479307c1320ec86db71f3",
+          "prev_chain_hash": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "envelope_digest": "sha256:1bb8ba118388737abbe13bffce5371d1cf73d1a416d4a7954f5cb1f14c5a5970"
+        }
+      }
+    ]
+  },
+  "rejected": {
+    "forge_observations": [
+      {
+        "name": "unverified_hint_claiming_merged",
+        "payload": {
+          "schema_version": 1,
+          "repository": {
+            "provider": "git_hub",
+            "api_origin": "https://api.github.com",
+            "owner": "acme",
+            "repo": "widget",
+            "repo_id": 777
+          },
+          "pr_number": 166,
+          "state": "merged",
+          "merge_method": "unknown",
+          "head_ref": "agent/alpha/task-166",
+          "alternate_merge_paths_blocked_proven": false,
+          "required_checks": [],
+          "cache": {
+            "revalidated_304": false,
+            "pages_fetched": 0
+          },
+          "authenticated_observation": false,
+          "observation_digest": "sha256:9cb2067c7db3ada1f0edbc0c019ffb149caf8c816da610bc360640ea232516d6"
+        },
+        "expected_error_code": "forge_observation_unverified"
+      },
+      {
+        "name": "alternate_merge_paths_blocked_proven_true",
+        "payload": {
+          "schema_version": 1,
+          "repository": {
+            "provider": "git_hub",
+            "api_origin": "https://api.github.com",
+            "owner": "acme",
+            "repo": "widget",
+            "repo_id": 777
+          },
+          "pr_number": 164,
+          "state": "merged",
+          "merge_method": "squash",
+          "base_ref": "main",
+          "base_sha": "1111111111111111111111111111111111111111",
+          "head_ref": "agent/alpha/task-164",
+          "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "expected_candidate_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+          "merge_commit_sha": "cccccccccccccccccccccccccccccccccccccccc",
+          "merged_at": "2026-12-03T12:00:00Z",
+          "head_ref_deleted": true,
+          "alternate_merge_paths_blocked_proven": true,
+          "required_checks": [
+            {
+              "name": "ci/rust-contract",
+              "status": "completed",
+              "conclusion": "success",
+              "app_slug": "github-actions",
+              "app_id": 15368,
+              "check_run_id": 1001,
+              "same_name_collision": false
+            }
+          ],
+          "branch_protection": {
+            "branch": "main",
+            "observed": true,
+            "required_status_checks": [
+              "ci/rust-contract"
+            ],
+            "strict_status_checks": true,
+            "enforce_admins": true,
+            "alternate_merge_paths_blocked_proven": false
+          },
+          "cache": {
+            "etag": "\"etag-164-merged\"",
+            "revalidated_304": false,
+            "observed_at_http_date": "Thu, 03 Dec 2026 12:00:00 GMT",
+            "rate_limit_remaining": 4999,
+            "pages_fetched": 1
+          },
+          "authenticated_observation": true,
+          "observation_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b"
+        },
+        "expected_error_code": "forge_observation_invalid"
+      }
+    ],
+    "cleanup_receipts": [
+      {
+        "name": "guest_trim_claiming_host_reclaimed_bytes",
+        "payload": {
+          "schema_version": 1,
+          "receipt_kind": "dactyl.cleanup_effect.v1",
+          "target": {
+            "backend": "docker",
+            "store_scope": {
+              "kind": "docker_default"
+            },
+            "target_kind": "container",
+            "target_id": "dactyl-runner-164",
+            "ownership": {
+              "repo_id": "org:acme/repo:widget",
+              "task_id": "task-164",
+              "agent_id": "agent-alpha",
+              "lease_id": "lease-164",
+              "run_id": "run-164",
+              "owner_scope": "task_exclusive",
+              "retention_class": "ephemeral_scratch"
+            }
+          },
+          "outcome": "completed_verified",
+          "reason_code": "retired_verified",
+          "detail": "stopped container and removed with --volumes=false",
+          "pre_state": {
+            "exists": true,
+            "running": true,
+            "physical_bytes": 131072,
+            "ownership_verified": true,
+            "store_scope_observed": {
+              "kind": "docker_default"
+            }
+          },
+          "post_state": {
+            "exists": false,
+            "running": false,
+            "store_scope_observed": {
+              "kind": "docker_default"
+            }
+          },
+          "independent_readback_performed": true,
+          "stop_before_delete_verified": true,
+          "reclaimed": {
+            "measurement_truth": "guest_trim_only_not_host_reclaimed",
+            "host_reclaimed_bytes": 131072,
+            "guest_reported_bytes": 131072
+          },
+          "trigger_observation_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b",
+          "duration_ms": 210,
+          "effect_digest": "sha256:72b80ce5287b74f03a3f82b0f61991e235ebc0caee6de5b96e313157833d4750"
+        },
+        "expected_error_code": "cleanup_receipt_invalid"
+      },
+      {
+        "name": "completed_without_independent_readback",
+        "payload": {
+          "schema_version": 1,
+          "receipt_kind": "dactyl.cleanup_effect.v1",
+          "target": {
+            "backend": "local_scratch_fs",
+            "store_scope": {
+              "kind": "host_fs"
+            },
+            "target_kind": "scratch_directory",
+            "target_id": "/var/lib/dactyl-scratch/task-164",
+            "ownership": {
+              "repo_id": "org:acme/repo:widget",
+              "task_id": "task-164",
+              "agent_id": "agent-alpha",
+              "lease_id": "lease-164",
+              "run_id": "run-164",
+              "owner_scope": "task_exclusive",
+              "retention_class": "ephemeral_scratch"
+            },
+            "authorized_root": "/var/lib/dactyl-scratch"
+          },
+          "outcome": "completed_verified",
+          "reason_code": "retired_verified",
+          "detail": "owned scratch tree deleted and verified absent",
+          "pre_state": {
+            "exists": true,
+            "physical_bytes": 65536,
+            "logical_bytes": 60000,
+            "entry_count": 5,
+            "ownership_verified": true,
+            "store_scope_observed": {
+              "kind": "host_fs"
+            }
+          },
+          "post_state": {
+            "exists": false,
+            "physical_bytes": 0,
+            "logical_bytes": 0,
+            "entry_count": 0,
+            "store_scope_observed": {
+              "kind": "host_fs"
+            }
+          },
+          "independent_readback_performed": false,
+          "reclaimed": {
+            "measurement_truth": "unmeasurable_or_unsupported"
+          },
+          "trigger_observation_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b",
+          "duration_ms": 14,
+          "effect_digest": "sha256:f137bcf84413bc26c245283a1c7e7c298fa1c77c54d44199aaf612b7736913c6"
+        },
+        "expected_error_code": "cleanup_receipt_unverified_completion"
+      },
+      {
+        "name": "running_container_without_stop_verified",
+        "payload": {
+          "schema_version": 1,
+          "receipt_kind": "dactyl.cleanup_effect.v1",
+          "target": {
+            "backend": "docker",
+            "store_scope": {
+              "kind": "docker_default"
+            },
+            "target_kind": "container",
+            "target_id": "dactyl-runner-164",
+            "ownership": {
+              "repo_id": "org:acme/repo:widget",
+              "task_id": "task-164",
+              "agent_id": "agent-alpha",
+              "lease_id": "lease-164",
+              "run_id": "run-164",
+              "owner_scope": "task_exclusive",
+              "retention_class": "ephemeral_scratch"
+            }
+          },
+          "outcome": "completed_verified",
+          "reason_code": "retired_verified",
+          "detail": "stopped container and removed with --volumes=false",
+          "pre_state": {
+            "exists": true,
+            "running": true,
+            "physical_bytes": 131072,
+            "ownership_verified": true,
+            "store_scope_observed": {
+              "kind": "docker_default"
+            }
+          },
+          "post_state": {
+            "exists": false,
+            "running": false,
+            "store_scope_observed": {
+              "kind": "docker_default"
+            }
+          },
+          "independent_readback_performed": true,
+          "stop_before_delete_verified": false,
+          "reclaimed": {
+            "measurement_truth": "guest_trim_only_not_host_reclaimed",
+            "guest_reported_bytes": 131072,
+            "detail": "docker rm --volumes=false; host reclaim unverified"
+          },
+          "trigger_observation_digest": "sha256:973c0931858a84dccae95d2093e104664671bec4dc54ccd0d51c28384ad1e13b",
+          "duration_ms": 210,
+          "effect_digest": "sha256:72b80ce5287b74f03a3f82b0f61991e235ebc0caee6de5b96e313157833d4750"
+        },
+        "expected_error_code": "cleanup_receipt_stop_unverified"
+      }
+    ]
+  }
+}

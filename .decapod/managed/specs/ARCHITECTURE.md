@@ -1,5 +1,11 @@
 # Architecture
 
+## Authenticated forge observation, cleanup receipt bridge, and native runner retirement (issue #164)
+
+- **Pure observation core + pooled HTTP client (`src/forge_observation.rs`)**: Unconditional (`--no-default-features`) schema, GitHub REST normalization (`normalize_github_pr_observation`), anti-spoofing guards (`RepositoryIdentity` full-name and `repo_id` binding, `expected_candidate_sha` verification, `same_name_collision` check-run detection, `alternate_merge_paths_blocked_proven = false`), deterministic canonical SHA-256 `observation_digest` (reusing `src/action_receipt.rs::{write_canonical_json, sha256_prefixed}`), and `#163` receipt bridging (`to_action_receipt_request`, `from_action_receipt_envelope`). Under `#[cfg(any(feature = "neon", feature = "supabase"))]`, `ForgeObservationClient` acquires `SharedHttpClient` (`Policy::none()`, `retry::never()`), enforces bounded pagination (`<= 5` pages), performs strict `If-None-Match` / `304 Not Modified` cache revalidation (`revalidate_304_against_cache`, else `Unknown(StaleCache)`), and runs both sync (with Tokio helper-thread offload) and native async queries.
+- **Truth-bounded cleanup receipt contract (`src/cleanup_receipt.rs`)**: Unconditional schema defining `RunnerBackendKind`, `RunnerStoreScope`, `ResourceOwnerScope`, `RetentionClass`, `OwnershipTag`, `CleanupTarget`, `ObservedResourceState`, `ReclaimMeasurementTruth`, `ReclaimedBytesReport`, `CleanupEffectOutcome`, and `CleanupEffectReceipt`. `CleanupEffectReceipt::validate()` enforces `GuestTrimOnlyNotHostReclaimed => host_reclaimed_bytes.is_none()`, `CompletedVerified | AlreadyAbsentIdempotent => independent_readback_performed && !post_state.exists`, running-container `stop_before_delete_verified == Some(true)`, and deterministic `effect_digest` integrity before bridging to `#163` (`Completed`, `Denied`, `Failed`, `OutcomeUnknown`).
+- **Shared retirement state machine & four native drivers (`src/runner_cleanup.rs`)**: `retire_owned_resource` executes fail-closed ownership/retention gates -> pre-inspect -> verified container stop (for running containers) -> delete -> mandatory independent post-readback, while `retire_and_record*` persists receipts onto `Connection` (Local SQLite or Cloud HTTP/RPC with zero silent fallback). `LocalScratchDriver` enforces absolute-path containment inside canonical `authorized_scratch_roots`, component-by-component symlink and Unix `dev()` mount-crossing rejection, `.git`/`.dactyl-active.lock`/durable-evidence preservation, `.dactyl-ownership.json` sidecar matching, deduplicated physical `st_blocks * 512` accounting, and POSIX `df -k -P` headroom checks. `DockerDriver`, `PodmanDriver` (with `podman info --format json` rootless UID vs. rootful verification and typed `rootless_permission_denied`), and `AppleContainerDriver` (`UnsupportedBackend` on non-macOS; native `container` CLI on macOS) execute bounded subprocesses (`--volumes=false`, zero global prune, zero VM reset, zero disk unlink) and report `GuestTrimOnlyNotHostReclaimed`.
+
 ## Live billing error normalization and `ResourceLimits` mutation boundary (`bugs_01m8yews0bqmxa23`)
 
 - **Shared Cloud error-code allowlist and status-aware classification (`src/http_pool.rs::{allowlisted_cloud_code, cloud_error_kind_for_code}`)**: Both `CloudConnector` (`src/cloud.rs`) and `SupabaseAdapter` (`src/adapter/supabase.rs`) share the static allowlist and kind mapper. Extending them with the 24 Propodus live billing (`billing.js`), merchant-firewall (`merchant-firewall.js`), and bootstrap-workspace (`accounts.js` / SQL `049`) codes preserves zero-allocation `&'static str` allowlisting and maps each code consistently with Propodus HTTP statuses: `Conflict` for `409` quote/catalog/binding/portal/environment/event/order/period/merchant/descriptor/product conflicts, status-aware `Unavailable` (`5xx`) / `Conflict` (non-`5xx`) for `billing_quote_unavailable`, `billing_reconciliation_pending`, `billing_graph_ambiguous`, and `billing_graph_limit`, `Unavailable` for `503` `live_sale_disabled`, `tax_configuration_required`, and `merchant_not_ready`, `Protocol` (`FailureOrigin::MalformedResponse`, non-retryable) for `503` `billing_response_invalid`, `NotFound` for `404` `continuation_not_found`, and `Authorization` for `unpaid_subscription` and `403` `obsolete_bootstrap_workspace`.
@@ -324,7 +330,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (14): `action_receipt`, `adapter`, `budget`, `cloud`, `connector`, `contract`, `error`, `http_pool`, `inspection`, `lib`, `receipt_numeric_v2`, `rows`, `schema`, `supabase_rpc`
+- Core modules (17): `action_receipt`, `adapter`, `budget`, `cleanup_receipt`, `cloud`, `connector`, `contract`, `error`, `forge_observation`, `http_pool`, `inspection`, `lib`, `receipt_numeric_v2`, `rows`, `runner_cleanup`, `schema`, (+1 more)
 - Plugin/extension modules (0): none detected
 - Build manifests (1): `Cargo.toml`
 <!-- decapod:codebase-contract:end -->
@@ -333,8 +339,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
+- Repository signal fingerprint: `5a624a7c84672b4223e577bd32a34ff931756e509980f40c94b607c6564cd479`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (37 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

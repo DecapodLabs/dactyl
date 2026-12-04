@@ -1,5 +1,12 @@
 # Validation
 
+## Forge observation, cleanup effect receipt, and runner retirement proof (issue #164)
+
+- **Deterministic wire fixtures (`tests/fixtures/wire_compat/reconciliation_164_fixtures.json`)**: Records canonical `schema_version = 1` forge observations (merged squash with deleted head, open with same-name check collision, unverified hint `Unknown`, `301` moved/forked `Unknown`) and cleanup receipts (local scratch host-verified, Docker container guest-trim-only with stop-before-delete, already-absent idempotent, path-boundary refusal, Podman partial effect `OutcomeUnknown`) with verified SHA-256 digests and `#163` `ActionReceiptEnvelope` bindings, plus rejected invalid payloads (`forge_observation_unverified`, `forge_observation_invalid`, `cleanup_receipt_invalid`, `cleanup_receipt_unverified_completion`, `cleanup_receipt_stop_unverified`).
+- **Forge observation suite (`tests/forge_observation_164.rs`)**: Verifies unconditional schema/normalization/anti-spoofing/`#163` round-trip tests across all feature subsets plus local loopback HTTP mock server tests (`neon`/`supabase`, sync + async) covering merged/open/draft/closed states, `301`/`307`/`308` moved/forked refusal, two same-name heads (`AmbiguousHeadMatch`), bounded `<= 5` pagination (`PaginationLimitExceeded`), `If-None-Match` ETag + strict `304` revalidation & `StaleCache`, `401`/`403`/`429` (`Retry-After`)/`404`/offline, squash/rebase/merge-commit/deleted head ref/SHA mismatch, same-name check collision, and zero secret leakage in `Debug`/JSON.
+- **Cleanup receipt & native runner suite (`tests/cleanup_receipts_and_runners_164.rs`)**: Exercises a 40-agent parallel `LocalScratchDriver` stress test with multi-file build outputs measuring latency and verified physical `st_blocks * 512` reclaimed bytes, host headroom checks, full fault matrix (dropped ack + `#163` reconcile, duplicate idempotent retry + mutated `IdempotencyConflict`, worker restart mid-stop, stop-before-delete, already-absent, symlink/`..` escape, `.git`/durable-proof/active-lock/named-volume preservation, Podman rootless-vs-rootful & UID mismatch, typed `rootless_permission_denied`, guest-trim vs. host-reclaimed truth, `AppleContainerDriver` macOS CLI vs. non-macOS `UnsupportedBackend`), Local SQLite vs. Cloud RPC bit-for-bit parity with zero silent fallback, and end-to-end forge -> `#163` receipt -> cleanup -> `#163` stream causal trace.
+- **Evidence boundary**: Offline unit, loopback mock HTTP, local filesystem, deterministic CLI shim, local SQLite, and synthetic Cloud RPC proofs pass across the full Cargo feature matrix, clippy, fmt, and MSRV `1.85.0`; live GitHub API tokens and live production Docker/Podman/Apple Container daemon hosts remain separately scoped (`unavailable` in offline verification).
+
 ## Live billing error allowlist & `ResourceLimits` mutation verification (`bugs_01m8yews0bqmxa23`)
 
 - **Unit & wire proof (`src/http_pool.rs`, `tests/logical_connector.rs`, `tests/cloud_connector.rs`)**:
@@ -386,15 +393,15 @@ Generated capability obligations: `public-api` is declared for this project. The
 ## Codebase Contract Snapshot
 
 - CI workflows (4): `.github/workflows/decapod-validate.yml`, `.github/workflows/pages.yml`, `.github/workflows/release.yml`, `.github/workflows/rust-contract.yml`
-- Integration test targets (32): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cloud_connector.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, `tests/native_service.rs`, `tests/nested_host_fanout_135.rs`, `tests/operational_disposition_150.rs`, `tests/release_configuration.rs`, `tests/released_claim_qualification_158.rs`, (+16 more)
+- Integration test targets (34): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cleanup_receipts_and_runners_164.rs`, `tests/cloud_connector.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/forge_observation_164.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, `tests/native_service.rs`, `tests/nested_host_fanout_135.rs`, `tests/operational_disposition_150.rs`, (+18 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
+- Repository signal fingerprint: `5a624a7c84672b4223e577bd32a34ff931756e509980f40c94b607c6564cd479`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (37 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
