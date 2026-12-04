@@ -167,6 +167,11 @@
       "id": "release-v0240-spec-VALIDATION.md",
       "summary": "Document Dactyl 0.24 receipt compatibility in VALIDATION.md",
       "input_digest": "sha256:a5d36cd69656e07b454716bcfa69c577491f34ee2458c2ad77457983cb6c8293"
+    },
+    {
+      "id": "release-v0240-projection-.manifest.json",
+      "summary": "Refresh Dactyl 0.24 qualification in .manifest.json",
+      "input_digest": "sha256:9ada9a1765c92e0b9a3ba05468a7183f3933f91fe35f86aff26c4a204b1346be"
     }
   ],
   "intents": {
@@ -210,6 +215,29 @@
         "Verify normal Rust, packaged source and exact native validation. Verify both numeric commitment profiles with signed Edge and a disposable PostgreSQL fixture before calling the compatible artifact available."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Release the already reviewed receipt profile with explicit compatibility boundaries and independent crate and storage proof.",
+          "reviewed_code_fingerprint": "ebea4f46a293459ff1d1227e6ea1690817555055790fd135842c876f306c786c",
+          "spec_material_hash": "6dba6ac50d2797d57712e30af2436c67a2fe9d6e3c5b8e16396a998158552939"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Release the already reviewed receipt profile with explicit compatibility boundaries and independent crate and storage proof.",
+          "reviewed_code_fingerprint": "ebea4f46a293459ff1d1227e6ea1690817555055790fd135842c876f306c786c",
+          "spec_material_hash": "33ff49d36eb48eee7f074d0f3eab19980dc65a52685f42083694223d3bf89ff6"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Release the already reviewed receipt profile with explicit compatibility boundaries and independent crate and storage proof.",
+          "reviewed_code_fingerprint": "ebea4f46a293459ff1d1227e6ea1690817555055790fd135842c876f306c786c",
+          "spec_material_hash": "abdb43c1bdd2fb55810f17d17cf4a793ad294528e02ea9fde487334c0567d630"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify registry availability of the exact numeric receipt contract",
@@ -218,7 +246,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796345912Z"
+      "updated_at": "1796347390Z"
     },
     "trajectory": {
       "active_boundaries": [
