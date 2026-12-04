@@ -202,6 +202,11 @@
       "id": "chk_183_v2_reviews",
       "summary": "Record current-code-bound spec reviews for #183 publication readiness",
       "input_digest": "sha256:89c590abc247b3e861a0622c358220b251265ab546f9f3e66f51856dad6a255c"
+    },
+    {
+      "id": "chk_183_v2_reconcile_0240",
+      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml to accepted origin/main v0.24.0 Cargo.toml/Cargo.lock inventory",
+      "input_digest": "sha256:3ec4eacfd207a6b74665cecfa96e24472ce2a1ffc95395c654f4cf708df81ddc"
     }
   ],
   "intents": {
