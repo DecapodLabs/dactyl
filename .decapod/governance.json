@@ -152,6 +152,11 @@
       "id": "release-cargo-manifest",
       "summary": "Apply the exact generated Dactyl release manifest",
       "input_digest": "sha256:050e1abc039e085d7f0845f67f331b321682e45ce741b8066ac41daf0dbea55e"
+    },
+    {
+      "id": "release-cargo-lock",
+      "summary": "Apply the exact generated Dactyl release lock",
+      "input_digest": "sha256:6306e9218937e3110fde00f2929ff58279f2a7cbd26f1a9a2b2e2b5223df6f64"
     }
   ],
   "intents": {
