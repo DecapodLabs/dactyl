@@ -331,3 +331,7 @@ Readers can preserve wide integers, finite fractions and signed zero when an exp
 ## Explicit numeric receipt continuity
 
 Preserve wide integers and finite binary64 payload values across supported SQLite and signed Cloud paths with independently verifiable receipts.
+
+## Portable receipt commitments in Dactyl 0.24
+
+Applications that need agreement across native integer and floating-point representations can choose the exact numeric receipt profile. Existing applications retain the default legacy transport and meaning of stored commitments.
