@@ -172,6 +172,11 @@
       "id": "chk_183_v2_7",
       "summary": "Apply verified #183 change to src/lib.rs",
       "input_digest": "sha256:63dc491feca15ace7ed4630f84685e7f345b7606666b921e4f67ba9cece06158"
+    },
+    {
+      "id": "chk_183_v2_8",
+      "summary": "Apply verified #183 change to tests/bounded_service_transitions_183.rs",
+      "input_digest": "sha256:a2761cc62b6997f7bd1237d12371159dc292bdde2e94d7d96df565476f8e9795"
     }
   ],
   "intents": {
