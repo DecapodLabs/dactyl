@@ -157,6 +157,11 @@
       "id": "numeric-receipt-profile-author-1",
       "summary": "feat(receipts): commit exact numeric receipt envelopes by version",
       "input_digest": "sha256:f02890cf2b75067ff0d316059f4bf394d840fcf05db694e6c38568b63e910274"
+    },
+    {
+      "id": "numeric-receipt-profile-author-2",
+      "summary": "Select and sign the explicit numeric Cloud receipt profile",
+      "input_digest": "sha256:253516f84abc14f455a0cedf737674fbe040b7fb7e56320662b763ba74154295"
     }
   ],
   "intents": {
