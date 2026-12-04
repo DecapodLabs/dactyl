@@ -172,6 +172,11 @@
       "id": "release-v0240-spec-INTENT.md",
       "summary": "Document Dactyl 0.24 receipt compatibility in INTENT.md",
       "input_digest": "sha256:3428b1312a4860989e26dbfd2711b946c3d4fe3e16f0af7706bb8ff72b7ba6b9"
+    },
+    {
+      "id": "release-v0240-spec-INTERFACES.md",
+      "summary": "Document Dactyl 0.24 receipt compatibility in INTERFACES.md",
+      "input_digest": "sha256:bd73bb62a33524c9cb7b0b44977c09020c3997457503eb1a947c79de0ac94080"
     }
   ],
   "intents": {

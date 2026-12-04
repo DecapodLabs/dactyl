@@ -446,3 +446,7 @@ The encode_receipt_numeric_payload_v2 and decode_receipt_numeric_payload_v2 func
 ## Exact numeric receipt profile
 
 Convert the append request with into_exact_numeric_profile. A CloudConnector selects with_exact_numeric_receipts for a deployment qualified for that profile. Legacy requests retain their original body. Local SQLite preserves explicit numeric receipts in the established append-only chain.
+
+## Dactyl 0.24 exact receipt compatibility
+
+The 0.24 API carries explicitly selected schema-version-two receipts through the SQLite adapter and the signed Cloud control transport. Select the profile only for a qualified deployment. An updated reader can verify the historical chain prefix. A version-one reader refuses an unsupported commitment with a typed error.
