@@ -177,6 +177,11 @@
       "id": "release-v0240-projection-ARCHITECTURE.md",
       "summary": "Refresh Dactyl 0.24 qualification in ARCHITECTURE.md",
       "input_digest": "sha256:0d0a958281d5bd97b3455f20baadc167aa4a24fb6797f59f2eb98fbefcd2b951"
+    },
+    {
+      "id": "release-v0240-projection-INTENT.md",
+      "summary": "Refresh Dactyl 0.24 qualification in INTENT.md",
+      "input_digest": "sha256:cf66bde492f0e6330fef5c4bc28005880e71bd3f439b1484cbdc227925318e88"
     }
   ],
   "intents": {
