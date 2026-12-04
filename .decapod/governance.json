@@ -152,6 +152,11 @@
       "id": "chk_dactyl_164_plan_approved",
       "summary": "Approve governed plan for DecapodLabs/dactyl#164 before full native Linux validation",
       "input_digest": "sha256:043b8242ebafa882b2de191b67b46d3384a4b5ae13c7c5dad97141bed7ecbf9a"
+    },
+    {
+      "id": "chk_dactyl_164_spec_reviews",
+      "summary": "Record current-content-bound spec reviews for INTERFACES.md, ARCHITECTURE.md, and SECURITY.md",
+      "input_digest": "sha256:ad4da1c14cf76c74b29b79e078af0b2772f0271649c26a6d3361e5f2bc76bd27"
     }
   ],
   "intents": {
@@ -191,6 +196,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Verified pure observation core, #163 receipt bridging, cleanup receipt validation, shared retirement state machine, and all four native drivers (LocalScratchDriver, DockerDriver, PodmanDriver, AppleContainerDriver) match ARCHITECTURE.md.",
+          "reviewed_code_fingerprint": "2ecd3ea1856279139d26aecabbea191fe0ea7e875e4988465961a21d69ad07cf",
+          "spec_material_hash": "868c070879177d7079ea5c68c8850c1dd37ecfd9a41070aa693d4721d8ee1c52"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Verified all #164 re-exports in src/lib.rs (forge_observation, cleanup_receipt, runner_cleanup, feature-gated ForgeObservationClient), zero new AccountOperation variants, and zero new Cargo.toml dependencies match INTERFACES.md.",
+          "reviewed_code_fingerprint": "2ecd3ea1856279139d26aecabbea191fe0ea7e875e4988465961a21d69ad07cf",
+          "spec_material_hash": "138f5646b50820906708dde68b42626e7b366c2222aecba61abbe3683c0a6b0d"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified forge anti-spoofing, SharedHttpClient no-redirect/no-retry and sensitive Authorization header handling, strict LocalScratchDriver path/symlink/mount/.git containment, container label/store/stop-before-delete invariants, and reclaim-truth validation match SECURITY.md.",
+          "reviewed_code_fingerprint": "2ecd3ea1856279139d26aecabbea191fe0ea7e875e4988465961a21d69ad07cf",
+          "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Implement DecapodLabs/dactyl#164: authenticated PR merge observations, versioned cleanup effect receipts, and owned runner retirement",
@@ -199,7 +227,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796351204Z"
+      "updated_at": "1796351469Z"
     },
     "trajectory": {
       "active_boundaries": [
