@@ -1,5 +1,10 @@
 # Architecture
 
+## Decapod Cloud governance backend boundary (Refs #135, `bend_01m8zwhctk6j5p1x`)
+
+- **Control-plane storage routing (`.decapod/config.toml`)**: Configures `[repo].backend = "cloud"` for the repository's Decapod governance control plane (`Refs #135`) while keeping isolated container workspaces (`[custody].isolation = "container"`, `[repo].container_workspaces = true`) and local proof execution (`tools/proof/check.py`) intact.
+- **Zero Rust runtime or proof-contract mutation**: No files under `src/`, `tests/`, `Cargo.toml`, `Cargo.lock`, or `[proof.*]` are modified. `dactyl-db` continues to expose both local SQLite and explicit Cloud HTTP/RPC transports with strict caller-owned session custody and zero silent fallback.
+
 ## Authenticated forge observation, cleanup receipt bridge, and native runner retirement (issue #164)
 
 - **Pure observation core + pooled HTTP client (`src/forge_observation.rs`)**: Unconditional (`--no-default-features`) schema, GitHub REST normalization (`normalize_github_pr_observation`), anti-spoofing guards (`RepositoryIdentity` full-name and `repo_id` binding, `expected_candidate_sha` verification, `same_name_collision` check-run detection, `alternate_merge_paths_blocked_proven = false`), deterministic canonical SHA-256 `observation_digest` (reusing `src/action_receipt.rs::{write_canonical_json, sha256_prefixed}`), and `#163` receipt bridging (`to_action_receipt_request`, `from_action_receipt_envelope`). Under `#[cfg(any(feature = "neon", feature = "supabase"))]`, `ForgeObservationClient` acquires `SharedHttpClient` (`Policy::none()`, `retry::never()`), enforces bounded pagination (`<= 5` pages), performs strict `If-None-Match` / `304 Not Modified` cache revalidation (`revalidate_304_against_cache`, else `Unknown(StaleCache)`), and runs both sync (with Tokio helper-thread offload) and native async queries.
@@ -339,7 +344,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240`
+- Repository signal fingerprint: `2216c5973b8aa042904819e2c690fa0b003528cb7fbca99c52e32c48cb642b53`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (37 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
