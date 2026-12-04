@@ -172,6 +172,11 @@
       "id": "numeric-receipt-profile-author-4",
       "summary": "Keep the legacy Supabase adapter profile explicit",
       "input_digest": "sha256:732a63db638f99bc82675d7e46a8b6a076005163574142737b4e327bcb3cbd48"
+    },
+    {
+      "id": "numeric-receipt-profile-author-5",
+      "summary": "Preserve typed Cloud numeric receipt refusals",
+      "input_digest": "sha256:d66b1b990cdc554b1a492792e877741216e6d45c8e8771e337c9ade942704886"
     }
   ],
   "intents": {

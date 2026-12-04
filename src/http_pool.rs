@@ -1209,6 +1209,9 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "unsupported_rpc" => Some("unsupported_rpc"),
         "unsupported_action_receipts" => Some("unsupported_action_receipts"),
         "receipt_schema_mismatch" => Some("receipt_schema_mismatch"),
+        "receipt_numeric_version_unsupported" => Some("receipt_numeric_version_unsupported"),
+        "receipt_numeric_payload_invalid" => Some("receipt_numeric_payload_invalid"),
+        "receipt_numeric_word_invalid" => Some("receipt_numeric_word_invalid"),
         "receipt_cursor_gap" => Some("receipt_cursor_gap"),
         "receipt_cursor_mismatch" => Some("receipt_cursor_mismatch"),
         "receipt_sequence_regression" => Some("receipt_sequence_regression"),
@@ -1406,6 +1409,9 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         "rate_limited" => Some(AdapterErrorKind::RateLimited),
         "provenance_origin_mismatch"
         | "receipt_schema_mismatch"
+        | "receipt_numeric_version_unsupported"
+        | "receipt_numeric_payload_invalid"
+        | "receipt_numeric_word_invalid"
         | "billing_response_invalid"
         | "invalid_context"
         | "malformed_context"
