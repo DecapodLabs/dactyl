@@ -247,6 +247,11 @@
       "id": "numeric-receipt-profile-projection-11",
       "summary": "Refresh the receipt codec projection in .decapod/managed/specs/SECURITY.md",
       "input_digest": "sha256:2b8c832a7ea1bdbce7e5995693f987dfd1ccafc2695fa93636e5b1eb2506f4f3"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-12",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:a82fc98887547adb7f745f44c96609be97292a5918dab36bd92872467c8c6673"
     }
   ],
   "intents": {
