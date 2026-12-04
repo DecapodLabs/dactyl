@@ -202,6 +202,11 @@
       "id": "release-v0240-projection-SECURITY.md",
       "summary": "Refresh Dactyl 0.24 qualification in SECURITY.md",
       "input_digest": "sha256:9f40ac8dd5fa68f11b7273df0a6c969557d3ae80c7bed9eeb8347c600fe620fc"
+    },
+    {
+      "id": "release-v0240-projection-SEMANTICS.md",
+      "summary": "Refresh Dactyl 0.24 qualification in SEMANTICS.md",
+      "input_digest": "sha256:1641d790788c60d37092d49538b1ee03dd6833544629055b1a34096f192f8221"
     }
   ],
   "intents": {
