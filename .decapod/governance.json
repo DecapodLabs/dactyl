@@ -157,6 +157,11 @@
       "id": "release-cargo-lock",
       "summary": "Apply the exact generated Dactyl release lock",
       "input_digest": "sha256:6306e9218937e3110fde00f2929ff58279f2a7cbd26f1a9a2b2e2b5223df6f64"
+    },
+    {
+      "id": "release-generated-notes",
+      "summary": "Apply the exact generated Dactyl release notes",
+      "input_digest": "sha256:df628105fa40a133f7682316632d7efc65c006d706451fdddf37fab086889dc6"
     }
   ],
   "intents": {

@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.24.0](https://github.com/DecapodLabs/dactyl/compare/v0.23.0...v0.24.0) (2026-12-04)
+
+
+### Features
+
+* **receipts:** commit exact numeric receipt envelopes by version ([b9f7af7](https://github.com/DecapodLabs/dactyl/commit/b9f7af747b52174274af77c95c140d57cab2574f))
+
+
+### Bug Fixes
+
+* **cloud:** allowlist Propodus billing codes and mark ResourceLimits mutating ([6530837](https://github.com/DecapodLabs/dactyl/commit/65308370759f2f584733a44e8be94c228eb88566))
+* **cloud:** allowlist Propodus billing codes and mark ResourceLimits mutating ([b897f34](https://github.com/DecapodLabs/dactyl/commit/b897f348f2cdefb6aa68852d335dffd633c36588))
+
 ## [0.23.0](https://github.com/DecapodLabs/dactyl/compare/v0.22.1...v0.23.0) (2026-12-03)
 
 
