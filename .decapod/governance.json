@@ -192,6 +192,11 @@
       "id": "numeric-receipt-profile-author-8",
       "summary": "Describe numeric receipt envelope commitments",
       "input_digest": "sha256:298697db57c92cf81042d1e1d3458a441a4e6c24aecbc1060ace5e18716a0a45"
+    },
+    {
+      "id": "numeric-receipt-profile-author-9",
+      "summary": "Record explicit receipt profile continuity",
+      "input_digest": "sha256:8f1b7f435064609ea821a0e148cfcecec6979770ba82a65daee9a01332f4c988"
     }
   ],
   "intents": {

@@ -327,3 +327,7 @@ A compatible reader can independently verify the digest of a legacy numeric rece
 ## Exact typed receipt numbers
 
 Readers can preserve wide integers, finite fractions and signed zero when an explicitly versioned protocol sends a receipt payload through a generic JSON carrier.
+
+## Explicit numeric receipt continuity
+
+Preserve wide integers and finite binary64 payload values across supported SQLite and signed Cloud paths with independently verifiable receipts.
