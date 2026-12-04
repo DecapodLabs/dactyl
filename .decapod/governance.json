@@ -177,6 +177,11 @@
       "id": "release-v0240-spec-INTERFACES.md",
       "summary": "Document Dactyl 0.24 receipt compatibility in INTERFACES.md",
       "input_digest": "sha256:bd73bb62a33524c9cb7b0b44977c09020c3997457503eb1a947c79de0ac94080"
+    },
+    {
+      "id": "release-v0240-spec-VALIDATION.md",
+      "summary": "Document Dactyl 0.24 receipt compatibility in VALIDATION.md",
+      "input_digest": "sha256:33f1fa3fd116cbdfde01bcf67510db36c870926316134b5f5151ee657b9c2ccd"
     }
   ],
   "intents": {

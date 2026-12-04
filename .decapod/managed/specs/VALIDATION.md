@@ -434,3 +434,7 @@ Run default and no-default Cargo checks for generic JSON round trips, signed zer
 ## Explicit receipt numeric transport fixtures
 
 Check exact independent commitments, finite ranges, negative zero, legacy replay, matching request and envelope versions, local chain continuity and missing profile refusal before sending. Exercise all configured Cargo feature combinations.
+
+## Release qualification for the numeric receipt profile
+
+At release qualification, compare the registry package and tagged source, verify legacy and typed commitments, and run the signed client through the normal Edge route to an independently queried native store. Require one row after a replay and exact digest readback after the conflicting attempt.
