@@ -10,6 +10,9 @@ const VERSION: u64 = 2;
 // Every valid source number has at least one JSON byte. The largest growth per
 // input byte comes from very short fractional tokens and their bit words.
 const MAX_WIRE_BYTES: u64 = (8 * MAX_ACTION_RECEIPT_PAYLOAD_BYTES) as u64;
+pub(crate) const MAX_EXACT_NUMERIC_RECEIPT_WIRE_BYTES: usize = 192 * 1024;
+const MAX_TRANSPORT_DEPTH: usize = 32;
+const MAX_TRANSPORT_CONTAINER_ENTRIES: usize = 4096;
 
 /// Encode a receipt payload as structured JSON paired with exact number words.
 /// Numbers become zero placeholders. The word sequence follows array order and
@@ -76,6 +79,73 @@ pub fn decode_receipt_numeric_payload_v2(wire: &Value) -> Result<Value, DactylEr
     }
     check_payload(&payload)?;
     Ok(payload)
+}
+
+pub(crate) fn validate_receipt_numeric_profile_v2(wire: &Value) -> Result<(), DactylError> {
+    decode_receipt_numeric_payload_v2(wire)?;
+    let shape = wire.get("json").ok_or_else(invalid_shape)?;
+    verify_transport_shape(shape, 0)?;
+    let words = wire
+        .get("numbers")
+        .and_then(Value::as_array)
+        .ok_or_else(invalid_shape)?;
+    if words.len() > MAX_TRANSPORT_CONTAINER_ENTRIES {
+        return Err(payload_limit());
+    }
+    let mut numeric_expansion = 0;
+    for word in words {
+        let word = word.as_str().ok_or_else(invalid_shape)?;
+        // A decoded binary64 value is budgeted at 32 bytes in canonical JSON.
+        numeric_expansion += if word.starts_with('f') {
+            31
+        } else {
+            word.len() - 2
+        };
+    }
+    let shape_budget = MAX_ACTION_RECEIPT_PAYLOAD_BYTES
+        .checked_sub(numeric_expansion)
+        .ok_or_else(payload_limit)?;
+    serialize_bounded_json(shape, shape_budget as u64).map_err(|_| payload_limit())?;
+    Ok(())
+}
+
+fn verify_transport_shape(value: &Value, depth: usize) -> Result<(), DactylError> {
+    match value {
+        Value::Array(entries) => {
+            check_container(depth, entries.len())?;
+            for entry in entries {
+                verify_transport_shape(entry, depth + 1)?;
+            }
+        }
+        Value::Object(fields) => {
+            check_container(depth, fields.len())?;
+            for (key, entry) in fields {
+                check_transport_text(key)?;
+                verify_transport_shape(entry, depth + 1)?;
+            }
+        }
+        Value::String(text) => check_transport_text(text)?,
+        _ => {}
+    }
+    Ok(())
+}
+
+fn check_container(depth: usize, entries: usize) -> Result<(), DactylError> {
+    if depth >= MAX_TRANSPORT_DEPTH || entries > MAX_TRANSPORT_CONTAINER_ENTRIES {
+        return Err(payload_limit());
+    }
+    Ok(())
+}
+
+fn check_transport_text(text: &str) -> Result<(), DactylError> {
+    if text.contains('\0') {
+        return Err(DactylError::adapter_with_code(
+            AdapterErrorKind::Protocol,
+            "receipt_payload_text_unsupported",
+            "exact numeric receipt profiles reject U+0000",
+        ));
+    }
+    Ok(())
 }
 
 fn check_payload(payload: &Value) -> Result<(), DactylError> {
@@ -302,5 +372,40 @@ mod tests {
             decode_receipt_numeric_payload_v2(&wire).unwrap(),
             many_numbers
         );
+    }
+
+    #[test]
+    fn numeric_profile_binds_transport_budget_and_text_domain() {
+        let admissible = json!(vec![1.0f64; 1_900]);
+        let wire = encode_receipt_numeric_payload_v2(&admissible).unwrap();
+        validate_receipt_numeric_profile_v2(&wire).unwrap();
+
+        let over_budget = json!(vec![1.0f64; 2_000]);
+        let wire = encode_receipt_numeric_payload_v2(&over_budget).unwrap();
+        assert_eq!(
+            validate_receipt_numeric_profile_v2(&wire)
+                .unwrap_err()
+                .adapter_code(),
+            Some("receipt_payload_too_large")
+        );
+
+        let deeply_nested = (0..33).fold(Value::Null, |entry, _| json!([entry]));
+        let wire = encode_receipt_numeric_payload_v2(&deeply_nested).unwrap();
+        assert_eq!(
+            validate_receipt_numeric_profile_v2(&wire)
+                .unwrap_err()
+                .adapter_code(),
+            Some("receipt_payload_too_large")
+        );
+
+        for payload in [json!({"a": "x\0y"}), json!({"x\0y": "a"})] {
+            let wire = encode_receipt_numeric_payload_v2(&payload).unwrap();
+            assert_eq!(
+                validate_receipt_numeric_profile_v2(&wire)
+                    .unwrap_err()
+                    .adapter_code(),
+                Some("receipt_payload_text_unsupported")
+            );
+        }
     }
 }
