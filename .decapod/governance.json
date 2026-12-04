@@ -192,6 +192,11 @@
       "id": "chk_183_v2_11",
       "summary": "Apply verified #183 change to .decapod/managed/specs/INTERFACES.md",
       "input_digest": "sha256:e41b1390c6337fc19321d6c4575ca679c31d359431900def6f917027806ef634"
+    },
+    {
+      "id": "chk_183_v2_specs_refresh",
+      "summary": "Refresh managed manifest and spec attestations under decapod 0.173.0 (#183)",
+      "input_digest": "sha256:d35fa31452cc70c44a6c3112ba707435bf699a853b28b09d813d3bdcaab3452c"
     }
   ],
   "intents": {
