@@ -13,7 +13,7 @@ use crate::action_receipt::{
     ActionReceiptReconciliation, ReceiptCursor, ACTION_RECEIPT_ENVELOPE_VERSION,
     EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION,
 };
-use crate::budget::mark_remote_uncertain;
+use crate::budget::{mark_remote_uncertain, ReadRetryPolicy};
 use crate::connector::{
     validate_canonical_path_segment, validate_dpop_nonce, validate_opaque_credential,
     AccountOperation, AuthScheme, AuthenticationSecrets, AuthenticationStart,
@@ -25,9 +25,10 @@ use crate::connector::{
 use crate::http_pool::{
     acquire_client, allowlisted_cloud_code, bind_response_provenance, build_attempt_headers,
     build_auth_headers, canonical_url, cloud_error_kind_for_code, effective_auth_scheme,
-    extract_error_recovery, extract_response_metadata, has_dpop_nonce_challenge, in_tokio_runtime,
-    read_bounded_body_async, request_integrity, with_dpop_nonce_retry, with_dpop_nonce_retry_async,
-    AsyncBodyError, AuthHeaders, HttpOutcome, ProvenanceCheckContext, SharedHttpClient,
+    execute_with_bounded_read_retry, execute_with_bounded_read_retry_async, extract_error_recovery,
+    extract_response_metadata, has_dpop_nonce_challenge, in_tokio_runtime, read_bounded_body_async,
+    request_integrity, AsyncBodyError, AuthHeaders, BoundedRetrySpec, HttpOutcome,
+    ProvenanceCheckContext, SharedHttpClient,
 };
 use crate::{
     AdapterErrorKind, DactylError, DatastoreRoute, OperationKind, ResourceBudget, SupabaseRpcConfig,
@@ -183,6 +184,7 @@ impl CloudConnector {
             Some(OperationKind::Read),
             ObservationSource::DirectResponse,
             false,
+            true,
             &mut metadata,
         ) {
             Ok(profile) => profile,
@@ -205,6 +207,7 @@ impl CloudConnector {
                     Some(OperationKind::Read),
                     ObservationSource::DirectResponse,
                     false,
+                    true,
                     &mut metadata,
                 )?
             }
@@ -259,6 +262,7 @@ impl CloudConnector {
             Some(OperationKind::Read),
             ObservationSource::DirectResponse,
             false,
+            true,
             &mut metadata,
         )
         .await
@@ -283,6 +287,7 @@ impl CloudConnector {
                     Some(OperationKind::Read),
                     ObservationSource::DirectResponse,
                     false,
+                    true,
                     &mut metadata,
                 )
                 .await?
@@ -802,6 +807,7 @@ impl CloudConnector {
             Some(kind),
             ObservationSource::DirectResponse,
             operation.is_mutating(),
+            operation.is_safe_read_retry(),
             metadata_out,
         )
     }
@@ -846,6 +852,7 @@ impl CloudConnector {
             Some(kind),
             ObservationSource::DirectResponse,
             operation.is_mutating(),
+            operation.is_safe_read_retry(),
             metadata_out,
         )
         .await
@@ -880,6 +887,7 @@ impl CloudConnector {
             Some(kind),
             ObservationSource::DirectResponse,
             operation.is_mutating(),
+            operation.is_safe_read_retry(),
             metadata_out,
         )
     }
@@ -913,6 +921,7 @@ impl CloudConnector {
             Some(kind),
             ObservationSource::DirectResponse,
             operation.is_mutating(),
+            operation.is_safe_read_retry(),
             metadata_out,
         )
         .await
@@ -940,6 +949,7 @@ impl CloudConnector {
             Some(OperationKind::Read),
             ObservationSource::ServerReadback,
             false,
+            true,
             metadata_out,
         )?;
         let provenance = metadata_out
@@ -982,6 +992,7 @@ impl CloudConnector {
                 Some(OperationKind::Read),
                 ObservationSource::ServerReadback,
                 false,
+                true,
                 metadata_out,
             )
             .await?;
@@ -1561,6 +1572,7 @@ impl CloudConnector {
             Some(OperationKind::Write),
             ObservationSource::DirectResponse,
             true,
+            false,
             &mut metadata,
         )?;
         Ok(())
@@ -1584,6 +1596,7 @@ impl CloudConnector {
             Some(OperationKind::Write),
             ObservationSource::DirectResponse,
             true,
+            false,
             &mut metadata,
         )
         .await?;
@@ -1612,6 +1625,7 @@ impl CloudConnector {
             Some(OperationKind::Write),
             ObservationSource::DirectResponse,
             true,
+            false,
             &mut metadata,
         )?;
         finalize_token_response(response)
@@ -1639,6 +1653,7 @@ impl CloudConnector {
             Some(OperationKind::Write),
             ObservationSource::DirectResponse,
             true,
+            false,
             &mut metadata,
         )
         .await?;
@@ -1658,6 +1673,7 @@ impl CloudConnector {
         } else {
             OperationKind::Read
         };
+        let allow_read_retry = !is_mutating && action == "status";
         self.onboarding_request(
             action,
             Some(body.clone()),
@@ -1669,6 +1685,7 @@ impl CloudConnector {
             Some(kind),
             ObservationSource::DirectResponse,
             is_mutating,
+            allow_read_retry,
             &mut metadata,
         )
     }
@@ -1686,6 +1703,7 @@ impl CloudConnector {
         } else {
             OperationKind::Read
         };
+        let allow_read_retry = !is_mutating && action == "status";
         self.onboarding_request_async(
             action,
             Some(body.clone()),
@@ -1697,6 +1715,7 @@ impl CloudConnector {
             Some(kind),
             ObservationSource::DirectResponse,
             is_mutating,
+            allow_read_retry,
             &mut metadata,
         )
         .await
@@ -1715,6 +1734,7 @@ impl CloudConnector {
         operation_kind: Option<OperationKind>,
         observation_source: ObservationSource,
         is_mutating: bool,
+        allow_read_retry: bool,
         metadata_out: &mut CloudResponseMetadata,
     ) -> Result<T, DactylError> {
         let primary_prefix = self.onboarding_prefix.as_str();
@@ -1735,6 +1755,7 @@ impl CloudConnector {
             operation_kind,
             observation_source,
             is_mutating,
+            allow_read_retry,
             metadata_out,
         ) {
             Ok(value) => Ok(value),
@@ -1759,6 +1780,7 @@ impl CloudConnector {
                     operation_kind,
                     observation_source,
                     is_mutating,
+                    allow_read_retry,
                     metadata_out,
                 )
             }
@@ -1779,6 +1801,7 @@ impl CloudConnector {
         operation_kind: Option<OperationKind>,
         observation_source: ObservationSource,
         is_mutating: bool,
+        allow_read_retry: bool,
         metadata_out: &mut CloudResponseMetadata,
     ) -> Result<T, DactylError> {
         let primary_prefix = self.onboarding_prefix.as_str();
@@ -1799,6 +1822,7 @@ impl CloudConnector {
             operation_kind,
             observation_source,
             is_mutating,
+            allow_read_retry,
             metadata_out,
         )
         .await
@@ -1825,6 +1849,7 @@ impl CloudConnector {
                     operation_kind,
                     observation_source,
                     is_mutating,
+                    allow_read_retry,
                     metadata_out,
                 )
                 .await
@@ -2067,6 +2092,8 @@ struct PreparedCloudRequest {
     operation_kind: Option<OperationKind>,
     observation_source: ObservationSource,
     is_mutating: bool,
+    allow_read_retry: bool,
+    read_retry_policy: ReadRetryPolicy,
     request_timeout: Duration,
 }
 
@@ -2085,6 +2112,7 @@ fn prepare_cloud_request(
     operation_kind: Option<OperationKind>,
     observation_source: ObservationSource,
     is_mutating: bool,
+    allow_read_retry: bool,
     http_budget: ResourceBudget,
     metadata_out: &mut CloudResponseMetadata,
 ) -> Result<PreparedCloudRequest, DactylError> {
@@ -2281,6 +2309,10 @@ fn prepare_cloud_request(
         operation_kind,
         observation_source,
         is_mutating,
+        allow_read_retry: allow_read_retry
+            && !is_mutating
+            && operation_kind == Some(OperationKind::Read),
+        read_retry_policy: http_budget.read_retry_policy(),
         request_timeout: http_budget.request_timeout(),
     })
 }
@@ -2631,6 +2663,32 @@ fn send_auth_once<T: for<'de> Deserialize<'de>>(
     let response = match request.send() {
         Ok(response) => response,
         Err(e) => {
+            if e.is_connect() {
+                let mut meta = CloudResponseMetadata::default();
+                let reason = if e.is_timeout() {
+                    "timeout"
+                } else {
+                    "connect_failed"
+                };
+                meta.set_provenance(EffectProvenance::local_preflight(
+                    prepared.operation_kind,
+                    prepared.attempt.as_ref(),
+                    Some(reason),
+                    effective_auth_scheme(auth),
+                ));
+                let err = if e.is_timeout() {
+                    DactylError::adapter(
+                        AdapterErrorKind::Timeout,
+                        "local preflight: cloud connection timed out before dispatch",
+                    )
+                } else {
+                    DactylError::adapter(
+                        AdapterErrorKind::Unavailable,
+                        "local preflight: cloud connection failed before dispatch",
+                    )
+                };
+                return (Err(err), Some(meta));
+            }
             let meta = fault_metadata(
                 prepared,
                 auth,
@@ -2751,6 +2809,32 @@ async fn send_auth_once_async<T: for<'de> Deserialize<'de>>(
     let response = match tokio::time::timeout(remaining, request.send()).await {
         Ok(Ok(response)) => response,
         Ok(Err(e)) => {
+            if e.is_connect() {
+                let mut meta = CloudResponseMetadata::default();
+                let reason = if e.is_timeout() {
+                    "timeout"
+                } else {
+                    "connect_failed"
+                };
+                meta.set_provenance(EffectProvenance::local_preflight(
+                    prepared.operation_kind,
+                    prepared.attempt.as_ref(),
+                    Some(reason),
+                    effective_auth_scheme(auth),
+                ));
+                let err = if e.is_timeout() {
+                    DactylError::adapter(
+                        AdapterErrorKind::Timeout,
+                        "local preflight: cloud connection timed out before dispatch",
+                    )
+                } else {
+                    DactylError::adapter(
+                        AdapterErrorKind::Unavailable,
+                        "local preflight: cloud connection failed before dispatch",
+                    )
+                };
+                return ((Err(err), Some(meta)), false);
+            }
             let meta = fault_metadata(
                 prepared,
                 auth,
@@ -2901,6 +2985,7 @@ fn request<T: for<'de> Deserialize<'de> + Send + 'static>(
     operation_kind: Option<OperationKind>,
     observation_source: ObservationSource,
     is_mutating: bool,
+    allow_read_retry: bool,
     metadata_out: &mut CloudResponseMetadata,
 ) -> Result<T, DactylError> {
     let mut prepared = prepare_cloud_request(
@@ -2917,6 +3002,7 @@ fn request<T: for<'de> Deserialize<'de> + Send + 'static>(
         operation_kind,
         observation_source,
         is_mutating,
+        allow_read_retry,
         http_budget,
         metadata_out,
     )?;
@@ -2940,40 +3026,31 @@ fn request<T: for<'de> Deserialize<'de> + Send + 'static>(
             }
         };
         let deadline = Instant::now() + prepared.request_timeout;
-        let _permit = match http_client.acquire_permit(deadline) {
-            Ok(permit) => permit,
-            Err(error) => {
-                let auth = (prepared.auth_header.take(), prepared.dpop_header.take());
-                let mut meta = CloudResponseMetadata::default();
-                meta.set_provenance(EffectProvenance::local_preflight(
-                    prepared.operation_kind,
-                    prepared.attempt.as_ref(),
-                    error.adapter_code(),
-                    effective_auth_scheme(&auth),
-                ));
-                return (Err(error), Some(meta));
-            }
-        };
         let auth = (prepared.auth_header.take(), prepared.dpop_header.take());
-        let (outcome, _) = with_dpop_nonce_retry(
-            &prepared.method_str,
-            &prepared.canonical,
-            &prepared.integrity,
-            proof_signer.as_ref(),
-            auth,
+        let origin_key = prepared.expected_origin.origin().ascii_serialization();
+        let spec = BoundedRetrySpec {
+            origin_key: &origin_key,
+            method: &prepared.method_str,
+            canonical_url: &prepared.canonical,
+            integrity: &prepared.integrity,
+            signer: proof_signer.as_ref(),
             managed_bearer_proof,
-            |auth, unauthorized| {
-                send_auth_once(
-                    &blocking_client,
-                    &prepared,
-                    auth,
-                    deadline,
-                    proof_signer.as_ref(),
-                    unauthorized,
-                )
-            },
-        );
-        outcome
+            operation_kind: prepared.operation_kind,
+            attempt: prepared.attempt.as_ref(),
+            policy: prepared.read_retry_policy,
+            allow_read_retry: prepared.allow_read_retry,
+            deadline,
+        };
+        execute_with_bounded_read_retry(&http_client, &spec, auth, |auth, unauthorized| {
+            send_auth_once(
+                &blocking_client,
+                &prepared,
+                auth,
+                deadline,
+                proof_signer.as_ref(),
+                unauthorized,
+            )
+        })
     };
 
     let (outcome, captured_meta) = if in_tokio_runtime() {
@@ -3018,6 +3095,7 @@ async fn request_async<T: for<'de> Deserialize<'de> + Send + 'static>(
     operation_kind: Option<OperationKind>,
     observation_source: ObservationSource,
     is_mutating: bool,
+    allow_read_retry: bool,
     metadata_out: &mut CloudResponseMetadata,
 ) -> Result<T, DactylError> {
     let mut prepared = prepare_cloud_request(
@@ -3034,6 +3112,7 @@ async fn request_async<T: for<'de> Deserialize<'de> + Send + 'static>(
         operation_kind,
         observation_source,
         is_mutating,
+        allow_read_retry,
         http_budget,
         metadata_out,
     )?;
@@ -3042,37 +3121,28 @@ async fn request_async<T: for<'de> Deserialize<'de> + Send + 'static>(
     let managed_bearer_proof = auth_policy.managed_bearer_proof;
     let deadline = Instant::now() + prepared.request_timeout;
     let auth = (prepared.auth_header.take(), prepared.dpop_header.take());
-    let _permit = match http_client.acquire_permit_async(deadline).await {
-        Ok(permit) => permit,
-        Err(error) => {
-            *metadata_out = CloudResponseMetadata::default();
-            metadata_out.set_provenance(EffectProvenance::local_preflight(
-                prepared.operation_kind,
-                prepared.attempt.as_ref(),
-                error.adapter_code(),
-                effective_auth_scheme(&auth),
-            ));
-            return Err(error);
-        }
-    };
-    let method_str = prepared.method_str.clone();
-    let canonical = prepared.canonical.clone();
-    let (outcome, _) = with_dpop_nonce_retry_async(
-        &method_str,
-        &canonical,
-        &prepared.integrity,
-        proof_signer.as_ref(),
-        auth,
+    let origin_key = prepared.expected_origin.origin().ascii_serialization();
+    let spec = BoundedRetrySpec {
+        origin_key: &origin_key,
+        method: &prepared.method_str,
+        canonical_url: &prepared.canonical,
+        integrity: &prepared.integrity,
+        signer: proof_signer.as_ref(),
         managed_bearer_proof,
-        |auth| {
+        operation_kind: prepared.operation_kind,
+        attempt: prepared.attempt.as_ref(),
+        policy: prepared.read_retry_policy,
+        allow_read_retry: prepared.allow_read_retry,
+        deadline,
+    };
+    let (res, captured_meta) =
+        execute_with_bounded_read_retry_async(http_client, &spec, auth, |auth| {
             let client = &async_client;
             let req_ref = &prepared;
             let signer_ref = proof_signer.as_ref();
             async move { send_auth_once_async(client, req_ref, &auth, deadline, signer_ref).await }
-        },
-    )
-    .await;
-    let (res, captured_meta) = outcome;
+        })
+        .await;
     *metadata_out = captured_meta.unwrap_or_default();
     res
 }

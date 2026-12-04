@@ -32,9 +32,10 @@ use crate::error::{AdapterErrorKind, DactylError};
 use crate::http_pool::{
     acquire_client, allowlisted_cloud_code, bind_response_provenance, build_attempt_headers,
     build_auth_headers, canonical_url, cloud_error_kind_for_code, effective_auth_scheme,
-    extract_error_recovery, extract_response_metadata, has_dpop_nonce_challenge, in_tokio_runtime,
-    read_bounded_body_async, request_integrity, with_dpop_nonce_retry, with_dpop_nonce_retry_async,
-    AsyncBodyError, AuthHeaders, HttpOutcome, ProvenanceCheckContext, SharedHttpClient,
+    execute_with_bounded_read_retry, execute_with_bounded_read_retry_async, extract_error_recovery,
+    extract_response_metadata, has_dpop_nonce_challenge, in_tokio_runtime, read_bounded_body_async,
+    request_integrity, AsyncBodyError, AuthHeaders, BoundedRetrySpec, HttpOutcome,
+    ProvenanceCheckContext, SharedHttpClient,
 };
 use crate::inspection::ScanOutcome;
 use crate::rows::{Parameter, Row, Rows};
@@ -1341,6 +1342,32 @@ fn send_once<T: for<'de> Deserialize<'de>>(
     let response = match request.body(ctx.body.clone()).send() {
         Ok(response) => response,
         Err(error) => {
+            if error.is_connect() {
+                let mut meta = CloudResponseMetadata::default();
+                let reason = if error.is_timeout() {
+                    "timeout"
+                } else {
+                    "connect_failed"
+                };
+                meta.set_provenance(EffectProvenance::local_preflight(
+                    ctx.operation_kind,
+                    ctx.attempt.as_ref(),
+                    Some(reason),
+                    effective_auth_scheme(auth),
+                ));
+                let err = if error.is_timeout() {
+                    DactylError::adapter(
+                        AdapterErrorKind::Timeout,
+                        "local preflight: Supabase connection timed out before dispatch",
+                    )
+                } else {
+                    DactylError::adapter(
+                        AdapterErrorKind::Transport,
+                        "local preflight: Supabase connection failed before dispatch",
+                    )
+                };
+                return (Err(err), Some(meta));
+            }
             let meta = fault_metadata_from_ctx(
                 ctx,
                 auth,
@@ -1442,6 +1469,32 @@ async fn send_once_async<T: for<'de> Deserialize<'de>>(
         match tokio::time::timeout(remaining, request.body(ctx.body.clone()).send()).await {
             Ok(Ok(response)) => response,
             Ok(Err(error)) => {
+                if error.is_connect() {
+                    let mut meta = CloudResponseMetadata::default();
+                    let reason = if error.is_timeout() {
+                        "timeout"
+                    } else {
+                        "connect_failed"
+                    };
+                    meta.set_provenance(EffectProvenance::local_preflight(
+                        ctx.operation_kind,
+                        ctx.attempt.as_ref(),
+                        Some(reason),
+                        effective_auth_scheme(auth),
+                    ));
+                    let err = if error.is_timeout() {
+                        DactylError::adapter(
+                            AdapterErrorKind::Timeout,
+                            "local preflight: Supabase connection timed out before dispatch",
+                        )
+                    } else {
+                        DactylError::adapter(
+                            AdapterErrorKind::Transport,
+                            "local preflight: Supabase connection failed before dispatch",
+                        )
+                    };
+                    return ((Err(err), Some(meta)), false);
+                }
                 let meta = fault_metadata_from_ctx(
                     ctx,
                     auth,
@@ -1570,31 +1623,24 @@ fn send_request<T: for<'de> Deserialize<'de>>(
         }
     };
     let deadline = Instant::now() + ctx.budget.request_timeout();
-    let _permit = match http_client.acquire_permit(deadline) {
-        Ok(permit) => permit,
-        Err(err) => {
-            let auth = (Some(ctx.auth_header.clone()), ctx.dpop_header.clone());
-            let mut meta = CloudResponseMetadata::default();
-            meta.set_provenance(EffectProvenance::local_preflight(
-                ctx.operation_kind,
-                ctx.attempt.as_ref(),
-                err.adapter_code(),
-                effective_auth_scheme(&auth),
-            ));
-            return (Err(err), Some(meta));
-        }
-    };
     let auth = (Some(ctx.auth_header.clone()), ctx.dpop_header.clone());
-    let (outcome, _) = with_dpop_nonce_retry(
-        "POST",
-        &ctx.canonical,
-        &ctx.integrity,
-        ctx.proof_signer.as_ref(),
-        auth,
-        false,
-        |auth, unauthorized| send_once(&blocking_client, ctx, auth, deadline, unauthorized),
-    );
-    outcome
+    let origin_key = ctx.expected_origin.origin().ascii_serialization();
+    let spec = BoundedRetrySpec {
+        origin_key: &origin_key,
+        method: "POST",
+        canonical_url: &ctx.canonical,
+        integrity: &ctx.integrity,
+        signer: ctx.proof_signer.as_ref(),
+        managed_bearer_proof: false,
+        operation_kind: ctx.operation_kind,
+        attempt: ctx.attempt.as_ref(),
+        policy: ctx.budget.read_retry_policy(),
+        allow_read_retry: !ctx.mutates && ctx.operation_kind == Some(OperationKind::Read),
+        deadline,
+    };
+    execute_with_bounded_read_retry(http_client, &spec, auth, |auth, unauthorized| {
+        send_once(&blocking_client, ctx, auth, deadline, unauthorized)
+    })
 }
 
 async fn send_request_async<T: for<'de> Deserialize<'de>>(
@@ -1615,36 +1661,27 @@ async fn send_request_async<T: for<'de> Deserialize<'de>>(
         }
     };
     let deadline = Instant::now() + ctx.budget.request_timeout();
-    let _permit = match http_client.acquire_permit_async(deadline).await {
-        Ok(permit) => permit,
-        Err(err) => {
-            let auth = (Some(ctx.auth_header.clone()), ctx.dpop_header.clone());
-            let mut meta = CloudResponseMetadata::default();
-            meta.set_provenance(EffectProvenance::local_preflight(
-                ctx.operation_kind,
-                ctx.attempt.as_ref(),
-                err.adapter_code(),
-                effective_auth_scheme(&auth),
-            ));
-            return (Err(err), Some(meta));
-        }
-    };
     let auth = (Some(ctx.auth_header.clone()), ctx.dpop_header.clone());
-    let (outcome, _) = with_dpop_nonce_retry_async(
-        "POST",
-        &ctx.canonical,
-        &ctx.integrity,
-        ctx.proof_signer.as_ref(),
-        auth,
-        false,
-        |auth| {
-            let client = &async_client;
-            let ctx_ref = &*ctx;
-            async move { send_once_async(client, ctx_ref, &auth, deadline).await }
-        },
-    )
-    .await;
-    outcome
+    let origin_key = ctx.expected_origin.origin().ascii_serialization();
+    let spec = BoundedRetrySpec {
+        origin_key: &origin_key,
+        method: "POST",
+        canonical_url: &ctx.canonical,
+        integrity: &ctx.integrity,
+        signer: ctx.proof_signer.as_ref(),
+        managed_bearer_proof: false,
+        operation_kind: ctx.operation_kind,
+        attempt: ctx.attempt.as_ref(),
+        policy: ctx.budget.read_retry_policy(),
+        allow_read_retry: !ctx.mutates && ctx.operation_kind == Some(OperationKind::Read),
+        deadline,
+    };
+    execute_with_bounded_read_retry_async(http_client, &spec, auth, |auth| {
+        let client = &async_client;
+        let ctx_ref = &*ctx;
+        async move { send_once_async(client, ctx_ref, &auth, deadline).await }
+    })
+    .await
 }
 
 // Strict native results include keys and validate auxiliary write rows too.

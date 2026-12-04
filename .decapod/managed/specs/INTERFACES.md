@@ -1,5 +1,14 @@
 # Interfaces
 
+## Bounded service-transition outcomes and read-only retry surfaces (issue #183)
+
+- **Unconditional exports (`src/lib.rs`, `src/budget.rs`, `src/connector.rs`, `src/error.rs`)**: Re-exports `ReadRetryPolicy` (`disabled`, `bounded`, `with_max_retries`, `with_backoff`, `with_pool_retry_budget`, `max_retries`, `base_delay`, `max_delay`, `retry_budget_per_window`, `retry_window`, `is_enabled`, `validate`), `ServiceOutcomeClass::{DeniedOrCapacityLimited, TransientUnavailable, StaleStateRequiresFreshRead, UncertainOutcome}`, and `MAX_RETRY_AFTER_SECONDS` (`3600`) across all Cargo feature combinations (`default`, `sqlite`, `neon`, `supabase`) with zero new external dependencies and Rust `1.85` MSRV preserved.
+- **Additive budget, metadata, and disposition accessors**:
+  - `ResourceBudget::read_retry_policy(&self) -> ReadRetryPolicy` and `ResourceBudget::with_read_retry_policy(self, policy: ReadRetryPolicy) -> Self` (`ResourceBudget::v1()` defaults to `ReadRetryPolicy::disabled()` to preserve existing single-shot semantics; `ResourceBudget::validate()` validates `max_retries <= 8`, `0 < base_delay <= max_delay <= 30s`, `1..=256` pool retries per `10ms..=60s` window).
+  - `OperationalDisposition::outcome_class(&self) -> ServiceOutcomeClass` and `CloudResponseMetadata::retry_after_seconds(&self) -> Option<u64>` (strict RFC 9110 `1*DIGIT` or IMF-fixdate `GMT`, clamped to `<= MAX_RETRY_AFTER_SECONDS`, returning `None` on absent, malformed, or duplicate `Retry-After` headers).
+  - `AccountOperation::is_safe_read_retry(self) -> bool` returns `true` only for provably side-effect-free read operations (`Status`, `Quote`, `DeviceKeys`, `DeviceSessions`) and `false` for `DeviceChallenge` and all mutating operations.
+- **Transport invariants (`src/http_pool.rs`, `src/cloud.rs`, `src/adapter/supabase.rs`, `tests/bounded_service_transitions_183.rs`)**: Automatic retries execute only when `ReadRetryPolicy::is_enabled()` and the call is a provably read-only operation encountering `ServiceOutcomeClass::TransientUnavailable`; mutating writes, `append_action_receipt*`, one-time auth exchanges, permission/quota/revocation denials, and stale-state conflicts are never auto-retried; valid `Retry-After` hints exceeding `max_delay` or remaining deadline stop immediately without retrying early; concurrent callers share per-pool and process-wide retry amplification bounds plus per-origin `Retry-After` cooldowns; and pre-dispatch `is_connect()` failures report `MutationOutcome::NotAttempted` / `ObservationSource::LocalPreflight` distinct from post-dispatch `MutationOutcome::Uncertain` / `ServiceOutcomeClass::UncertainOutcome`.
+
 ## Forge observation, cleanup receipt, and runner retirement surfaces (issue #164)
 
 - **Forge observation exports (`src/forge_observation.rs`, `src/lib.rs`)**: Unconditionally re-exports `FORGE_OBSERVATION_SCHEMA_VERSION` (`1`), `FORGE_OBSERVATION_RECEIPT_KIND` (`"dactyl.forge_observation.v1"`), `MAX_FORGE_OBSERVATION_PAGES` (`5`), `ForgeProvider`, `RepositoryIdentity`, `MergeObservationState::{Open, Draft, ClosedUnmerged, Merged, Unknown}`, `MergeMethodObserved::{MergeCommit, Squash, Rebase, Unknown}`, `ObservationUnknownReason`, `CacheProvenance`, `RequiredCheckObservation` (with `same_name_collision`), `BranchProtectionObservation`, `PullRequestObservationQuery`, `PullRequestObservation` (`from_unverified_hint`, `unknown_for_query`, `compute_digest`, `validate`, `has_same_name_check_collision`, `to_action_receipt_request`, `from_action_receipt_envelope`), and `normalize_github_pr_observation`. Feature-gated (`#[cfg(any(feature = "neon", feature = "supabase"))]`) re-exports `ForgeObservationClient` (`new`, `with_user_agent`, `observe_pull_request`, `observe_pull_request_async`).
@@ -395,8 +404,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (37 files), `tools/` (3 files)
+- Repository signal fingerprint: `da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (38 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

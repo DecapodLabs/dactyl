@@ -28,7 +28,153 @@ const DEFAULT_HTTP_MAX_IN_FLIGHT: usize = 16;
 const DEFAULT_HTTP_MAX_IDLE_PER_HOST: usize = 32;
 const DEFAULT_HTTP_IDLE_TIMEOUT: Duration = Duration::from_secs(15);
 
+const MAX_READ_RETRIES: u8 = 8;
+const DEFAULT_READ_RETRY_BASE_DELAY: Duration = Duration::from_millis(50);
+const DEFAULT_READ_RETRY_MAX_DELAY: Duration = Duration::from_secs(2);
+const MAX_READ_RETRY_DELAY: Duration = Duration::from_secs(30);
+const DEFAULT_POOL_RETRY_BUDGET: u16 = 8;
+const MAX_POOL_RETRY_BUDGET: u16 = 256;
+const MIN_RETRY_WINDOW: Duration = Duration::from_millis(10);
+const DEFAULT_RETRY_WINDOW: Duration = Duration::from_secs(10);
+const MAX_RETRY_WINDOW: Duration = Duration::from_secs(60);
+
 const MAX_JSON_DEPTH: usize = 64;
+
+/// Bounded retry policy for provably read-only, non-mutating cloud transport
+/// operations across transient service unavailability (`429 rate_limited`,
+/// `503`/`502`/`504` unavailable, or transient read transport faults).
+///
+/// Mutating operations (`OperationKind::Write`, `OperationKind::Schema`,
+/// mutating [`crate::AccountOperation`] calls, and one-time auth exchanges),
+/// permission or authentication denials, capacity/quota refusals, and
+/// stale-state conflicts are never automatically retried regardless of this
+/// policy. Retries remain bounded by the caller's `request_timeout` deadline,
+/// jittered exponential backoff or valid `Retry-After` hints, and a shared
+/// pool-wide retry amplification budget.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub struct ReadRetryPolicy {
+    max_retries: u8,
+    base_delay: Duration,
+    max_delay: Duration,
+    retry_budget_per_window: u16,
+    retry_window: Duration,
+}
+
+impl Default for ReadRetryPolicy {
+    fn default() -> Self {
+        Self::disabled()
+    }
+}
+
+impl ReadRetryPolicy {
+    /// Disable automatic read-only transport retries (default for
+    /// [`ResourceBudget::v1`]).
+    pub const fn disabled() -> Self {
+        Self {
+            max_retries: 0,
+            base_delay: DEFAULT_READ_RETRY_BASE_DELAY,
+            max_delay: DEFAULT_READ_RETRY_MAX_DELAY,
+            retry_budget_per_window: DEFAULT_POOL_RETRY_BUDGET,
+            retry_window: DEFAULT_RETRY_WINDOW,
+        }
+    }
+
+    /// Enable conservative, bounded read-only transport retries (up to 2
+    /// retries, 50 ms base backoff capped at 2 s, and at most 8 shared pool
+    /// retries per 10 s window across parallel callers).
+    pub const fn bounded() -> Self {
+        Self {
+            max_retries: 2,
+            base_delay: DEFAULT_READ_RETRY_BASE_DELAY,
+            max_delay: DEFAULT_READ_RETRY_MAX_DELAY,
+            retry_budget_per_window: DEFAULT_POOL_RETRY_BUDGET,
+            retry_window: DEFAULT_RETRY_WINDOW,
+        }
+    }
+
+    pub const fn max_retries(&self) -> u8 {
+        self.max_retries
+    }
+
+    pub const fn base_delay(&self) -> Duration {
+        self.base_delay
+    }
+
+    pub const fn max_delay(&self) -> Duration {
+        self.max_delay
+    }
+
+    pub const fn retry_budget_per_window(&self) -> u16 {
+        self.retry_budget_per_window
+    }
+
+    pub const fn retry_window(&self) -> Duration {
+        self.retry_window
+    }
+
+    pub const fn is_enabled(&self) -> bool {
+        self.max_retries > 0
+    }
+
+    /// Set the per-call maximum retry count for provably read-only operations
+    /// (`0..=8`; `0` disables retries).
+    pub const fn with_max_retries(mut self, max_retries: u8) -> Self {
+        self.max_retries = max_retries;
+        self
+    }
+
+    /// Set the base and maximum backoff delays for jittered retries
+    /// (`base_delay > 0`, `base_delay <= max_delay <= 30s`).
+    pub const fn with_backoff(mut self, base_delay: Duration, max_delay: Duration) -> Self {
+        self.base_delay = base_delay;
+        self.max_delay = max_delay;
+        self
+    }
+
+    /// Bound aggregate retry amplification across parallel callers sharing an
+    /// HTTP pool (`1..=256` retries per `10ms..=60s` sliding window).
+    pub const fn with_pool_retry_budget(
+        mut self,
+        retry_budget_per_window: u16,
+        retry_window: Duration,
+    ) -> Self {
+        self.retry_budget_per_window = retry_budget_per_window;
+        self.retry_window = retry_window;
+        self
+    }
+
+    /// Validate retry count, backoff, and pool amplification bounds.
+    pub fn validate(&self) -> Result<(), DactylError> {
+        if self.max_retries > MAX_READ_RETRIES {
+            return Err(DactylError::Config(format!(
+                "read retry policy max_retries {} exceeds maximum {}",
+                self.max_retries, MAX_READ_RETRIES
+            )));
+        }
+        if self.base_delay.is_zero()
+            || self.max_delay.is_zero()
+            || self.base_delay > self.max_delay
+            || self.max_delay > MAX_READ_RETRY_DELAY
+        {
+            return Err(DactylError::Config(
+                "read retry policy backoff requires non-zero base_delay <= max_delay <= 30s".into(),
+            ));
+        }
+        if self.retry_window < MIN_RETRY_WINDOW || self.retry_window > MAX_RETRY_WINDOW {
+            return Err(DactylError::Config(
+                "read retry policy retry_window must be within 10ms..=60s".into(),
+            ));
+        }
+        if self.retry_budget_per_window > MAX_POOL_RETRY_BUDGET
+            || (self.max_retries > 0 && self.retry_budget_per_window == 0)
+        {
+            return Err(DactylError::Config(format!(
+                "read retry policy pool retry budget must be within 1..={MAX_POOL_RETRY_BUDGET} when enabled"
+            )));
+        }
+        Ok(())
+    }
+}
 
 /// Where a storage or resource failure originated.
 ///
@@ -83,6 +229,7 @@ pub struct ResourceBudget {
     http_max_in_flight: usize,
     http_max_idle_per_host: usize,
     http_idle_timeout: Duration,
+    read_retry_policy: ReadRetryPolicy,
 }
 
 impl Default for ResourceBudget {
@@ -110,6 +257,7 @@ impl ResourceBudget {
             http_max_in_flight: DEFAULT_HTTP_MAX_IN_FLIGHT,
             http_max_idle_per_host: DEFAULT_HTTP_MAX_IDLE_PER_HOST,
             http_idle_timeout: DEFAULT_HTTP_IDLE_TIMEOUT,
+            read_retry_policy: ReadRetryPolicy::disabled(),
         }
     }
 
@@ -228,6 +376,10 @@ impl ResourceBudget {
         self.http_idle_timeout
     }
 
+    pub const fn read_retry_policy(&self) -> ReadRetryPolicy {
+        self.read_retry_policy
+    }
+
     /// Limit the shared HTTP transport pool for this budget. Zero idle
     /// connections disables keep-alive pooling.
     pub const fn with_http_pool_limits(
@@ -239,6 +391,14 @@ impl ResourceBudget {
         self.http_max_in_flight = max_in_flight;
         self.http_max_idle_per_host = max_idle_per_host;
         self.http_idle_timeout = idle_timeout;
+        self
+    }
+
+    /// Configure bounded jittered, deadline-capped retries for provably
+    /// read-only cloud transport operations. Mutating operations and
+    /// authorization/capacity refusals are never retried.
+    pub const fn with_read_retry_policy(mut self, policy: ReadRetryPolicy) -> Self {
+        self.read_retry_policy = policy;
         self
     }
 
@@ -263,6 +423,7 @@ impl ResourceBudget {
                 "resource budget HTTP pool requires 1-64 requests, 0-64 idle connections, and a non-zero idle timeout".into(),
             ));
         }
+        self.read_retry_policy.validate()?;
         Ok(())
     }
 }
@@ -806,6 +967,33 @@ mod tests {
         let mut future = ResourceBudget::v1();
         future.version = 2;
         assert!(matches!(future.validate(), Err(DactylError::Config(_))));
+
+        assert!(!ResourceBudget::v1().read_retry_policy().is_enabled());
+        assert!(ReadRetryPolicy::bounded().is_enabled());
+        assert!(ResourceBudget::v1()
+            .with_read_retry_policy(ReadRetryPolicy::bounded())
+            .validate()
+            .is_ok());
+
+        for bad in [
+            ReadRetryPolicy::bounded().with_max_retries(9),
+            ReadRetryPolicy::bounded().with_backoff(Duration::ZERO, Duration::from_secs(1)),
+            ReadRetryPolicy::bounded().with_backoff(Duration::from_secs(2), Duration::from_secs(1)),
+            ReadRetryPolicy::bounded()
+                .with_backoff(Duration::from_millis(10), Duration::from_secs(31)),
+            ReadRetryPolicy::bounded().with_pool_retry_budget(0, Duration::from_secs(1)),
+            ReadRetryPolicy::bounded().with_pool_retry_budget(257, Duration::from_secs(1)),
+            ReadRetryPolicy::bounded().with_pool_retry_budget(4, Duration::from_millis(5)),
+            ReadRetryPolicy::bounded().with_pool_retry_budget(4, Duration::from_secs(61)),
+        ] {
+            assert!(
+                ResourceBudget::v1()
+                    .with_read_retry_policy(bad)
+                    .validate()
+                    .is_err(),
+                "expected invalid read retry policy to fail validation: {bad:?}"
+            );
+        }
     }
 
     #[test]

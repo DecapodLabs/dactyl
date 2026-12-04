@@ -1,5 +1,11 @@
 # Intent
 
+## Bounded request and mutation outcomes across temporary service transitions (issue #183)
+
+- **Portable four-way service outcome classification (`src/error.rs`, `src/connector.rs`, `src/http_pool.rs`, `src/lib.rs`)**: Cleanly separates permanently denied or capacity-limited refusals (`ServiceOutcomeClass::DeniedOrCapacityLimited`), transient service unavailability (`ServiceOutcomeClass::TransientUnavailable`), stale state requiring a fresh authoritative read (`ServiceOutcomeClass::StaleStateRequiresFreshRead`), and unknown mutation outcomes after dispatch (`ServiceOutcomeClass::UncertainOutcome`) on `OperationalDisposition`. Permission, authentication, revocation, and capacity/quota refusals never escalate to `OperationalAction::Retry` even if a remote recovery envelope advertises `RecoverableWithinAuthority`.
+- **Bounded, opt-in read-only retries without blind write replay (`src/budget.rs`, `src/http_pool.rs`, `src/cloud.rs`, `src/adapter/supabase.rs`)**: Adds `ReadRetryPolicy` on `ResourceBudget` (defaulting to `ReadRetryPolicy::disabled()` in `ResourceBudget::v1()`, with `ReadRetryPolicy::bounded()` opt-in). Only provably side-effect-free read-only operations (`OperationKind::Read`, non-mutating reads, reconciliation readbacks, and `AccountOperation::is_safe_read_retry()` variants) may retry with jittered exponential backoff or valid `Retry-After` hints strictly capped by `request_timeout`, `max_delay`, and a shared pool-wide retry amplification budget. Mutating operations, one-time auth exchanges, and authority renewals are never automatically retried; payload-bound `DPoP` proofs are re-signed fresh per read retry without mutating or auto-renewing bearer tokens; and Cloud failures never fall back silently to local SQLite.
+- **Truthful pre-dispatch vs. post-commit disconnect separation & proof (`tests/bounded_service_transitions_183.rs`)**: Pre-dispatch TCP/TLS connection failures (`is_connect()`) surface `MutationOutcome::NotAttempted` (`ObservationSource::LocalPreflight`) without auto-replaying writes, whereas post-dispatch or post-commit socket drops remain fail-closed `MutationOutcome::Uncertain` (`ServiceOutcomeClass::UncertainOutcome`, `OperationalAction::Reconcile`) until independently reconciled via fresh readback. Loopback and async tests verify `429`/`503` with valid, absent, malformed, duplicate, IMF-fixdate, and oversized `Retry-After` headers, duplicate/reordered acknowledgements, authority revocation, stale-generation readback recovery, concurrent retry-amplification bounds, shared per-origin cooldowns, and cancellation permit safety.
+
 ## Authenticated PR merge observations, versioned cleanup effect receipts, and owned runner retirement (issue #164)
 
 - **Authenticated, fail-closed forge merge observation (`src/forge_observation.rs`, `src/lib.rs`)**: Provides a versioned (`FORGE_OBSERVATION_SCHEMA_VERSION = 1`), digest-bound pull-request observation schema (`PullRequestObservation`, `MergeObservationState::{Open, Draft, ClosedUnmerged, Merged, Unknown}`, `MergeMethodObserved`, `ObservationUnknownReason`, `CacheProvenance`, `RequiredCheckObservation` with `same_name_collision`, `BranchProtectionObservation`) and optional `ForgeObservationClient` built on `SharedHttpClient` (`redirect::Policy::none()`, `retry::never()`). Unverified caller hints always fail closed into `Unknown(UnverifiedInput)`, PR API reads never claim `alternate_merge_paths_blocked_proven = true`, redirects (`301`/`307`/`308`), auth/rate-limit/transport faults, ambiguous same-name heads, stale `304` caches, and `head.sha != expected_candidate_sha` mismatches all surface explicit `Unknown` reasons rather than guessing merge state.
@@ -288,16 +294,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 73 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (25), `tests/` (37), `tools/` (3)
-- Core modules: 17 | Workflows: 4 | Integration targets: 34
+- Tracked significant codebase files: 74 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (25), `tests/` (38), `tools/` (3)
+- Core modules: 17 | Workflows: 4 | Integration targets: 35
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (37 files), `tools/` (3 files)
+- Repository signal fingerprint: `da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (38 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

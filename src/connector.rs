@@ -21,6 +21,14 @@ use crate::CloudConnector;
 /// Current version of the transport decision and effect provenance contract.
 pub const PROVENANCE_CONTRACT_VERSION: u16 = 1;
 
+/// Maximum bounded delay-seconds honored from a server `Retry-After` header or
+/// `error.recovery.retry_after_seconds` hint (`#183`).
+///
+/// Valid numeric or HTTP-date hints exceeding this ceiling are clamped to
+/// `MAX_RETRY_AFTER_SECONDS` rather than stalling callers indefinitely;
+/// malformed hints are rejected as `None`.
+pub const MAX_RETRY_AFTER_SECONDS: u64 = 3600;
+
 /// Public Decapod Cloud deployment origin.
 pub const DEFAULT_CLOUD_ORIGIN: &str = "https://goyxpcmxetztjlrrcwew.supabase.co";
 
@@ -870,9 +878,20 @@ impl CloudResponseMetadata {
         self.deprecation.as_deref()
     }
 
-    /// Bounded `Retry-After` header as sent by the service, when present.
+    /// Bounded `Retry-After` header as sent by the service, when present and valid.
     pub fn retry_after(&self) -> Option<&str> {
         self.retry_after.as_deref()
+    }
+
+    /// Parsed, bounded delta-seconds (`<= MAX_RETRY_AFTER_SECONDS`) from
+    /// [`Self::retry_after`] (strict RFC 9110 `delay-seconds` or IMF-fixdate
+    /// `HTTP-date`), or from [`CloudRecoveryFacts::retry_after_seconds`] when
+    /// no valid header value is present. Returns `None` when absent or malformed.
+    pub fn retry_after_seconds(&self) -> Option<u64> {
+        self.retry_after
+            .as_deref()
+            .and_then(parse_retry_after_seconds_now)
+            .or_else(|| self.recovery.as_ref().and_then(|r| r.retry_after_seconds()))
     }
 
     pub fn cloud_headers(&self) -> &[(String, String)] {
@@ -1010,6 +1029,18 @@ impl AccountOperation {
                 | Self::DeviceRefresh
                 | Self::DeviceStepUp
                 | Self::DeviceRevoke
+        )
+    }
+
+    /// Whether this operation is provably read-only and eligible for bounded
+    /// transport-level retry under an explicit [`crate::ReadRetryPolicy`].
+    ///
+    /// Excludes all mutating operations as well as [`Self::DeviceChallenge`],
+    /// which issues a server-side challenge state.
+    pub const fn is_safe_read_retry(self) -> bool {
+        matches!(
+            self,
+            Self::Status | Self::Quote | Self::DeviceKeys | Self::DeviceSessions
         )
     }
 
@@ -2428,4 +2459,221 @@ fn local_cloud_capability_error() -> DactylError {
         "cloud_connector_required",
         "managed cloud session and account operations require a cloud connector",
     )
+}
+
+/// Parse an RFC 9110 `Retry-After` value relative to the current wall clock,
+/// clamping valid values to [`MAX_RETRY_AFTER_SECONDS`] and rejecting malformed
+/// values as `None`.
+pub(crate) fn parse_retry_after_seconds_now(raw: &str) -> Option<u64> {
+    parse_retry_after_seconds(raw, std::time::SystemTime::now())
+}
+
+/// Parse an RFC 9110 `Retry-After` value (`delay-seconds = 1*DIGIT` or
+/// IMF-fixdate `HTTP-date` in `GMT`) relative to `now`, clamping valid delays
+/// to `0..=MAX_RETRY_AFTER_SECONDS` and returning `None` for any malformed
+/// input.
+pub(crate) fn parse_retry_after_seconds(raw: &str, now: std::time::SystemTime) -> Option<u64> {
+    let trimmed = raw.trim();
+    if trimmed.is_empty() || trimmed.len() > 256 {
+        return None;
+    }
+    if trimmed.bytes().all(|b| b.is_ascii_digit()) {
+        let secs = trimmed.parse::<u64>().unwrap_or(u64::MAX);
+        return Some(secs.min(MAX_RETRY_AFTER_SECONDS));
+    }
+    let target_unix = parse_imf_fixdate_unix(trimmed)?;
+    let now_unix = now.duration_since(std::time::UNIX_EPOCH).ok()?.as_secs();
+    Some(
+        target_unix
+            .saturating_sub(now_unix)
+            .min(MAX_RETRY_AFTER_SECONDS),
+    )
+}
+
+/// Strictly parse RFC 9110 §5.6.7 IMF-fixdate (`Sun, 06 Nov 1994 08:49:37 GMT`)
+/// into Unix epoch seconds without external crate dependencies.
+fn parse_imf_fixdate_unix(raw: &str) -> Option<u64> {
+    // Exact fixed length: "Day, DD Mon YYYY HH:MM:SS GMT" = 29 ASCII bytes.
+    let bytes = raw.as_bytes();
+    if bytes.len() != 29 || !bytes.is_ascii() {
+        return None;
+    }
+    if &raw[3..5] != ", "
+        || bytes[7] != b' '
+        || bytes[11] != b' '
+        || bytes[16] != b' '
+        || bytes[19] != b':'
+        || bytes[22] != b':'
+        || &raw[25..29] != " GMT"
+    {
+        return None;
+    }
+    let expected_dow: i64 = match &raw[0..3] {
+        "Sun" => 0,
+        "Mon" => 1,
+        "Tue" => 2,
+        "Wed" => 3,
+        "Thu" => 4,
+        "Fri" => 5,
+        "Sat" => 6,
+        _ => return None,
+    };
+    let day = parse_fixed_digits(&raw[5..7])? as u32;
+    let month: u32 = match &raw[8..11] {
+        "Jan" => 1,
+        "Feb" => 2,
+        "Mar" => 3,
+        "Apr" => 4,
+        "May" => 5,
+        "Jun" => 6,
+        "Jul" => 7,
+        "Aug" => 8,
+        "Sep" => 9,
+        "Oct" => 10,
+        "Nov" => 11,
+        "Dec" => 12,
+        _ => return None,
+    };
+    let year = parse_fixed_digits(&raw[12..16])? as i64;
+    let hour = parse_fixed_digits(&raw[17..19])?;
+    let minute = parse_fixed_digits(&raw[20..22])?;
+    let second = parse_fixed_digits(&raw[23..25])?;
+
+    if !(1970..=9999).contains(&year) || hour > 23 || minute > 59 || second > 59 {
+        return None;
+    }
+    let is_leap = (year % 4 == 0 && year % 100 != 0) || (year % 400 == 0);
+    let max_day = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if is_leap => 29,
+        2 => 28,
+        _ => return None,
+    };
+    if day == 0 || day > max_day {
+        return None;
+    }
+
+    // Howard Hinnant's civil-from-days inverse (days since 1970-01-01).
+    let adj_year = year - i64::from(month <= 2);
+    let era = adj_year.div_euclid(400);
+    let yoe = adj_year - era * 400; // [0, 399]
+    let adj_month = i64::from(month) + if month > 2 { -3 } else { 9 }; // [0, 11]
+    let doy = (153 * adj_month + 2) / 5 + i64::from(day) - 1; // [0, 365]
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy; // [0, 146096]
+    let days = era * 146_097 + doe - 719_468;
+    if days < 0 {
+        return None;
+    }
+    // 1970-01-01 was Thursday (4).
+    let actual_dow = (days + 4).rem_euclid(7);
+    if actual_dow != expected_dow {
+        return None;
+    }
+    let secs = (days as u64)
+        .checked_mul(86_400)?
+        .checked_add(hour * 3600 + minute * 60 + second)?;
+    Some(secs)
+}
+
+fn parse_fixed_digits(slice: &str) -> Option<u64> {
+    if slice.is_empty() || !slice.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    slice.parse::<u64>().ok()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::time::{Duration, UNIX_EPOCH};
+
+    #[test]
+    fn retry_after_parser_handles_valid_clamped_http_date_and_rejects_malformed() {
+        // 2026-12-04 07:30:00 UTC = 1796369400
+        let now = UNIX_EPOCH + Duration::from_secs(1_796_369_400);
+        assert_eq!(parse_retry_after_seconds("0", now), Some(0));
+        assert_eq!(parse_retry_after_seconds(" 42 ", now), Some(42));
+        assert_eq!(parse_retry_after_seconds("3600", now), Some(3600));
+        assert_eq!(
+            parse_retry_after_seconds("999999", now),
+            Some(MAX_RETRY_AFTER_SECONDS)
+        );
+        assert_eq!(
+            parse_retry_after_seconds("99999999999999999999999999999", now),
+            Some(MAX_RETRY_AFTER_SECONDS)
+        );
+
+        // Valid IMF-fixdate 120 seconds after `now` (2026-12-04 is a Friday).
+        assert_eq!(
+            parse_retry_after_seconds("Fri, 04 Dec 2026 07:32:00 GMT", now),
+            Some(120)
+        );
+        // Past IMF-fixdate saturates cleanly to 0.
+        assert_eq!(
+            parse_retry_after_seconds("Fri, 04 Dec 2026 07:20:00 GMT", now),
+            Some(0)
+        );
+        // Far future IMF-fixdate clamps to MAX_RETRY_AFTER_SECONDS.
+        assert_eq!(
+            parse_retry_after_seconds("Sat, 05 Dec 2026 07:30:00 GMT", now),
+            Some(MAX_RETRY_AFTER_SECONDS)
+        );
+
+        // Malformed values are rejected cleanly as None.
+        for bad in [
+            "",
+            "   ",
+            "-5",
+            "+5",
+            "1.5",
+            "10s",
+            "bogus",
+            "Mon, 04 Dec 2026 07:32:00 GMT", // wrong weekday (2026-12-04 is Friday)
+            "Fri, 04 Dec 2026 07:32:00 UTC", // non-GMT timezone
+            "Sun, 29 Feb 2026 07:32:00 GMT", // 2026 is not a leap year
+            "Fri, 04 Dec 2026 24:00:00 GMT", // invalid hour
+        ] {
+            assert_eq!(
+                parse_retry_after_seconds(bad, now),
+                None,
+                "malformed Retry-After `{bad}` must be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn account_operation_read_retry_safety_never_includes_mutating_or_challenge_ops() {
+        for safe in [
+            AccountOperation::Status,
+            AccountOperation::Quote,
+            AccountOperation::DeviceKeys,
+            AccountOperation::DeviceSessions,
+        ] {
+            assert!(safe.is_safe_read_retry());
+            assert!(!safe.is_mutating());
+        }
+        assert!(!AccountOperation::DeviceChallenge.is_safe_read_retry());
+        for mutating in [
+            AccountOperation::Register,
+            AccountOperation::Checkout,
+            AccountOperation::Manage,
+            AccountOperation::Portal,
+            AccountOperation::BillingOveragePolicy,
+            AccountOperation::RepositoryEnroll,
+            AccountOperation::ResourceLimits,
+            AccountOperation::OrgAdmins,
+            AccountOperation::OrgRecovery,
+            AccountOperation::PolicyTemplates,
+            AccountOperation::OrgUpgrades,
+            AccountOperation::DeviceEnroll,
+            AccountOperation::DeviceSession,
+            AccountOperation::DeviceRefresh,
+            AccountOperation::DeviceStepUp,
+            AccountOperation::DeviceRevoke,
+        ] {
+            assert!(mutating.is_mutating());
+            assert!(!mutating.is_safe_read_retry());
+        }
+    }
 }

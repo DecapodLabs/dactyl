@@ -22,20 +22,28 @@ use reqwest::header::HeaderValue;
 #[cfg(feature = "supabase")]
 use sha2::{Digest, Sha256};
 
+use crate::budget::ReadRetryPolicy;
 #[cfg(feature = "supabase")]
 use crate::connector::{
-    validate_dpop_nonce, validate_provenance_token, AuthScheme, CloudRecoveryFacts,
-    CloudResponseMetadata, DecisionOutcome, EffectProvenance, EffectStatus, ExecutionPhase,
-    ObservationSource, OperationAttempt, RecoveryActionCategory, RequestProofInput,
-    RequestProofIntegrity, RequestProofSigner, PROVENANCE_CONTRACT_VERSION,
+    parse_retry_after_seconds_now, validate_dpop_nonce, validate_provenance_token, AuthScheme,
+    CloudRecoveryFacts, CloudResponseMetadata, DecisionOutcome, EffectProvenance, EffectStatus,
+    ExecutionPhase, ObservationSource, OperationAttempt, RecoveryActionCategory, RequestProofInput,
+    RequestProofIntegrity, RequestProofSigner, MAX_RETRY_AFTER_SECONDS,
+    PROVENANCE_CONTRACT_VERSION,
 };
 #[cfg(feature = "supabase")]
-use crate::OperationKind;
+use crate::error::{OperationalAction, ServiceOutcomeClass};
 use crate::{AdapterErrorKind, DactylError, ResourceBudget};
+#[cfg(feature = "supabase")]
+use crate::{FailureOrigin, OperationKind};
 
 const MAX_PROCESS_IN_FLIGHT: usize = 64;
 const MAX_LIVE_POOLS: usize = 64;
 const MAX_ASYNC_RUNTIMES_PER_POOL: usize = 16;
+#[cfg_attr(not(feature = "supabase"), allow(dead_code))]
+const MAX_PROCESS_RETRIES_PER_WINDOW: usize = 128;
+#[cfg_attr(not(feature = "supabase"), allow(dead_code))]
+const MAX_COOLDOWN_ORIGINS: usize = 64;
 
 #[cfg(feature = "supabase")]
 const MAX_CLOUD_HEADERS: usize = 16;
@@ -70,12 +78,53 @@ pub(crate) struct SharedHttpClient {
     async_clients: Mutex<Vec<(Option<tokio::runtime::Id>, reqwest::Client)>>,
     settings: PoolSettings,
     limit: RequestLimit,
+    retry_guard: RetryAmplificationGuard,
 }
 
 impl SharedHttpClient {
     #[cfg_attr(not(feature = "supabase"), allow(dead_code))]
     pub(crate) fn matches(&self, budget: ResourceBudget) -> bool {
         self.settings == PoolSettings::from(budget)
+    }
+
+    #[cfg_attr(not(feature = "supabase"), allow(dead_code))]
+    pub(crate) fn record_origin_retry_after(
+        &self,
+        origin: &str,
+        retry_after_secs: u64,
+        now: Instant,
+    ) {
+        if retry_after_secs == 0 {
+            return;
+        }
+        #[cfg(feature = "supabase")]
+        let clamped = retry_after_secs.min(MAX_RETRY_AFTER_SECONDS);
+        #[cfg(not(feature = "supabase"))]
+        let clamped = retry_after_secs.min(3600);
+        self.retry_guard
+            .record_origin_cooldown(origin, Duration::from_secs(clamped), now);
+    }
+
+    #[cfg_attr(not(feature = "supabase"), allow(dead_code))]
+    pub(crate) fn origin_cooldown_remaining(&self, origin: &str, now: Instant) -> Option<Duration> {
+        self.retry_guard.origin_cooldown_remaining(origin, now)
+    }
+
+    #[cfg_attr(not(feature = "supabase"), allow(dead_code))]
+    pub(crate) fn try_reserve_retry(&self, policy: ReadRetryPolicy, now: Instant) -> bool {
+        let pool_limit = usize::from(policy.retry_budget_per_window());
+        if pool_limit == 0 {
+            return false;
+        }
+        let window = policy.retry_window();
+        if !self.retry_guard.try_reserve(pool_limit, window, now) {
+            return false;
+        }
+        if !PROCESS_RETRY_GUARD.try_reserve(MAX_PROCESS_RETRIES_PER_WINDOW, window, now) {
+            self.retry_guard.rollback_last();
+            return false;
+        }
+        true
     }
 
     pub(crate) fn acquire_permit(
@@ -226,6 +275,8 @@ pub(crate) fn in_tokio_runtime() -> bool {
 
 static CLIENT_CACHE: Mutex<Vec<(PoolSettings, Weak<SharedHttpClient>)>> = Mutex::new(Vec::new());
 static PROCESS_LIMIT: RequestLimit = RequestLimit::new(MAX_PROCESS_IN_FLIGHT);
+#[cfg_attr(not(feature = "supabase"), allow(dead_code))]
+static PROCESS_RETRY_GUARD: RetryAmplificationGuard = RetryAmplificationGuard::new();
 
 pub(crate) fn acquire_client(budget: ResourceBudget) -> Result<Arc<SharedHttpClient>, DactylError> {
     let settings = PoolSettings::from(budget);
@@ -251,9 +302,100 @@ pub(crate) fn acquire_client(budget: ResourceBudget) -> Result<Arc<SharedHttpCli
         async_clients: Mutex::new(Vec::new()),
         settings,
         limit: RequestLimit::new(settings.max_in_flight),
+        retry_guard: RetryAmplificationGuard::new(),
     });
     cache.push((settings, Arc::downgrade(&shared)));
     Ok(shared)
+}
+
+struct RetryAmplificationGuard {
+    state: Mutex<RetryAmplificationState>,
+}
+
+struct RetryAmplificationState {
+    timestamps: VecDeque<Instant>,
+    origin_cooldowns: Vec<(String, Instant)>,
+}
+
+impl RetryAmplificationGuard {
+    const fn new() -> Self {
+        Self {
+            state: Mutex::new(RetryAmplificationState {
+                timestamps: VecDeque::new(),
+                origin_cooldowns: Vec::new(),
+            }),
+        }
+    }
+
+    #[cfg_attr(not(feature = "supabase"), allow(dead_code))]
+    fn try_reserve(&self, limit: usize, window: Duration, now: Instant) -> bool {
+        let mut state = self
+            .state
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        while let Some(&oldest) = state.timestamps.front() {
+            if now.saturating_duration_since(oldest) >= window {
+                state.timestamps.pop_front();
+            } else {
+                break;
+            }
+        }
+        if state.timestamps.len() >= limit {
+            return false;
+        }
+        state.timestamps.push_back(now);
+        true
+    }
+
+    #[cfg_attr(not(feature = "supabase"), allow(dead_code))]
+    fn rollback_last(&self) {
+        let mut state = self
+            .state
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        let _ = state.timestamps.pop_back();
+    }
+
+    #[cfg_attr(not(feature = "supabase"), allow(dead_code))]
+    fn record_origin_cooldown(&self, origin: &str, delay: Duration, now: Instant) {
+        let Some(until) = now.checked_add(delay) else {
+            return;
+        };
+        let mut state = self
+            .state
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        state.origin_cooldowns.retain(|(_, expiry)| *expiry > now);
+        if let Some((_, existing)) = state
+            .origin_cooldowns
+            .iter_mut()
+            .find(|(key, _)| key == origin)
+        {
+            if until > *existing {
+                *existing = until;
+            }
+            return;
+        }
+        if state.origin_cooldowns.len() >= MAX_COOLDOWN_ORIGINS {
+            state.origin_cooldowns.remove(0);
+        }
+        state.origin_cooldowns.push((origin.to_owned(), until));
+    }
+
+    #[cfg_attr(not(feature = "supabase"), allow(dead_code))]
+    fn origin_cooldown_remaining(&self, origin: &str, now: Instant) -> Option<Duration> {
+        let mut state = self
+            .state
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner());
+        state.origin_cooldowns.retain(|(_, expiry)| *expiry > now);
+        state
+            .origin_cooldowns
+            .iter()
+            .find(|(key, _)| key == origin)
+            .map(|(_, expiry)| expiry.saturating_duration_since(now))
+            .filter(|remaining| !remaining.is_zero())
+    }
 }
 
 pub(crate) struct RequestPermit<'a> {
@@ -954,6 +1096,382 @@ where
 }
 
 #[cfg(feature = "supabase")]
+fn re_sign_auth_for_retry(
+    method: &str,
+    canonical_url: &str,
+    integrity: &RequestProofIntegrity,
+    signer: Option<&Arc<dyn RequestProofSigner>>,
+    auth: &AuthHeaders,
+    managed_bearer_proof: bool,
+    observed_nonce: Option<&str>,
+) -> Result<AuthHeaders, DactylError> {
+    if signer.is_none() || auth.1.is_none() {
+        return Ok((auth.0.clone(), auth.1.clone()));
+    }
+    let expected_prefix = if managed_bearer_proof {
+        "Bearer "
+    } else {
+        "DPoP "
+    };
+    let Some(token) = auth
+        .0
+        .as_ref()
+        .and_then(|header| header.to_str().ok())
+        .and_then(|value| value.strip_prefix(expected_prefix))
+    else {
+        return Ok((auth.0.clone(), auth.1.clone()));
+    };
+    let (next_auth, next_dpop) = build_auth_headers(
+        method,
+        canonical_url,
+        token,
+        signer,
+        observed_nonce,
+        integrity,
+    )?;
+    if managed_bearer_proof {
+        Ok((auth.0.clone(), next_dpop))
+    } else {
+        Ok((Some(next_auth), next_dpop))
+    }
+}
+
+#[cfg(feature = "supabase")]
+pub(crate) fn is_read_retry_eligible(
+    error: &DactylError,
+    attempt: Option<&OperationAttempt>,
+    metadata: Option<&CloudResponseMetadata>,
+) -> bool {
+    if matches!(
+        error.failure_origin(),
+        FailureOrigin::LocalBudget | FailureOrigin::MalformedResponse
+    ) {
+        return false;
+    }
+    if !matches!(
+        error.adapter_kind(),
+        Some(
+            AdapterErrorKind::Unavailable
+                | AdapterErrorKind::RateLimited
+                | AdapterErrorKind::Transport
+                | AdapterErrorKind::Timeout
+                | AdapterErrorKind::Busy
+                | AdapterErrorKind::Locked
+        )
+    ) {
+        return false;
+    }
+    let disposition =
+        error.operational_disposition_with_context(OperationKind::Read, attempt, metadata);
+    disposition.action() == OperationalAction::Retry
+        && disposition.outcome_class() == ServiceOutcomeClass::TransientUnavailable
+}
+
+#[cfg(feature = "supabase")]
+fn jitter_u64() -> u64 {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    static COUNTER: AtomicU64 = AtomicU64::new(0x243F_6A88_85A3_08D3);
+    let mut bytes = [0_u8; 8];
+    if getrandom::getrandom(&mut bytes).is_ok() {
+        return u64::from_le_bytes(bytes);
+    }
+    let seq = COUNTER.fetch_add(0x9E37_79B9_7F4A_7C15, Ordering::Relaxed);
+    let nanos = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .map_or(0, |d| d.as_nanos() as u64);
+    let mut z = seq ^ nanos;
+    z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+    z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+    z ^ (z >> 31)
+}
+
+#[cfg(feature = "supabase")]
+fn bounded_jitter(cap: Duration) -> Duration {
+    let cap_nanos = cap.as_nanos();
+    if cap_nanos == 0 {
+        return Duration::ZERO;
+    }
+    let cap_u64 = u64::try_from(cap_nanos).unwrap_or(u64::MAX);
+    let sample = jitter_u64() % cap_u64.saturating_add(1).max(1);
+    Duration::from_nanos(sample)
+}
+
+#[cfg(feature = "supabase")]
+pub(crate) fn plan_read_retry_delay(
+    policy: ReadRetryPolicy,
+    retry_index: u8,
+    retry_after_secs: Option<u64>,
+    origin_cooldown: Option<Duration>,
+    remaining_deadline: Duration,
+) -> Option<Duration> {
+    if !policy.is_enabled() || retry_index >= policy.max_retries() || remaining_deadline.is_zero() {
+        return None;
+    }
+    let max_delay = policy.max_delay();
+    let base_delay = policy.base_delay();
+    let delay = if let Some(secs) = retry_after_secs {
+        let hint = Duration::from_secs(secs.min(MAX_RETRY_AFTER_SECONDS));
+        if hint > max_delay || hint >= remaining_deadline {
+            // Honor explicit server Retry-After: never retry earlier than
+            // requested when max_delay or remaining deadline cannot wait.
+            return None;
+        }
+        let jitter_cap = (hint / 10)
+            .min(base_delay / 2)
+            .min(Duration::from_millis(50));
+        hint.saturating_add(bounded_jitter(jitter_cap))
+            .min(max_delay)
+    } else {
+        if let Some(cooldown) = origin_cooldown {
+            if cooldown > max_delay || cooldown >= remaining_deadline {
+                return None;
+            }
+        }
+        let shift = u32::from(retry_index.min(16));
+        let multiplier = 1_u32.checked_shl(shift).unwrap_or(u32::MAX);
+        let exp = base_delay.saturating_mul(multiplier).min(max_delay);
+        let half = exp / 2;
+        let jittered = half.saturating_add(bounded_jitter(exp.saturating_sub(half)));
+        let floor = origin_cooldown.unwrap_or(Duration::ZERO);
+        jittered.max(floor).min(max_delay)
+    };
+    if delay >= remaining_deadline {
+        None
+    } else {
+        Some(delay)
+    }
+}
+
+#[cfg(feature = "supabase")]
+pub(crate) struct BoundedRetrySpec<'a> {
+    pub origin_key: &'a str,
+    pub method: &'a str,
+    pub canonical_url: &'a str,
+    pub integrity: &'a RequestProofIntegrity,
+    pub signer: Option<&'a Arc<dyn RequestProofSigner>>,
+    pub managed_bearer_proof: bool,
+    pub operation_kind: Option<OperationKind>,
+    pub attempt: Option<&'a OperationAttempt>,
+    pub policy: ReadRetryPolicy,
+    pub allow_read_retry: bool,
+    pub deadline: Instant,
+}
+
+/// Execute a synchronous cloud HTTP request with optional bounded, jittered,
+/// deadline-capped retries ONLY for provably read-only operations.
+///
+/// Pool permits are acquired per attempt and released before any backoff sleep
+/// so retrying callers never starve healthy requests. Payload-bound DPoP proofs
+/// are re-signed fresh on every retry attempt without renewing expired bearer
+/// tokens.
+#[cfg(feature = "supabase")]
+pub(crate) fn execute_with_bounded_read_retry<T>(
+    http_client: &SharedHttpClient,
+    spec: &BoundedRetrySpec<'_>,
+    initial_auth: AuthHeaders,
+    mut send_attempt: impl FnMut(&AuthHeaders, &mut bool) -> HttpOutcome<T>,
+) -> HttpOutcome<T> {
+    let mut current_auth = initial_auth;
+    let mut retry_index: u8 = 0;
+
+    loop {
+        let permit = match http_client.acquire_permit(spec.deadline) {
+            Ok(permit) => permit,
+            Err(error) => {
+                let mut meta = CloudResponseMetadata::default();
+                meta.set_provenance(EffectProvenance::local_preflight(
+                    spec.operation_kind,
+                    spec.attempt,
+                    error.adapter_code(),
+                    effective_auth_scheme(&current_auth),
+                ));
+                return (Err(error), Some(meta));
+            }
+        };
+        let (outcome, _) = with_dpop_nonce_retry(
+            spec.method,
+            spec.canonical_url,
+            spec.integrity,
+            spec.signer,
+            (current_auth.0.clone(), current_auth.1.clone()),
+            spec.managed_bearer_proof,
+            |auth, unauthorized| send_attempt(auth, unauthorized),
+        );
+        // Release pool slot before computing retry eligibility or sleeping.
+        drop(permit);
+
+        let (result, meta) = outcome;
+        let error = match result {
+            Ok(value) => return (Ok(value), meta),
+            Err(error) => error,
+        };
+
+        let now = Instant::now();
+        let retry_after_secs = meta
+            .as_ref()
+            .and_then(CloudResponseMetadata::retry_after_seconds);
+        if matches!(
+            error.adapter_kind(),
+            Some(AdapterErrorKind::RateLimited | AdapterErrorKind::Unavailable)
+        ) {
+            if let Some(secs) = retry_after_secs {
+                http_client.record_origin_retry_after(spec.origin_key, secs, now);
+            }
+        }
+
+        if !spec.allow_read_retry
+            || !spec.policy.is_enabled()
+            || !is_read_retry_eligible(&error, spec.attempt, meta.as_ref())
+        {
+            return (Err(error), meta);
+        }
+
+        let remaining = spec.deadline.saturating_duration_since(now);
+        let cooldown = http_client.origin_cooldown_remaining(spec.origin_key, now);
+        let Some(delay) = plan_read_retry_delay(
+            spec.policy,
+            retry_index,
+            retry_after_secs,
+            cooldown,
+            remaining,
+        ) else {
+            return (Err(error), meta);
+        };
+
+        if !http_client.try_reserve_retry(spec.policy, now) {
+            return (Err(error), meta);
+        }
+
+        if !delay.is_zero() {
+            std::thread::sleep(delay);
+        }
+
+        let observed_nonce = meta.as_ref().and_then(CloudResponseMetadata::dpop_nonce);
+        match re_sign_auth_for_retry(
+            spec.method,
+            spec.canonical_url,
+            spec.integrity,
+            spec.signer,
+            &current_auth,
+            spec.managed_bearer_proof,
+            observed_nonce,
+        ) {
+            Ok(next_auth) => current_auth = next_auth,
+            Err(sign_err) => return (Err(sign_err), meta),
+        }
+        retry_index = retry_index.saturating_add(1);
+    }
+}
+
+/// Async counterpart to [`execute_with_bounded_read_retry`].
+///
+/// Pool permits are dropped before `tokio::time::sleep` so cancelled tasks
+/// release capacity cleanly without leaking slots or spawning background work.
+#[cfg(feature = "supabase")]
+pub(crate) async fn execute_with_bounded_read_retry_async<T, F, Fut>(
+    http_client: &SharedHttpClient,
+    spec: &BoundedRetrySpec<'_>,
+    initial_auth: AuthHeaders,
+    mut send_attempt: F,
+) -> HttpOutcome<T>
+where
+    F: FnMut(AuthHeaders) -> Fut,
+    Fut: std::future::Future<Output = (HttpOutcome<T>, bool)>,
+{
+    let mut current_auth = initial_auth;
+    let mut retry_index: u8 = 0;
+
+    loop {
+        let permit = match http_client.acquire_permit_async(spec.deadline).await {
+            Ok(permit) => permit,
+            Err(error) => {
+                let mut meta = CloudResponseMetadata::default();
+                meta.set_provenance(EffectProvenance::local_preflight(
+                    spec.operation_kind,
+                    spec.attempt,
+                    error.adapter_code(),
+                    effective_auth_scheme(&current_auth),
+                ));
+                return (Err(error), Some(meta));
+            }
+        };
+        let (outcome, _) = with_dpop_nonce_retry_async(
+            spec.method,
+            spec.canonical_url,
+            spec.integrity,
+            spec.signer,
+            (current_auth.0.clone(), current_auth.1.clone()),
+            spec.managed_bearer_proof,
+            &mut send_attempt,
+        )
+        .await;
+        // Release pool slot before computing retry eligibility or sleeping.
+        drop(permit);
+
+        let (result, meta) = outcome;
+        let error = match result {
+            Ok(value) => return (Ok(value), meta),
+            Err(error) => error,
+        };
+
+        let now = Instant::now();
+        let retry_after_secs = meta
+            .as_ref()
+            .and_then(CloudResponseMetadata::retry_after_seconds);
+        if matches!(
+            error.adapter_kind(),
+            Some(AdapterErrorKind::RateLimited | AdapterErrorKind::Unavailable)
+        ) {
+            if let Some(secs) = retry_after_secs {
+                http_client.record_origin_retry_after(spec.origin_key, secs, now);
+            }
+        }
+
+        if !spec.allow_read_retry
+            || !spec.policy.is_enabled()
+            || !is_read_retry_eligible(&error, spec.attempt, meta.as_ref())
+        {
+            return (Err(error), meta);
+        }
+
+        let remaining = spec.deadline.saturating_duration_since(now);
+        let cooldown = http_client.origin_cooldown_remaining(spec.origin_key, now);
+        let Some(delay) = plan_read_retry_delay(
+            spec.policy,
+            retry_index,
+            retry_after_secs,
+            cooldown,
+            remaining,
+        ) else {
+            return (Err(error), meta);
+        };
+
+        if !http_client.try_reserve_retry(spec.policy, now) {
+            return (Err(error), meta);
+        }
+
+        if !delay.is_zero() {
+            tokio::time::sleep(delay).await;
+        }
+
+        let observed_nonce = meta.as_ref().and_then(CloudResponseMetadata::dpop_nonce);
+        match re_sign_auth_for_retry(
+            spec.method,
+            spec.canonical_url,
+            spec.integrity,
+            spec.signer,
+            &current_auth,
+            spec.managed_bearer_proof,
+            observed_nonce,
+        ) {
+            Ok(next_auth) => current_auth = next_auth,
+            Err(sign_err) => return (Err(sign_err), meta),
+        }
+        retry_index = retry_index.saturating_add(1);
+    }
+}
+
+#[cfg(feature = "supabase")]
 fn bounded_printable_ascii(value: &HeaderValue, max_len: usize) -> Option<String> {
     let text = value.to_str().ok()?.trim();
     if text.is_empty() || text.len() > max_len || !text.bytes().all(|b| (0x20..=0x7E).contains(&b))
@@ -995,11 +1513,14 @@ pub(crate) fn extract_response_metadata(
     {
         metadata.set_deprecation(deprecation);
     }
-    if let Some(retry_after) = headers
-        .get(reqwest::header::RETRY_AFTER)
-        .and_then(|value| bounded_printable_ascii(value, MAX_HEADER_VALUE_BYTES))
-    {
-        metadata.set_retry_after(retry_after);
+    let retry_values = headers.get_all(reqwest::header::RETRY_AFTER);
+    let mut retries = retry_values.iter();
+    if let Some(raw_retry) = retries.next().filter(|_| retries.next().is_none()) {
+        if let Some(retry_after) = bounded_printable_ascii(raw_retry, MAX_HEADER_VALUE_BYTES) {
+            if parse_retry_after_seconds_now(&retry_after).is_some() {
+                metadata.set_retry_after(retry_after);
+            }
+        }
     }
     let mut total_bytes = 0usize;
     for (name, value) in headers.iter() {
@@ -2789,5 +3310,104 @@ mod commercial_allowlist_tests {
         ] {
             assert_eq!(parse_error_recovery(&bad), None);
         }
+    }
+
+    #[test]
+    fn extract_response_metadata_validates_retry_after_and_rejects_malformed_or_duplicate() {
+        use super::extract_response_metadata;
+        use reqwest::header::{HeaderMap, HeaderValue, RETRY_AFTER};
+
+        // Single valid integer Retry-After is captured and parsed.
+        let mut ok_headers = HeaderMap::new();
+        ok_headers.insert(RETRY_AFTER, HeaderValue::from_static("15"));
+        let meta = extract_response_metadata(&ok_headers, "https://api.example/x", None);
+        assert_eq!(meta.retry_after(), Some("15"));
+        assert_eq!(meta.retry_after_seconds(), Some(15));
+
+        // Oversized valid integer Retry-After clamps cleanly to MAX_RETRY_AFTER_SECONDS.
+        let mut huge_headers = HeaderMap::new();
+        huge_headers.insert(RETRY_AFTER, HeaderValue::from_static("999999"));
+        let huge_meta = extract_response_metadata(&huge_headers, "https://api.example/x", None);
+        assert_eq!(huge_meta.retry_after(), Some("999999"));
+        assert_eq!(huge_meta.retry_after_seconds(), Some(3600));
+
+        // Malformed Retry-After values are rejected cleanly.
+        for bad in ["-5", "+5", "bogus", "1.5", "10s"] {
+            let mut h = HeaderMap::new();
+            h.insert(RETRY_AFTER, HeaderValue::from_str(bad).unwrap());
+            let m = extract_response_metadata(&h, "https://api.example/x", None);
+            assert_eq!(m.retry_after(), None, "bad header `{bad}` must be rejected");
+            assert_eq!(m.retry_after_seconds(), None);
+        }
+
+        // Duplicate Retry-After headers are rejected cleanly.
+        let mut dup = HeaderMap::new();
+        dup.append(RETRY_AFTER, HeaderValue::from_static("5"));
+        dup.append(RETRY_AFTER, HeaderValue::from_static("30"));
+        let dup_meta = extract_response_metadata(&dup, "https://api.example/x", None);
+        assert_eq!(dup_meta.retry_after(), None);
+        assert_eq!(dup_meta.retry_after_seconds(), None);
+    }
+
+    #[test]
+    fn retry_amplification_guard_and_planner_enforce_window_cooldown_and_deadline_bounds() {
+        use super::{plan_read_retry_delay, RetryAmplificationGuard};
+        use crate::budget::ReadRetryPolicy;
+        use std::time::{Duration, Instant};
+
+        let policy = ReadRetryPolicy::bounded()
+            .with_max_retries(2)
+            .with_backoff(Duration::from_millis(20), Duration::from_secs(1))
+            .with_pool_retry_budget(3, Duration::from_secs(5));
+
+        // Valid Retry-After > max_delay or >= remaining_deadline stops instead of retrying early.
+        assert_eq!(
+            plan_read_retry_delay(policy, 0, Some(5), None, Duration::from_secs(10)),
+            None
+        );
+        assert_eq!(
+            plan_read_retry_delay(policy, 0, Some(1), None, Duration::from_millis(500)),
+            None
+        );
+        // Valid Retry-After = 0 within budget produces a small bounded delay.
+        let zero_hint =
+            plan_read_retry_delay(policy, 0, Some(0), None, Duration::from_secs(2)).unwrap();
+        assert!(zero_hint <= Duration::from_millis(10));
+
+        // Absent Retry-After uses jittered exponential backoff capped by max_delay and deadline.
+        let first = plan_read_retry_delay(policy, 0, None, None, Duration::from_secs(2)).unwrap();
+        assert!(first >= Duration::from_millis(10) && first <= Duration::from_millis(20));
+        let second = plan_read_retry_delay(policy, 1, None, None, Duration::from_secs(2)).unwrap();
+        assert!(second >= Duration::from_millis(20) && second <= Duration::from_millis(40));
+        // Exceeding max_retries returns None.
+        assert_eq!(
+            plan_read_retry_delay(policy, 2, None, None, Duration::from_secs(2)),
+            None
+        );
+        // Remaining deadline smaller than delay returns None.
+        assert_eq!(
+            plan_read_retry_delay(policy, 0, None, None, Duration::from_millis(5)),
+            None
+        );
+
+        // Pool-level RetryAmplificationGuard strictly caps retries per window and expires old slots.
+        let guard = RetryAmplificationGuard::new();
+        let t0 = Instant::now();
+        assert!(guard.try_reserve(3, Duration::from_secs(5), t0));
+        assert!(guard.try_reserve(3, Duration::from_secs(5), t0));
+        assert!(guard.try_reserve(3, Duration::from_secs(5), t0));
+        assert!(!guard.try_reserve(3, Duration::from_secs(5), t0));
+        assert!(guard.try_reserve(3, Duration::from_secs(5), t0 + Duration::from_secs(6)));
+
+        // Per-origin cooldown records and expires cleanly.
+        guard.record_origin_cooldown("https://a.example", Duration::from_secs(2), t0);
+        assert_eq!(
+            guard.origin_cooldown_remaining("https://a.example", t0 + Duration::from_secs(1)),
+            Some(Duration::from_secs(1))
+        );
+        assert_eq!(
+            guard.origin_cooldown_remaining("https://a.example", t0 + Duration::from_secs(3)),
+            None
+        );
     }
 }
