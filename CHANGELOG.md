@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.25.0](https://github.com/DecapodLabs/dactyl/compare/v0.24.0...v0.25.0) (2026-12-04)
+
+
+### Features
+
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to .decapod/managed/specs/ARCHITECTURE.md ([7d058d8](https://github.com/DecapodLabs/dactyl/commit/7d058d8a10f9c2cc39a46b33646ba58cab4a1178))
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to .decapod/managed/specs/INTENT.md ([5a37e12](https://github.com/DecapodLabs/dactyl/commit/5a37e12243e162a4ad469d67c9fa7b8527128fb9))
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to .decapod/managed/specs/INTERFACES.md ([92a0df6](https://github.com/DecapodLabs/dactyl/commit/92a0df64fc2ef70ed6023ec61a3fa237aa342e0c))
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to src/adapter/supabase.rs ([f942cc2](https://github.com/DecapodLabs/dactyl/commit/f942cc28e93f06d297326d0420f8d5af7f3aa94c))
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to src/budget.rs ([7c13162](https://github.com/DecapodLabs/dactyl/commit/7c13162f496ef34ddb1371cab58a16b49c11dd5b))
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to src/cloud.rs ([7317620](https://github.com/DecapodLabs/dactyl/commit/731762024d36fe0df2adabf87f2c179e134e6567))
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to src/connector.rs ([fccdab2](https://github.com/DecapodLabs/dactyl/commit/fccdab239d28f860fb6ccd06979c209d50f1f5f9))
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to src/error.rs ([cb3ef12](https://github.com/DecapodLabs/dactyl/commit/cb3ef124d17ecf1dfa38d88941cd77185d32aac3))
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to src/http_pool.rs ([9cb210c](https://github.com/DecapodLabs/dactyl/commit/9cb210cd580814a59de073d62e4f30e9fe6a01bc))
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to src/lib.rs ([a213c0c](https://github.com/DecapodLabs/dactyl/commit/a213c0cfa3b8b619bcdb8a8c88d3a1af3383ffe5))
+* **transport:** apply [#183](https://github.com/DecapodLabs/dactyl/issues/183) change to tests/bounded_service_transitions_183.rs ([f10ba9f](https://github.com/DecapodLabs/dactyl/commit/f10ba9ffbcdeaf27427c9b9f4a0b064ccfee01ea))
+* **transport:** bounded request and mutation outcomes across service transitions ([#183](https://github.com/DecapodLabs/dactyl/issues/183)) ([4c016dc](https://github.com/DecapodLabs/dactyl/commit/4c016dc031eacfef6039e970f40ae897b1d79911))
+
 ## [0.24.0](https://github.com/DecapodLabs/dactyl/compare/v0.23.0...v0.24.0) (2026-12-04)
 
 
