@@ -197,6 +197,11 @@
       "id": "numeric-receipt-profile-author-9",
       "summary": "Record explicit receipt profile continuity",
       "input_digest": "sha256:8f1b7f435064609ea821a0e148cfcecec6979770ba82a65daee9a01332f4c988"
+    },
+    {
+      "id": "numeric-receipt-profile-author-10",
+      "summary": "Document explicit numeric receipts and legacy profile behavior",
+      "input_digest": "sha256:2b8d0531c4d5d3cb2f452dac1935c5b8aaaba14503ab1dbf11a173819f359899"
     }
   ],
   "intents": {
