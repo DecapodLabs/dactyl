@@ -202,6 +202,11 @@
       "id": "release-v0240-projection-INTERFACES.md",
       "summary": "Refresh Dactyl 0.24 qualification in INTERFACES.md",
       "input_digest": "sha256:7f550de05f03902538b79c3d06b0f188012b91bbab16e6c9ac7cf75090ac99fd"
+    },
+    {
+      "id": "release-v0240-projection-OPERATIONS.md",
+      "summary": "Refresh Dactyl 0.24 qualification in OPERATIONS.md",
+      "input_digest": "sha256:8a0a30cd00ffde31af18643f4b682c44304b77161cc7babb2d9eb659239ca720"
     }
   ],
   "intents": {
