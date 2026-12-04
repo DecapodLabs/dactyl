@@ -1,5 +1,10 @@
 # Intent
 
+## Decapod Cloud governance backend initialization (Refs #135, `bend_01m8zwhctk6j5p1x`)
+
+- **Repository control-plane backend selection (`.decapod/config.toml`)**: Switches `[repo].backend` from `"local"` to `"cloud"` so Decapod governance state for `DecapodLabs/dactyl` cuts over to the Decapod Cloud backend for the hosted pilot (`Refs #135`) rather than local-only repository storage.
+- **Preserved Rust crate scope and proof contract**: Keeps all `dactyl-db` Rust library contracts, feature matrices, zero-fallback adapter guarantees, and `[proof.*]` repository readiness configuration (`repo.pr-readiness.v1`, `reviewed_sources_digest`, and `reviewed_commands_digest`) unchanged. Post-cutover multi-principal live Cloud pilot and context-graph qualification remain tracked under `#135`.
+
 ## Authenticated PR merge observations, versioned cleanup effect receipts, and owned runner retirement (issue #164)
 
 - **Authenticated, fail-closed forge merge observation (`src/forge_observation.rs`, `src/lib.rs`)**: Provides a versioned (`FORGE_OBSERVATION_SCHEMA_VERSION = 1`), digest-bound pull-request observation schema (`PullRequestObservation`, `MergeObservationState::{Open, Draft, ClosedUnmerged, Merged, Unknown}`, `MergeMethodObserved`, `ObservationUnknownReason`, `CacheProvenance`, `RequiredCheckObservation` with `same_name_collision`, `BranchProtectionObservation`) and optional `ForgeObservationClient` built on `SharedHttpClient` (`redirect::Policy::none()`, `retry::never()`). Unverified caller hints always fail closed into `Unknown(UnverifiedInput)`, PR API reads never claim `alternate_merge_paths_blocked_proven = true`, redirects (`301`/`307`/`308`), auth/rate-limit/transport faults, ambiguous same-name heads, stale `304` caches, and `head.sha != expected_candidate_sha` mismatches all surface explicit `Unknown` reasons rather than guessing merge state.
@@ -296,7 +301,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240`
+- Repository signal fingerprint: `2216c5973b8aa042904819e2c690fa0b003528cb7fbca99c52e32c48cb642b53`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (37 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
