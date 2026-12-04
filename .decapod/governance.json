@@ -177,6 +177,11 @@
       "id": "numeric-receipt-profile-author-5",
       "summary": "Preserve typed Cloud numeric receipt refusals",
       "input_digest": "sha256:d66b1b990cdc554b1a492792e877741216e6d45c8e8771e337c9ade942704886"
+    },
+    {
+      "id": "numeric-receipt-profile-author-6",
+      "summary": "Export the exact numeric receipt schema version",
+      "input_digest": "sha256:d088e3697edac7e33ab757a04acf1799c5c1e2b54c99a8f303101ad239d04800"
     }
   ],
   "intents": {
