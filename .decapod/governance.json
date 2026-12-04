@@ -197,6 +197,11 @@
       "id": "chk_183_v2_specs_refresh",
       "summary": "Refresh managed manifest and spec attestations under decapod 0.173.0 (#183)",
       "input_digest": "sha256:d35fa31452cc70c44a6c3112ba707435bf699a853b28b09d813d3bdcaab3452c"
+    },
+    {
+      "id": "chk_183_v2_reviews",
+      "summary": "Record current-code-bound spec reviews for #183 publication readiness",
+      "input_digest": "sha256:89c590abc247b3e861a0622c358220b251265ab546f9f3e66f51856dad6a255c"
     }
   ],
   "intents": {
@@ -236,6 +241,29 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Verified #183 architecture updates (ReadRetryPolicy, ServiceOutcomeClass, strict Retry-After parsing, pool retry amplification bounds, and pre-dispatch connect classification) against decapod 0.173.0 code fingerprint.",
+          "reviewed_code_fingerprint": "da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7",
+          "spec_material_hash": "5634a236cfad91b9517aeee928daa5ee2f7e8be16fa5d63d29d309abd9677221"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Verified #183 public exports (ReadRetryPolicy, ServiceOutcomeClass, MAX_RETRY_AFTER_SECONDS) and bounded read-retry surfaces in src/lib.rs against decapod 0.173.0 code fingerprint.",
+          "reviewed_code_fingerprint": "da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7",
+          "spec_material_hash": "8f546413e67420b6c59c5c86f9151821d698801336808e887cb0a4cd818a3a9c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Verified #183 preserves fail-closed mutation uncertainty, zero-redirect/no-secret-leakage invariants, and strict Retry-After parsing without expanding credential or egress surfaces.",
+          "reviewed_code_fingerprint": "da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7",
+          "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Implement and validate DecapodLabs/dactyl#183 bounded request and mutation outcomes across service transitions",
@@ -244,7 +272,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796372025Z"
+      "updated_at": "1796372244Z"
     },
     "trajectory": {
       "active_boundaries": [
