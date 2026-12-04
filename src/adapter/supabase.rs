@@ -9,8 +9,9 @@ use std::time::Instant;
 use serde::{Deserialize, Serialize};
 
 use crate::action_receipt::{
-    validate_reconcile_lookup, ActionReceiptAppendOutcome, ActionReceiptAppendRequest,
-    ActionReceiptPage, ActionReceiptReconciliation, ReceiptCursor, ACTION_RECEIPT_ENVELOPE_VERSION,
+    mark_receipt_preflight, require_receipt_profile, validate_reconcile_lookup,
+    ActionReceiptAppendOutcome, ActionReceiptAppendRequest, ActionReceiptPage,
+    ActionReceiptReconciliation, ReceiptCursor, ACTION_RECEIPT_ENVELOPE_VERSION,
 };
 use crate::adapter::{Adapter, AdapterFuture};
 use crate::budget::{
@@ -2037,6 +2038,8 @@ impl Adapter for SupabaseAdapter {
         req: &ActionReceiptAppendRequest,
     ) -> Result<ActionReceiptAppendOutcome, DactylError> {
         ensure_writable(self.access_mode)?;
+        require_receipt_profile(req.schema_version, ACTION_RECEIPT_ENVELOPE_VERSION)
+            .map_err(mark_receipt_preflight)?;
         let request_digest = req.request_digest()?;
         let attempt =
             OperationAttempt::new(&req.attempt_id)?.with_request_digest(&request_digest)?;
@@ -2067,6 +2070,8 @@ impl Adapter for SupabaseAdapter {
     ) -> AdapterFuture<'a, ActionReceiptAppendOutcome> {
         Box::pin(async move {
             ensure_writable(self.access_mode)?;
+            require_receipt_profile(req.schema_version, ACTION_RECEIPT_ENVELOPE_VERSION)
+                .map_err(mark_receipt_preflight)?;
             let request_digest = req.request_digest()?;
             let attempt =
                 OperationAttempt::new(&req.attempt_id)?.with_request_digest(&request_digest)?;
@@ -2125,6 +2130,7 @@ impl Adapter for SupabaseAdapter {
             ObservationSource::ServerReadback,
             &mut metadata,
         )?;
+        reconciliation.require_profile(ACTION_RECEIPT_ENVELOPE_VERSION)?;
         reconciliation.validate_for_lookup(
             stream_id,
             action_nonce,
@@ -2172,6 +2178,7 @@ impl Adapter for SupabaseAdapter {
                     &mut metadata,
                 )
                 .await?;
+            reconciliation.require_profile(ACTION_RECEIPT_ENVELOPE_VERSION)?;
             reconciliation.validate_for_lookup(
                 stream_id,
                 action_nonce,
@@ -2202,6 +2209,7 @@ impl Adapter for SupabaseAdapter {
             ObservationSource::DirectResponse,
             &mut metadata,
         )?;
+        page.require_profile(ACTION_RECEIPT_ENVELOPE_VERSION)?;
         page.validate_against_cursor(cursor)?;
         Ok(page)
     }
@@ -2230,6 +2238,7 @@ impl Adapter for SupabaseAdapter {
                     &mut metadata,
                 )
                 .await?;
+            page.require_profile(ACTION_RECEIPT_ENVELOPE_VERSION)?;
             page.validate_against_cursor(cursor)?;
             Ok(page)
         })
