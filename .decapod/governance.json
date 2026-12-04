@@ -147,6 +147,11 @@
       "id": "chk_dactyl_164_01730_refresh",
       "summary": "Refresh managed Dockerfile pin and living spec attestations under decapod 0.173.0",
       "input_digest": "sha256:46866e40b5d2e8643673d78d13483b8f68d6e0eabe09187d99fffeb95b5fa49c"
+    },
+    {
+      "id": "chk_dactyl_164_plan_approved",
+      "summary": "Approve governed plan for DecapodLabs/dactyl#164 before full native Linux validation",
+      "input_digest": "sha256:043b8242ebafa882b2de191b67b46d3384a4b5ae13c7c5dad97141bed7ecbf9a"
     }
   ],
   "intents": {
@@ -174,18 +179,27 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Implement DecapodLabs/dactyl#164: authenticated PR merge observations, versioned cleanup effect receipts, and owned runner retirement",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "state": "APPROVED",
+      "stop_conditions": [],
       "title": "Implement DecapodLabs/dactyl#164: authenticated PR merge observations, versioned cleanup effect receipts, and owned runner retirement",
       "todo_ids": [
         "feat_01m8zb55551x26jt"
       ],
-      "updated_at": "1796348243Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1796351204Z"
     },
     "trajectory": {
       "active_boundaries": [
