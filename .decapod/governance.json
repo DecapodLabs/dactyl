@@ -192,6 +192,11 @@
       "id": "release-v0240-projection-OPERATIONS.md",
       "summary": "Refresh Dactyl 0.24 qualification in OPERATIONS.md",
       "input_digest": "sha256:2ef126efbd2d5128fa2a2c55c7cd6b1b8b406236660032662dff8d48af0a1ee6"
+    },
+    {
+      "id": "release-v0240-projection-README.md",
+      "summary": "Refresh Dactyl 0.24 qualification in README.md",
+      "input_digest": "sha256:f5ad833a3d843492f2c06f9d47d8bb1790577a8df788f410c70e18f00203cba5"
     }
   ],
   "intents": {
