@@ -182,6 +182,11 @@
       "id": "numeric-receipt-profile-author-6",
       "summary": "Export the exact numeric receipt schema version",
       "input_digest": "sha256:d088e3697edac7e33ab757a04acf1799c5c1e2b54c99a8f303101ad239d04800"
+    },
+    {
+      "id": "numeric-receipt-profile-author-7",
+      "summary": "Verify numeric receipt transport across SQLite and signed Cloud",
+      "input_digest": "sha256:d29523f19cda1b86627193e8afe02507e6922b99f87e400b1a0d816683eacb42"
     }
   ],
   "intents": {
