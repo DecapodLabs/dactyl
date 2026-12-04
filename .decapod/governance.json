@@ -182,6 +182,11 @@
       "id": "chk_183_v2_9",
       "summary": "Apply verified #183 change to .decapod/managed/specs/INTENT.md",
       "input_digest": "sha256:7e915923c287a757f410ce868205e8f659976c87aa44a3158569a4067d3a61cb"
+    },
+    {
+      "id": "chk_183_v2_10",
+      "summary": "Apply verified #183 change to .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:32a812595f7cfecd1c67110bebb7948bbdf668189cf0b0000e8cda9cf1847be1"
     }
   ],
   "intents": {
