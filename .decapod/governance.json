@@ -167,6 +167,11 @@
       "id": "chk_183_v2_6",
       "summary": "Apply verified #183 change to src/adapter/supabase.rs",
       "input_digest": "sha256:812639a200091a3188b052e040cddbe0ace5b8851ca02ee234e9dcfeb6c67903"
+    },
+    {
+      "id": "chk_183_v2_7",
+      "summary": "Apply verified #183 change to src/lib.rs",
+      "input_digest": "sha256:63dc491feca15ace7ed4630f84685e7f345b7606666b921e4f67ba9cece06158"
     }
   ],
   "intents": {

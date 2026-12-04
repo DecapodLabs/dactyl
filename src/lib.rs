@@ -35,7 +35,9 @@ pub use crate::action_receipt::{
     MAX_ACTION_RECEIPT_PAYLOAD_BYTES, MAX_ACTION_RECEIPT_STREAM_PAGE_BYTES,
     MAX_ACTION_RECEIPT_STREAM_PAGE_ITEMS,
 };
-pub use crate::budget::{FailureOrigin, MutationOutcome, ResourceBudget, RESOURCE_BUDGET_VERSION};
+pub use crate::budget::{
+    FailureOrigin, MutationOutcome, ReadRetryPolicy, ResourceBudget, RESOURCE_BUDGET_VERSION,
+};
 pub use crate::cleanup_receipt::{
     CleanupEffectOutcome, CleanupEffectReceipt, CleanupTarget, CleanupTargetKind,
     ObservedResourceState, OwnershipTag, ReclaimMeasurementTruth, ReclaimedBytesReport,
@@ -49,14 +51,16 @@ pub use crate::connector::{
     ReconciliationObservation, RecoveryActionCategory, RequestProof, RequestProofInput,
     RequestProofIntegrity, RequestProofSigner, ScmCredential, ScmProvider, UserSession,
     DEFAULT_CLOUD_ORIGIN, FIRST_PARTY_AUTH_PATH, FIRST_PARTY_CLOUD_ORIGIN,
-    FIRST_PARTY_REPO_PATH_PREFIX, PROVENANCE_CONTRACT_VERSION,
+    FIRST_PARTY_REPO_PATH_PREFIX, MAX_RETRY_AFTER_SECONDS, PROVENANCE_CONTRACT_VERSION,
 };
 pub use crate::contract::{
     AccessMode, AtomicResult, BackupResult, GeneratedKey, IntegrityReport, OpenOptions, Operation,
     OperationKind, OperationResult, RecoveryJournalMode, RecoveryOptions, RecoveryResult,
     StorageContext, WriteResult, STORAGE_CONTEXT_VERSION,
 };
-pub use crate::error::{AdapterErrorKind, DactylError, OperationalAction, OperationalDisposition};
+pub use crate::error::{
+    AdapterErrorKind, DactylError, OperationalAction, OperationalDisposition, ServiceOutcomeClass,
+};
 #[cfg(any(feature = "neon", feature = "supabase"))]
 pub use crate::forge_observation::ForgeObservationClient;
 pub use crate::forge_observation::{
