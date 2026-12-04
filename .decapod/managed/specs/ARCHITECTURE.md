@@ -374,3 +374,7 @@ The version-one receipt digest commits to the numeric spelling emitted by the le
 ## Structured receipt number transport
 
 The opt-in v2 payload codec carries a zero-shaped JSON value and an ordered list of typed numeric words. It restores typed numbers after a JSON carrier normalizes its numbers. Version-one receipt commitments remain authoritative for existing chains.
+
+## Versioned exact numeric receipt envelopes
+
+Bind the selected receipt profile to its request and envelope digests. Shared chain verification accepts authentic historical version-one commitments alongside explicitly selected numeric receipts.

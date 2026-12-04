@@ -187,6 +187,11 @@
       "id": "numeric-receipt-profile-author-7",
       "summary": "Verify numeric receipt transport across SQLite and signed Cloud",
       "input_digest": "sha256:d29523f19cda1b86627193e8afe02507e6922b99f87e400b1a0d816683eacb42"
+    },
+    {
+      "id": "numeric-receipt-profile-author-8",
+      "summary": "Describe numeric receipt envelope commitments",
+      "input_digest": "sha256:298697db57c92cf81042d1e1d3458a441a4e6c24aecbc1060ace5e18716a0a45"
     }
   ],
   "intents": {
