@@ -162,6 +162,11 @@
       "id": "release-generated-notes",
       "summary": "Apply the exact generated Dactyl release notes",
       "input_digest": "sha256:df628105fa40a133f7682316632d7efc65c006d706451fdddf37fab086889dc6"
+    },
+    {
+      "id": "release-v0240-review-inputs",
+      "summary": "Propose the exact v0.24 package inputs for independent review",
+      "input_digest": "sha256:28f5b21b6b111b74447ed2ee52736ab3eae4eee249a1d5d9895f33d91764fbac"
     }
   ],
   "intents": {
