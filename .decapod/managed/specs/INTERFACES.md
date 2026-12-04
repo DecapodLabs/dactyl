@@ -1,5 +1,10 @@
 # Interfaces
 
+## Repository governance backend configuration (Refs #135, `bend_01m8zwhctk6j5p1x`)
+
+- **Decapod repository config (`.decapod/config.toml`)**: Sets `[repo].backend = "cloud"` (`Refs #135`) while leaving `[proof.commands]`, `[proof.repository_contract]`, `[proof.required_profile]`, `[init]`, `[custody]`, and `[tracker]` unchanged.
+- **Unchanged public Rust API (`src/lib.rs`)**: Introduces zero new or modified Rust crate symbols, Cargo features, `AccountOperation` variants, or external dependencies.
+
 ## Forge observation, cleanup receipt, and runner retirement surfaces (issue #164)
 
 - **Forge observation exports (`src/forge_observation.rs`, `src/lib.rs`)**: Unconditionally re-exports `FORGE_OBSERVATION_SCHEMA_VERSION` (`1`), `FORGE_OBSERVATION_RECEIPT_KIND` (`"dactyl.forge_observation.v1"`), `MAX_FORGE_OBSERVATION_PAGES` (`5`), `ForgeProvider`, `RepositoryIdentity`, `MergeObservationState::{Open, Draft, ClosedUnmerged, Merged, Unknown}`, `MergeMethodObserved::{MergeCommit, Squash, Rebase, Unknown}`, `ObservationUnknownReason`, `CacheProvenance`, `RequiredCheckObservation` (with `same_name_collision`), `BranchProtectionObservation`, `PullRequestObservationQuery`, `PullRequestObservation` (`from_unverified_hint`, `unknown_for_query`, `compute_digest`, `validate`, `has_same_name_check_collision`, `to_action_receipt_request`, `from_action_receipt_envelope`), and `normalize_github_pr_observation`. Feature-gated (`#[cfg(any(feature = "neon", feature = "supabase"))]`) re-exports `ForgeObservationClient` (`new`, `with_user_agent`, `observe_pull_request`, `observe_pull_request_async`).
@@ -395,7 +400,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240`
+- Repository signal fingerprint: `2216c5973b8aa042904819e2c690fa0b003528cb7fbca99c52e32c48cb642b53`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (37 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
