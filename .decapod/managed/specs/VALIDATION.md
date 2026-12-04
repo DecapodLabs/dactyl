@@ -393,7 +393,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0`
+- Repository signal fingerprint: `81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -430,3 +430,7 @@ Compare fixture digests from released Dactyl with the public v1 API after decodi
 ## Exact structured receipt number checks
 
 Run default and no-default Cargo checks for generic JSON round trips, signed zero, wide integers, smallest subnormal and largest finite binary64 values, canonical word refusals and payload bounds. Independently verify released v1 golden digests.
+
+## Explicit receipt numeric transport fixtures
+
+Check exact independent commitments, finite ranges, negative zero, legacy replay, matching request and envelope versions, local chain continuity and missing profile refusal before sending. Exercise all configured Cargo feature combinations.

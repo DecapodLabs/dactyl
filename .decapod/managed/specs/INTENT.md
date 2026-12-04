@@ -290,7 +290,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0`
+- Repository signal fingerprint: `81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -327,3 +327,7 @@ A compatible reader can independently verify the digest of a legacy numeric rece
 ## Exact typed receipt numbers
 
 Readers can preserve wide integers, finite fractions and signed zero when an explicitly versioned protocol sends a receipt payload through a generic JSON carrier.
+
+## Explicit numeric receipt continuity
+
+Preserve wide integers and finite binary64 payload values across supported SQLite and signed Cloud paths with independently verifiable receipts.

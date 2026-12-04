@@ -231,7 +231,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0`
+- Repository signal fingerprint: `81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -239,3 +239,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 ## Native read-only batch boundary
 
 A read-only connection cannot emit write operations. Its native batch endpoint must also enforce physical read-only execution at the trusted service boundary. Transport fixtures establish selection and envelope shape; real service and pooled-context enforcement require independent server proof.
+
+## Numeric receipt admission and response checks
+
+Validate the exact typed representation and conservative decoding budget before sending. Authenticate the selected Cloud profile in the existing request proof. Verify the same profile in a response and preserve current digest, authority, and replay checks.

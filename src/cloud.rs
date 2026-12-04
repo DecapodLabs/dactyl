@@ -8,8 +8,10 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use serde::Deserialize;
 
 use crate::action_receipt::{
-    validate_reconcile_lookup, ActionReceiptAppendOutcome, ActionReceiptAppendRequest,
-    ActionReceiptPage, ActionReceiptReconciliation, ReceiptCursor, ACTION_RECEIPT_ENVELOPE_VERSION,
+    mark_receipt_preflight, require_receipt_profile, validate_reconcile_lookup,
+    ActionReceiptAppendOutcome, ActionReceiptAppendRequest, ActionReceiptPage,
+    ActionReceiptReconciliation, ReceiptCursor, ACTION_RECEIPT_ENVELOPE_VERSION,
+    EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION,
 };
 use crate::budget::mark_remote_uncertain;
 use crate::connector::{
@@ -105,6 +107,7 @@ pub struct CloudConnector {
     proof_signer: Option<Arc<dyn RequestProofSigner>>,
     dpop_nonce: Option<String>,
     http_budget: ResourceBudget,
+    receipt_schema_version: u32,
     http_client: Arc<SharedHttpClient>,
 }
 
@@ -115,6 +118,7 @@ impl std::fmt::Debug for CloudConnector {
             .field("onboarding_prefix", &self.onboarding_prefix)
             .field("has_proof_signer", &self.proof_signer.is_some())
             .field("has_dpop_nonce", &self.dpop_nonce.is_some())
+            .field("receipt_schema_version", &self.receipt_schema_version)
             .finish()
     }
 }
@@ -223,6 +227,7 @@ impl CloudConnector {
                 proof_signer: None,
                 dpop_nonce: None,
                 http_budget,
+                receipt_schema_version: ACTION_RECEIPT_ENVELOPE_VERSION,
                 http_client,
             },
             metadata,
@@ -301,6 +306,7 @@ impl CloudConnector {
                 proof_signer: None,
                 dpop_nonce: None,
                 http_budget,
+                receipt_schema_version: ACTION_RECEIPT_ENVELOPE_VERSION,
                 http_client,
             },
             metadata,
@@ -318,8 +324,16 @@ impl CloudConnector {
             proof_signer: None,
             dpop_nonce: None,
             http_budget,
+            receipt_schema_version: ACTION_RECEIPT_ENVELOPE_VERSION,
             http_client,
         })
+    }
+
+    /// Select the exact numeric receipt profile for a deployment qualified for it.
+    /// A writer selects the same profile on its append request.
+    pub fn with_exact_numeric_receipts(mut self) -> Self {
+        self.receipt_schema_version = EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION;
+        self
     }
 
     /// Select the connection timeout, concurrency, keep-alive, and request
@@ -1089,14 +1103,16 @@ impl CloudConnector {
         budget: ResourceBudget,
         metadata_out: &mut CloudResponseMetadata,
     ) -> Result<ActionReceiptAppendOutcome, DactylError> {
+        require_receipt_profile(req.schema_version, self.receipt_schema_version)
+            .map_err(mark_receipt_preflight)?;
         let request_digest = req.request_digest()?;
         let attempt =
             OperationAttempt::new(&req.attempt_id)?.with_request_digest(&request_digest)?;
-        let body = serde_json::json!({
-            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+        let body = receipt_control_body(serde_json::json!({
+            "schema_version": req.schema_version,
             "receipt": req,
             "request_digest": request_digest,
-        });
+        }));
         let raw = self.control_request_internal(
             "dactyl_receipt_append_v1",
             &body,
@@ -1126,14 +1142,16 @@ impl CloudConnector {
         budget: ResourceBudget,
         metadata_out: &mut CloudResponseMetadata,
     ) -> Result<ActionReceiptAppendOutcome, DactylError> {
+        require_receipt_profile(req.schema_version, self.receipt_schema_version)
+            .map_err(mark_receipt_preflight)?;
         let request_digest = req.request_digest()?;
         let attempt =
             OperationAttempt::new(&req.attempt_id)?.with_request_digest(&request_digest)?;
-        let body = serde_json::json!({
-            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+        let body = receipt_control_body(serde_json::json!({
+            "schema_version": req.schema_version,
             "receipt": req,
             "request_digest": request_digest,
-        });
+        }));
         let raw = self
             .control_request_internal_async(
                 "dactyl_receipt_append_v1",
@@ -1173,13 +1191,13 @@ impl CloudConnector {
         if let Some(digest) = expected_request_digest {
             attempt = attempt.with_request_digest(digest)?;
         }
-        let body = serde_json::json!({
-            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+        let body = receipt_control_body(serde_json::json!({
+            "schema_version": self.receipt_schema_version,
             "stream_id": stream_id,
             "action_nonce": action_nonce,
             "attempt_id": attempt_id,
             "expected_request_digest": expected_request_digest,
-        });
+        }));
         let raw = self.control_request_internal(
             "dactyl_receipt_reconcile_v1",
             &body,
@@ -1193,6 +1211,7 @@ impl CloudConnector {
         )?;
         let reconciliation: ActionReceiptReconciliation = serde_json::from_value(raw)
             .map_err(|_| protocol("invalid action receipt reconciliation response"))?;
+        reconciliation.require_profile(self.receipt_schema_version)?;
         reconciliation.validate_for_lookup(
             stream_id,
             action_nonce,
@@ -1219,13 +1238,13 @@ impl CloudConnector {
         if let Some(digest) = expected_request_digest {
             attempt = attempt.with_request_digest(digest)?;
         }
-        let body = serde_json::json!({
-            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+        let body = receipt_control_body(serde_json::json!({
+            "schema_version": self.receipt_schema_version,
             "stream_id": stream_id,
             "action_nonce": action_nonce,
             "attempt_id": attempt_id,
             "expected_request_digest": expected_request_digest,
-        });
+        }));
         let raw = self
             .control_request_internal_async(
                 "dactyl_receipt_reconcile_v1",
@@ -1241,6 +1260,7 @@ impl CloudConnector {
             .await?;
         let reconciliation: ActionReceiptReconciliation = serde_json::from_value(raw)
             .map_err(|_| protocol("invalid action receipt reconciliation response"))?;
+        reconciliation.require_profile(self.receipt_schema_version)?;
         reconciliation.validate_for_lookup(
             stream_id,
             action_nonce,
@@ -1261,10 +1281,10 @@ impl CloudConnector {
         metadata_out: &mut CloudResponseMetadata,
     ) -> Result<ActionReceiptPage, DactylError> {
         cursor.validate()?;
-        let body = serde_json::json!({
-            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+        let body = receipt_control_body(serde_json::json!({
+            "schema_version": self.receipt_schema_version,
             "cursor": cursor,
-        });
+        }));
         let raw = self.control_request_internal(
             "dactyl_receipt_stream_v1",
             &body,
@@ -1278,6 +1298,7 @@ impl CloudConnector {
         )?;
         let page: ActionReceiptPage = serde_json::from_value(raw)
             .map_err(|_| protocol("invalid action receipt stream page response"))?;
+        page.require_profile(self.receipt_schema_version)?;
         page.validate_against_cursor(cursor)?;
         Ok(page)
     }
@@ -1294,10 +1315,10 @@ impl CloudConnector {
         metadata_out: &mut CloudResponseMetadata,
     ) -> Result<ActionReceiptPage, DactylError> {
         cursor.validate()?;
-        let body = serde_json::json!({
-            "schema_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+        let body = receipt_control_body(serde_json::json!({
+            "schema_version": self.receipt_schema_version,
             "cursor": cursor,
-        });
+        }));
         let raw = self
             .control_request_internal_async(
                 "dactyl_receipt_stream_v1",
@@ -1313,6 +1334,7 @@ impl CloudConnector {
             .await?;
         let page: ActionReceiptPage = serde_json::from_value(raw)
             .map_err(|_| protocol("invalid action receipt stream page response"))?;
+        page.require_profile(self.receipt_schema_version)?;
         page.validate_against_cursor(cursor)?;
         Ok(page)
     }
@@ -1899,6 +1921,13 @@ fn parse_auth_complete(result: &serde_json::Value) -> Result<(), DactylError> {
         ));
     }
     Ok(())
+}
+
+fn receipt_control_body(mut body: serde_json::Value) -> serde_json::Value {
+    if body["schema_version"] == EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION {
+        body["version"] = serde_json::Value::from(1);
+    }
+    body
 }
 
 fn reconcile_body(attempt: &OperationAttempt) -> serde_json::Value {

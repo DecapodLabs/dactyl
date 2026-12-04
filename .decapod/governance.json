@@ -1,8 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "b3a7a848899cdde7094b8ee308f43f597cf4d7ce",
-    "release": "v0.23.0",
+    "accepted_commit": "65308370759f2f584733a44e8be94c228eb88566",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -36,6 +35,18 @@
           "tests/sqlite_inspection.rs"
         ],
         "statement": "A dedicated read-only SQLite snapshot exposes consistent caller-owned scans with shared native/decoded-result budgets, explicit early stop and cleanup on every exit; unsupported remote routes do not execute or fall back.",
+        "status": "open"
+      },
+      "claim:claim:billing-allowlist-and-resource-limits-mutating": {
+        "falsifier": "Any of the 24 Propodus billing/merchant-firewall/bootstrap codes is dropped or mapped to a contradictory AdapterErrorKind, AccountOperation::ResourceLimits.is_mutating() returns false or drops MutationOutcome::Uncertain on post-send loss, any secret/raw error message leaks, or decapod validate / rust-contract fails.",
+        "proof_refs": [
+          "src/connector.rs",
+          "src/http_pool.rs",
+          "tests/cloud_connector.rs",
+          "tests/logical_connector.rs",
+          "tools/proof/check.py"
+        ],
+        "statement": "Dactyl allowlists all 24 Propodus live billing, merchant-firewall, and obsolete_bootstrap_workspace error codes with exact AdapterErrorKind mappings matching Propodus origin/main HTTP statuses, and classifies AccountOperation::ResourceLimits as mutating so post-send transport loss yields outcome_unknown and MutationOutcome::Uncertain without auto-retry.",
         "status": "open"
       },
       "claim:cloud-auth-purpose-transport": {
@@ -111,6 +122,7 @@
       "trajectory:2aca121a5c7eef59": "No compact representation selected before local inventory and agreed budgets; no live rewrite or hosted deployment authorized.",
       "trajectory:3c3c1d0816463f98": "Fedora CoreOS Podman VM getenforce=Enforcing attaches security.selinux xattrs causing the 14 Linux-only adapter::sqlite::recovery::tests to fail locally with recovery_metadata_unsupported; CI ubuntu-24.04-arm runs unlabelled ext4 /tmp",
       "trajectory:470ebd55a897e502": "Public config endpoint is a coordinated Propodus prerequisite and is not yet deployed",
+      "trajectory:513e770e4db56a4d": "Offline native Linux proof (tools/proof/check.py) verifies all unit, wire, feature-matrix, SQLite recovery, MSRV 1.85.0, and package checks; live Propodus Stripe checkout/billing execution remains outside offline validation scope.",
       "trajectory:7099daf12c898d5a": "Linux host SQLite Unix VFS and reliable filesystem no-replace rename/sync; no Android or non-Linux runtime proof",
       "trajectory:7ae8f2776cdb5fb2": "Only public metadata availability is verified; hosted OAuth, seat policy, real checkout and registry release are not attested.",
       "trajectory:7bfe185f1714997e": "local_sqlite and synthetic_http fixtures are executed; local_postgres, hosted_supabase, and live Propodus gateway deployments remain unavailable in offline proof",
@@ -121,117 +133,159 @@
     }
   },
   "change": {
-    "id": "change_01M8YEXB7Q05YDS12HB7K92PZ6",
-    "base_commit": "b3a7a848899cdde7094b8ee308f43f597cf4d7ce",
+    "id": "change_01M8Z66WS35N61Y71K0VXESVS8",
+    "base_commit": "65308370759f2f584733a44e8be94c228eb88566",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:billing-allowlist-and-resource-limits-mutating": {
-      "statement": "Dactyl allowlists all 24 Propodus live billing, merchant-firewall, and obsolete_bootstrap_workspace error codes with exact AdapterErrorKind mappings matching Propodus origin/main HTTP statuses, and classifies AccountOperation::ResourceLimits as mutating so post-send transport loss yields outcome_unknown and MutationOutcome::Uncertain without auto-retry.",
-      "falsifier": "Any of the 24 Propodus billing/merchant-firewall/bootstrap codes is dropped or mapped to a contradictory AdapterErrorKind, AccountOperation::ResourceLimits.is_mutating() returns false or drops MutationOutcome::Uncertain on post-send loss, any secret/raw error message leaks, or decapod validate / rust-contract fails.",
-      "status": "open",
+    "explicit-versioned-receipt-profile": {
+      "statement": "An explicit numeric profile binds both versions of the receipt commitments and preserves legacy relationships across the supported SQLite and Cloud connector calls.",
+      "falsifier": "A digest changes, a default Cloud client sends a V2 request, a mixed profile reader accepts an undeclared receipt, or a retry changes the stored effect.",
+      "status": "supported",
       "proof_refs": [
-        "src/connector.rs",
-        "src/http_pool.rs",
-        "tests/cloud_connector.rs",
-        "tests/logical_connector.rs",
-        "tools/proof/check.py"
+        "tests/action_receipt_transport_163.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-billing-allowlist-resource-limits-1",
-      "summary": "Allowlist 24 Propodus billing, merchant-firewall, and obsolete_bootstrap_workspace error codes in src/http_pool.rs; classify AccountOperation::ResourceLimits as mutating in src/connector.rs; update unit/wire tests, docs/cloud-connectors.md, and living specs.",
-      "input_digest": "sha256:e6661b5a1c145e5ac722bb5562f2961e82ce0a2f932babbf2d1e8bbd30815881",
-      "proof_refs": [
-        "docs/cloud-connectors.md",
-        "src/connector.rs",
-        "src/http_pool.rs",
-        "tests/cloud_connector.rs",
-        "tests/logical_connector.rs"
-      ]
+      "id": "numeric-receipt-profile-author-0",
+      "summary": "Bound the exact numeric receipt profile before transport",
+      "input_digest": "sha256:3ca6e1f5743b13068fe27be73c34be61cee14a6fe39045893d893aa9152097a5"
     },
     {
-      "id": "chk-reconcile-0230-inventory-and-01710-pin",
-      "summary": "Reconcile reviewed_sources_digest for accepted dactyl-db 0.23.0 release and align tools/proof/Containerfile to decapod v0.171.0-debian.",
-      "input_digest": "sha256:1ace8fea226abd636c2cee5fa658c9baa09a10a094c5953d47c23f9c0bb1a27d",
-      "proof_refs": [
-        ".decapod/config.toml",
-        "tools/proof/Containerfile"
-      ]
+      "id": "numeric-receipt-profile-author-1",
+      "summary": "feat(receipts): commit exact numeric receipt envelopes by version",
+      "input_digest": "sha256:f02890cf2b75067ff0d316059f4bf394d840fcf05db694e6c38568b63e910274"
     },
     {
-      "id": "chk-verification-evidence-and-blocker-3",
-      "summary": "Record observed host 8-feature/MSRV 1.85.0 test results, 197/197 governance gate pass, and exact Fedora CoreOS Podman SELinux /tmp blocker in VALIDATION.md and governance trajectory.",
-      "input_digest": "sha256:9d01b350e1edb4c2dd3d18925934bcec1f47111956d02db9f09cae094589af6d",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
+      "id": "numeric-receipt-profile-author-2",
+      "summary": "Select and sign the explicit numeric Cloud receipt profile",
+      "input_digest": "sha256:253516f84abc14f455a0cedf737674fbe040b7fb7e56320662b763ba74154295"
     },
     {
-      "id": "chk-trajectory-epoch-refresh-4",
-      "summary": "Start fresh trajectory run_billing_restore_2 bound to active validation epoch after VALIDATION.md update.",
-      "input_digest": "sha256:21cb4b53f5532010a65835146a2e263739836c5b88a953c654dcb03a4942d7a4",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
+      "id": "numeric-receipt-profile-author-3",
+      "summary": "Preserve native SQLite receipt profile history",
+      "input_digest": "sha256:8755c08d3c6765a6ede27bba6e29b39ecd8975686859444b978ed6fdfada6063"
     },
     {
-      "id": "chk-project-check-receipt-5",
-      "summary": "Commit project-check validation receipt (epoch ve_68721a6c18a9d495, 196/196 passed, 0 failed) so worktree is clean.",
-      "input_digest": "sha256:aa9589f74bc7c254ec50b8b8606433cdaa1395e10a356e6e38ef0bef20ec2d51",
-      "proof_refs": [
-        ".decapod/governance.json"
-      ]
+      "id": "numeric-receipt-profile-author-4",
+      "summary": "Keep the legacy Supabase adapter profile explicit",
+      "input_digest": "sha256:732a63db638f99bc82675d7e46a8b6a076005163574142737b4e327bcb3cbd48"
     },
     {
-      "id": "chk-merge-origin-main-and-refresh-specs",
-      "summary": "Merge origin/main (c9ed3bd), revert local Containerfile diff to match origin/main, refresh living specs and canonical spec reviews.",
-      "input_digest": "sha256:81af3f1e7135fbfdfc19d139e2da1d9bb674df37985e512f4ca46efe66045afb",
-      "proof_refs": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
+      "id": "numeric-receipt-profile-author-5",
+      "summary": "Preserve typed Cloud numeric receipt refusals",
+      "input_digest": "sha256:d66b1b990cdc554b1a492792e877741216e6d45c8e8771e337c9ade942704886"
     },
     {
-      "id": "chk-trajectory-native-linux-validate-run-3",
-      "summary": "Start clean trajectory run_billing_restore_3 for exact-head native Linux decapod validate.",
-      "input_digest": "sha256:4338137bc4547976b5950b4afadfb4a95c21e861ab10ca80e2fe0990b16367de",
-      "proof_refs": [
-        ".decapod/managed/specs/VALIDATION.md"
-      ]
+      "id": "numeric-receipt-profile-author-6",
+      "summary": "Export the exact numeric receipt schema version",
+      "input_digest": "sha256:d088e3697edac7e33ab757a04acf1799c5c1e2b54c99a8f303101ad239d04800"
     },
     {
-      "id": "chk-manifest-01730-refresh",
-      "summary": "Refresh .decapod/managed/.manifest.json under decapod 0.173.0 matching origin/main before exact-head native Linux validation.",
-      "input_digest": "sha256:bd4435dcf0edfab62b9895e34c6f9773f93eb0f75be007c738bf1b5caf96c814",
-      "proof_refs": [
-        ".decapod/managed/.manifest.json"
-      ]
+      "id": "numeric-receipt-profile-author-7",
+      "summary": "Verify numeric receipt transport across SQLite and signed Cloud",
+      "input_digest": "sha256:d29523f19cda1b86627193e8afe02507e6922b99f87e400b1a0d816683eacb42"
+    },
+    {
+      "id": "numeric-receipt-profile-author-8",
+      "summary": "Describe numeric receipt envelope commitments",
+      "input_digest": "sha256:298697db57c92cf81042d1e1d3458a441a4e6c24aecbc1060ace5e18716a0a45"
+    },
+    {
+      "id": "numeric-receipt-profile-author-9",
+      "summary": "Record explicit receipt profile continuity",
+      "input_digest": "sha256:8f1b7f435064609ea821a0e148cfcecec6979770ba82a65daee9a01332f4c988"
+    },
+    {
+      "id": "numeric-receipt-profile-author-10",
+      "summary": "Document explicit numeric receipts and legacy profile behavior",
+      "input_digest": "sha256:2b8d0531c4d5d3cb2f452dac1935c5b8aaaba14503ab1dbf11a173819f359899"
+    },
+    {
+      "id": "numeric-receipt-profile-author-11",
+      "summary": "Document exact numeric receipt request safeguards",
+      "input_digest": "sha256:3a6153da8b35504c042a53b196a3f7e905e59103a27a7c1e8bbb92288d106c61"
+    },
+    {
+      "id": "numeric-receipt-profile-author-12",
+      "summary": "Document the versioned numeric receipt acceptance suite",
+      "input_digest": "sha256:64358c1c6853d8237f522a7f2b2b1fd5ae43a5f4cb28363aa62a3a578a227608"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-5",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:79b8883142fcf04934305f6c726b7f275e3548a70fb98cb27179a05e45b235d0"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-6",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/ARCHITECTURE.md",
+      "input_digest": "sha256:3cabaf10fb489fbf0add233cfbeb9263a84929d472519ad12ee266724aa5d2e6"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-7",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/INTENT.md",
+      "input_digest": "sha256:bce7db979e56b15dcd4239048cb12206b8c6aeb99297bc3ffdc38e78187a407e"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-8",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/INTERFACES.md",
+      "input_digest": "sha256:e683cf0ed979864b691cf799bf234291460b860258d8226317e405db59218e96"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-9",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/OPERATIONS.md",
+      "input_digest": "sha256:23c037e79643d52e144c8922cc5e946fbdcb956d477734485277d9eccd11a200"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-10",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/README.md",
+      "input_digest": "sha256:0c68f3fd2c42e9f705327ce80dceb8fedb4a72f15abe42ec5bf0f2107960f6a4"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-11",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/SECURITY.md",
+      "input_digest": "sha256:2b8c832a7ea1bdbce7e5995693f987dfd1ccafc2695fa93636e5b1eb2506f4f3"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-12",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/SEMANTICS.md",
+      "input_digest": "sha256:a82fc98887547adb7f745f44c96609be97292a5918dab36bd92872467c8c6673"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-13",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/VALIDATION.md",
+      "input_digest": "sha256:0e0cb22ab98302a85f4042768a9e7632f1ddb2ab58b3ee4e2782c3014bf9822d"
     }
   ],
   "intents": {
-    "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6": {
+    "intent:change_01M8Z66WS35N61Y71K0VXESVS8": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        ".decapod/managed/specs",
+        "src/action_receipt.rs",
+        "src/adapter/sqlite/receipts.rs",
+        "src/adapter/supabase.rs",
+        "src/cloud.rs",
+        "src/http_pool.rs",
+        "src/lib.rs",
+        "src/receipt_numeric_v2.rs",
+        "tests/action_receipt_transport_163.rs"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+      "id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Align billing error allowlist and ResourceLimits mutation classification for live billing",
-      "refined_intent": "Align billing error allowlist and ResourceLimits mutation classification for live billing",
+      "raw_intent": "Carry explicitly versioned exact numeric receipts through supported Dactyl transport\n\nBind exact numeric V2 receipts through normal SQLite and signed Cloud paths with profile negotiation, replay, readback, and preserved V1 history. Qualify package publication independently.",
+      "refined_intent": "Carry explicitly versioned exact numeric receipts through supported Dactyl transport\n\nBind exact numeric V2 receipts through normal SQLite and signed Cloud paths with profile negotiation, replay, readback, and preserved V1 history. Qualify package publication independently.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -244,338 +298,121 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Allowlist all 24 Propodus live billing, merchant-firewall, and bootstrap-workspace error codes in src/http_pool.rs with status-accurate AdapterErrorKind mappings, classify AccountOperation::ResourceLimits as mutating in src/connector.rs so post-send transport loss attaches MutationOutcome::Uncertain, update tests/docs/living specs, and verify via decapod validate.",
+      "intent": "Dactyl issue 177. Carry the explicit version-two numeric receipt over normal SQLite append and Cloud connector calls. Preserve legacy transport bytes and protect all requests and responses with the existing authority and proof boundaries.",
       "phases": [],
       "proof_hooks": [
-        "decapod validate",
-        "tools/proof/check.py (via decapod validate)"
+        "Verify exact independent digests, signed Cloud serialization, SQLite replay/stream, refusal for unset profile, early invalid payload handling, and then run the pinned full native contract."
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified architecture spec matches merged origin/main plus 24 Propodus billing/merchant-firewall/bootstrap error codes and AccountOperation::ResourceLimits mutating dispatch.",
-          "reviewed_code_fingerprint": "8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0",
-          "spec_material_hash": "02196c9af8b86cca90fe24538192ae0610fdd7d40a0a97ccabd6134f8e8ad04f"
+          "reason": "The explicit version commits numeric payload and chain integrity and leaves existing authority with the selected backend and signed request.",
+          "reviewed_code_fingerprint": "81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844",
+          "spec_material_hash": "6dba6ac50d2797d57712e30af2436c67a2fe9d6e3c5b8e16396a998158552939"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified interfaces spec matches merged origin/main plus all 24 allowlisted billing/firewall/bootstrap codes and AccountOperation::ResourceLimits.is_mutating()==true.",
-          "reviewed_code_fingerprint": "8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0",
-          "spec_material_hash": "856b3549a1704c9966cf9c0137282b9fb4ef12410d87f09f2323a65d2d6ce041"
+          "reason": "The explicit version commits numeric payload and chain integrity and leaves existing authority with the selected backend and signed request.",
+          "reviewed_code_fingerprint": "81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844",
+          "spec_material_hash": "a03749a67e1e61a98f853994be8d4b1da94668f68abf8306be02c17c9ecf70b3"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified security spec matches merged origin/main plus closed allowlist scrubbing, non-retryable billing_response_invalid Protocol mapping, and ResourceLimits fail-closed uncertainty.",
-          "reviewed_code_fingerprint": "8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0",
-          "spec_material_hash": "c00612d9818d4b85f18594e1df1b298ce1f8a35f494ae26592a1843688342322"
+          "reason": "The explicit version commits numeric payload and chain integrity and leaves existing authority with the selected backend and signed request.",
+          "reviewed_code_fingerprint": "81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844",
+          "spec_material_hash": "abdb43c1bdd2fb55810f17d17cf4a793ad294528e02ea9fde487334c0567d630"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Align billing error allowlist and ResourceLimits mutation classification for live billing",
+      "title": "Sign and verify explicitly selected exact numeric receipts",
       "todo_ids": [
-        "bugs_01m8yews0bqmxa23"
+        "cicd_01m8z66frt9fp38a"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796339446Z"
+      "updated_at": "1796343366Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5114892035397e04e9bdcff47693a5df0fa45f2e172c2dc254ea79335d88e695",
-      "checks": [],
-      "current_phase": "verification",
+      "artifact_hash": "sha256:21fb0712d29a35c500d93079a386f30c6c1a5ca5450407992f416c28cb61a4dc",
+      "checks": [
+        {
+          "name": "independent_profile_hashes",
+          "status": "passed"
+        },
+        {
+          "name": "signed_cloud_profile_and_legacy_refusals",
+          "status": "passed"
+        },
+        {
+          "name": "sqlite_numeric_profile",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+            "intent_id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+            "intent_id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8YEXBB3D1BH66W7WTAMCFYM",
+            "detail": "trajectory:branch_01M8Z66WW2NTXNAWWZB86PVADV",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+            "intent_id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M8YEXBB3D1BH66W7WTAMCFYM",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
-          },
-          {
-            "detail": "trajectory:branch_01M8YEXBB3D1BH66W7WTAMCFYM",
-            "event_id": "event:6",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
-            "kind": "trajectory_step_recorded",
-            "sequence": 6
-          },
-          {
-            "detail": "trajectory:branch_01M8YEXBB3D1BH66W7WTAMCFYM",
-            "event_id": "event:7",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
-            "kind": "trajectory_step_recorded",
-            "sequence": 7
-          },
-          {
-            "detail": "trajectory:branch_01M8YEXBB3D1BH66W7WTAMCFYM",
-            "event_id": "event:8",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
-            "kind": "trajectory_step_recorded",
-            "sequence": 8
-          },
-          {
-            "detail": "trajectory:run_billing_restore_2",
-            "event_id": "event:9",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
-            "kind": "trajectory_step_recorded",
-            "sequence": 9
-          },
-          {
-            "detail": "trajectory:run_billing_restore_2",
-            "event_id": "event:10",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
-            "kind": "trajectory_step_recorded",
-            "sequence": 10
-          },
-          {
-            "detail": "trajectory:run_billing_restore_3",
-            "event_id": "event:11",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
-            "kind": "trajectory_step_recorded",
-            "sequence": 11
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 11,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8YEXBB3D1BH66W7WTAMCFYM": {
+          "branch_01M8Z66WW2NTXNAWWZB86PVADV": {
             "evidence_only": true,
-            "id": "branch_01M8YEXBB3D1BH66W7WTAMCFYM",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+            "id": "branch_01M8Z66WW2NTXNAWWZB86PVADV",
+            "intent_id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
             "steps": [
               {
                 "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/http_pool.rs",
-                  "src/connector.rs",
                   "src/cloud.rs",
-                  "src/error.rs",
-                  "tests/cloud_connector.rs",
-                  "tests/logical_connector.rs",
-                  "docs/cloud-connectors.md"
+                  "The existing complete SQLite/Cloud receipt suite passed with the explicitly bound profile and preserved legacy fixtures. The no-default checks independently verified supported digests, finite exact numbers and incompatible payloads. The native service has independent qualification."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "sqlite_numeric_profile",
+                  "signed_cloud_profile_and_legacy_refusals",
+                  "independent_profile_hashes"
+                ],
                 "scope": [
-                  "root"
+                  ".decapod/managed/specs",
+                  "src/action_receipt.rs",
+                  "src/adapter/sqlite/receipts.rs",
+                  "src/adapter/supabase.rs",
+                  "src/cloud.rs",
+                  "src/http_pool.rs",
+                  "src/lib.rs",
+                  "src/receipt_numeric_v2.rs",
+                  "tests/action_receipt_transport_163.rs"
                 ],
                 "sequence": 4,
-                "validation_findings": [
-                  "Offline synthetic_http and unit tests verify wire error normalization, secret redaction, and ResourceLimits uncertain-mutation semantics; live Propodus Stripe checkout/billing execution remains outside offline validation scope."
-                ]
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/http_pool.rs",
-                  "src/connector.rs",
-                  "tests/cloud_connector.rs",
-                  "tests/logical_connector.rs",
-                  "docs/cloud-connectors.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
-              },
-              {
-                "action": "validation",
-                "command": "decapod validate",
-                "custody_event_id": "event:6",
-                "observations": [
-                  ".decapod/governance.json",
-                  ".decapod/governance.json",
-                  "validation epoch ve_80c555c1c8a6ec98 completed with zero failures"
-                ],
-                "proof_refs": [
-                  "decapod validate"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 6,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:7",
-                "observations": [
-                  ".decapod/config.toml",
-                  "tools/proof/Containerfile",
-                  ".decapod/managed/specs/VALIDATION.md"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 7,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:8",
-                "observations": [
-                  "Host 8-feature matrix (all-features, none, sqlite, neon, supabase, sqlite+neon, sqlite+supabase, neon+supabase), cargo fmt, clippy (-D warnings), package --list, and MSRV 1.85.0 Linux billing/connector suites (commercial_allowlist_tests 4/4, cloud_connector 22/22, logical_connector 9/9) all passed."
-                ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "cargo_clippy_all_features",
-                  "cargo_clippy_sqlite_neon",
-                  "cargo_test_all_8_features_host",
-                  "msrv_1_85_0_billing_connector_tests",
-                  "decapod_validate_governance_197_gates",
-                  "podman_linux_recovery_14_selinux_tmp",
-                  "live_propodus_billing"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 8,
-                "validation_findings": [
-                  "macOS Fedora CoreOS Podman VM attaches security.selinux xattrs to /tmp, causing the 14 pre-existing Linux-only adapter::sqlite::recovery::tests to fail with recovery_metadata_unsupported inside tools/proof/check.py; requires unlabelled Linux ext4 /tmp (such as CI ubuntu-24.04-arm) for full decapod validate publication_ready=true."
-                ]
-              }
-            ]
-          },
-          "run_billing_restore_2": {
-            "evidence_only": true,
-            "id": "run_billing_restore_2",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
-            "steps": [
-              {
-                "action": "verification",
-                "custody_event_id": "event:9",
-                "observations": [
-                  "src/http_pool.rs",
-                  "src/connector.rs",
-                  "src/cloud.rs",
-                  "src/error.rs",
-                  "tests/cloud_connector.rs",
-                  "tests/logical_connector.rs",
-                  "docs/cloud-connectors.md",
-                  "src/http_pool.rs",
-                  "src/connector.rs",
-                  "tests/cloud_connector.rs",
-                  "tests/logical_connector.rs",
-                  "docs/cloud-connectors.md",
-                  ".decapod/config.toml",
-                  "tools/proof/Containerfile",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Host 8-feature matrix (all-features, none, sqlite, neon, supabase, sqlite+neon, sqlite+supabase, neon+supabase), cargo fmt, clippy (-D warnings), package --list, and MSRV 1.85.0 Linux billing/connector suites (commercial_allowlist_tests 4/4, cloud_connector 22/22, logical_connector 9/9) all passed."
-                ],
-                "proof_refs": [
-                  "cargo_fmt",
-                  "cargo_clippy_all_features",
-                  "cargo_clippy_sqlite_neon",
-                  "cargo_test_all_8_features_host",
-                  "msrv_1_85_0_billing_connector_tests",
-                  "decapod_validate_governance_197_gates",
-                  "podman_linux_recovery_14_selinux_tmp",
-                  "live_propodus_billing"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 9,
-                "validation_findings": [
-                  "macOS Fedora CoreOS Podman VM attaches security.selinux xattrs to /tmp, causing the 14 pre-existing Linux-only adapter::sqlite::recovery::tests to fail with recovery_metadata_unsupported inside tools/proof/check.py; requires unlabelled Linux ext4 /tmp (such as CI ubuntu-24.04-arm) for full decapod validate publication_ready=true."
-                ]
-              },
-              {
-                "action": "validation",
-                "command": "decapod validate",
-                "custody_event_id": "event:10",
-                "observations": [
-                  ".decapod/governance.json",
-                  ".decapod/governance.json",
-                  "validation epoch ve_68721a6c18a9d495 completed with zero failures"
-                ],
-                "proof_refs": [
-                  "decapod validate"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 10,
-                "validation_findings": []
-              }
-            ]
-          },
-          "run_billing_restore_3": {
-            "evidence_only": true,
-            "id": "run_billing_restore_3",
-            "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
-            "steps": [
-              {
-                "action": "verification",
-                "custody_event_id": "event:11",
-                "observations": [
-                  "src/http_pool.rs",
-                  "src/connector.rs",
-                  "src/cloud.rs",
-                  "src/error.rs",
-                  "tests/cloud_connector.rs",
-                  "tests/logical_connector.rs",
-                  "docs/cloud-connectors.md",
-                  "src/http_pool.rs",
-                  "src/connector.rs",
-                  "tests/cloud_connector.rs",
-                  "tests/logical_connector.rs",
-                  "docs/cloud-connectors.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md"
-                ],
-                "proof_refs": [],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 11,
-                "validation_findings": [
-                  "Offline native Linux proof (tools/proof/check.py) verifies all unit, wire, feature-matrix, SQLite recovery, MSRV 1.85.0, and package checks; live Propodus Stripe checkout/billing execution remains outside offline validation scope."
-                ]
               }
             ]
           }
@@ -583,43 +420,34 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "docs/cloud-connectors.md",
-        "src/cloud.rs",
-        "src/connector.rs",
-        "src/error.rs",
-        "src/http_pool.rs",
-        "tests/cloud_connector.rs",
-        "tests/logical_connector.rs"
+      "evidence": [
+        "The existing complete SQLite/Cloud receipt suite passed with the explicitly bound profile and preserved legacy fixtures. The no-default checks independently verified supported digests, finite exact numbers and incompatible payloads. The native service has independent qualification."
       ],
-      "intent_id": "intent:change_01M8YEXB7Q05YDS12HB7K92PZ6",
+      "inspected_files": [],
+      "intent_id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "docs/cloud-connectors.md",
-        "src/connector.rs",
-        "src/http_pool.rs",
-        "tests/cloud_connector.rs",
-        "tests/logical_connector.rs"
+        "src/cloud.rs"
       ],
       "next_transitions": [
-        "Run exact-head decapod validate inside unlabelled native Linux ARM64 container (localhost/dactyl-proof:0.171.0-portfolio-debian), then fast-forward push and open PR."
+        "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        ".decapod/managed/specs",
+        "src/action_receipt.rs",
+        "src/adapter/sqlite/receipts.rs",
+        "src/adapter/supabase.rs",
+        "src/cloud.rs",
+        "src/http_pool.rs",
+        "src/lib.rs",
+        "src/receipt_numeric_v2.rs",
+        "tests/action_receipt_transport_163.rs"
       ],
-      "run_id": "run_billing_restore_3",
+      "run_id": "branch_01M8Z66WW2NTXNAWWZB86PVADV",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m8yews0bqmxa23",
+      "task_id": "cicd_01m8z66frt9fp38a",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Offline native Linux proof (tools/proof/check.py) verifies all unit, wire, feature-matrix, SQLite recovery, MSRV 1.85.0, and package checks; live Propodus Stripe checkout/billing execution remains outside offline validation scope."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {

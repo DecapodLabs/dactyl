@@ -389,7 +389,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0`
+- Repository signal fingerprint: `81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -442,3 +442,7 @@ The numeric request fixture carries the released v1 digest beside an exact paylo
 ## Structured numeric receipt payload version two
 
 The encode_receipt_numeric_payload_v2 and decode_receipt_numeric_payload_v2 functions exchange an object with version 2, json and numbers. Every numeric leaf in json is unsigned zero. Consume one word per leaf in array order and UTF-8 byte order of object keys. A u word holds canonical unsigned decimal, an i word holds canonical strictly negative decimal, and an f word holds exactly sixteen lowercase hexadecimal digits of finite IEEE 754 binary64 bits. The calling protocol owns raw JSON admission, version negotiation and digest selection.
+
+## Exact numeric receipt profile
+
+Convert the append request with into_exact_numeric_profile. A CloudConnector selects with_exact_numeric_receipts for a deployment qualified for that profile. Legacy requests retain their original body. Local SQLite preserves explicit numeric receipts in the established append-only chain.

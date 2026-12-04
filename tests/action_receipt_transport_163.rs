@@ -376,6 +376,67 @@ mod sqlite_receipt_tests {
     }
 
     #[test]
+    fn sqlite_numeric_profile_preserves_legacy_receipts_and_rejects_downgrade() {
+        let dir = tempdir().unwrap();
+        let conn = open_rw(&dir.path().join("mixed-receipts.sqlite"));
+        let stream = "stream:typed-sqlite";
+        let first = make_request(
+            stream,
+            "old",
+            "attempt-old",
+            ActionReceiptStatus::Completed,
+            json!({"value": 42}),
+        );
+        let legacy = conn.append_action_receipt(&first).unwrap();
+        let typed = make_request(
+            stream,
+            "new",
+            "attempt-new",
+            ActionReceiptStatus::Completed,
+            json!({"values": [u64::MAX, -0.0f64, f64::from_bits(1)]}),
+        )
+        .into_exact_numeric_profile()
+        .unwrap();
+        let exact = conn.append_action_receipt(&typed).unwrap();
+        assert_eq!(
+            exact.envelope().prev_chain_hash,
+            legacy.envelope().envelope_digest
+        );
+        for (request, outcome) in [(&first, &legacy), (&typed, &exact)] {
+            match conn.append_action_receipt(request).unwrap() {
+                ActionReceiptAppendOutcome::DuplicateIdempotent(existing) => {
+                    assert_eq!(&existing, outcome.envelope());
+                }
+                _ => panic!("replay created another receipt"),
+            }
+        }
+
+        let next_legacy = make_request(
+            stream,
+            "after",
+            "attempt-after",
+            ActionReceiptStatus::Completed,
+            json!({"value": 18}),
+        );
+        let error = conn.append_action_receipt(&next_legacy).unwrap_err();
+        assert_eq!(error.adapter_code(), Some("receipt_schema_mismatch"));
+        let page = conn
+            .stream_action_receipts(&ReceiptCursor::start(stream))
+            .unwrap();
+        assert_eq!(
+            page.items,
+            vec![legacy.envelope().clone(), exact.envelope().clone()]
+        );
+        let decoded = dactyl_db::decode_receipt_numeric_payload_v2(&page.items[1].payload).unwrap();
+        assert_eq!(decoded["values"][0].as_u64(), Some(u64::MAX));
+        assert_eq!(
+            decoded["values"][1].as_f64().unwrap().to_bits(),
+            (-0.0f64).to_bits()
+        );
+        assert_eq!(decoded["values"][2].as_f64().unwrap().to_bits(), 1);
+    }
+
+    #[test]
     fn concurrent_multithread_appends_preserve_monotonic_sequence_and_hash_chain() {
         let dir = tempdir().unwrap();
         let db_path = dir.path().join("concurrent_receipts.sqlite");
@@ -1013,6 +1074,7 @@ mod cloud_receipt_tests {
 
     struct RecordedReq {
         headers: HashMap<String, String>,
+        body: Value,
     }
 
     #[derive(Clone)]
@@ -1268,6 +1330,7 @@ mod cloud_receipt_tests {
                             .unwrap_or(Value::Null);
                     recorded_srv.lock().unwrap().push(RecordedReq {
                         headers: headers.clone(),
+                        body: body.clone(),
                     });
 
                     let current_fault = fault_srv.lock().unwrap().clone();
@@ -1509,6 +1572,87 @@ mod cloud_receipt_tests {
                 let _ = handle.join();
             }
         }
+    }
+
+    #[tokio::test]
+    async fn cloud_signs_explicit_numeric_profile_and_preserves_legacy_selection() {
+        let server = CloudReceiptServer::spawn(12);
+        let signer = Arc::new(RecordingDpopSigner::new());
+        let config = SupabaseRpcConfig::v1(server.origin.clone(), PUB_KEY).with_device_gateway();
+        let legacy = CloudConnector::with_config(config)
+            .unwrap()
+            .with_proof_signer(signer.clone());
+        let exact = legacy.clone().with_exact_numeric_receipts();
+        let request = make_request(
+            "stream:typed-cloud",
+            "stable-nonce",
+            "stable-attempt",
+            ActionReceiptStatus::Completed,
+            json!({"values": [u64::MAX, -0.0f64, f64::from_bits(1)]}),
+        )
+        .into_exact_numeric_profile()
+        .unwrap();
+        let budget = ResourceBudget::v1();
+        let bearer = Some(BEARER);
+        let mut metadata = CloudResponseMetadata::default();
+        let refused = legacy
+            .append_action_receipt(&request, bearer, None, budget, &mut metadata)
+            .unwrap_err();
+        assert_eq!(refused.adapter_code(), Some("receipt_schema_mismatch"));
+        assert_eq!(refused.mutation_outcome(), MutationOutcome::NotAttempted);
+        assert!(server.recorded.lock().unwrap().is_empty());
+        let appended = exact
+            .append_action_receipt(&request, bearer, None, budget, &mut metadata)
+            .unwrap();
+        assert!(matches!(appended, ActionReceiptAppendOutcome::Appended(_)));
+        let replay = exact
+            .append_action_receipt_async(&request, bearer, None, budget, &mut metadata)
+            .await
+            .unwrap();
+        assert!(matches!(
+            replay,
+            ActionReceiptAppendOutcome::DuplicateIdempotent(_)
+        ));
+        assert_eq!(replay.envelope(), appended.envelope());
+
+        let digest = request.request_digest().unwrap();
+        let observed = exact
+            .reconcile_action_receipt(
+                &request.stream_id,
+                &request.action_nonce,
+                &request.attempt_id,
+                Some(&digest),
+                bearer,
+                None,
+                budget,
+                &mut metadata,
+            )
+            .unwrap();
+        assert_eq!(
+            observed,
+            ActionReceiptReconciliation::Found(appended.envelope().clone())
+        );
+        let cursor = ReceiptCursor::start(&request.stream_id);
+        let page = exact
+            .stream_action_receipts_async(&cursor, bearer, None, budget, &mut metadata)
+            .await
+            .unwrap();
+        assert_eq!(page.items, vec![appended.envelope().clone()]);
+        let wrong_reader = legacy
+            .stream_action_receipts(&cursor, bearer, None, budget, &mut metadata)
+            .unwrap_err();
+        assert_eq!(wrong_reader.adapter_code(), Some("receipt_schema_mismatch"));
+
+        let recorded = server.recorded.lock().unwrap();
+        assert_eq!(recorded.len(), 5);
+        assert_eq!(signer.integrities.lock().unwrap().len(), 5);
+        for selected in &recorded[..4] {
+            assert_eq!(selected.body["request"]["schema_version"], 2);
+            assert_eq!(selected.body["request"]["version"], 1);
+            assert!(selected.headers.contains_key("dpop"));
+        }
+        assert_eq!(recorded[4].body["request"]["schema_version"], 1);
+        assert!(recorded[4].body["request"].get("version").is_none());
     }
 
     #[tokio::test]

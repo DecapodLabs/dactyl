@@ -333,7 +333,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8df68e999a8fb9c167db1484c05e6acd647cf8e4047a69d6c582b5d39f888fe0`
+- Repository signal fingerprint: `81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
@@ -374,3 +374,7 @@ The version-one receipt digest commits to the numeric spelling emitted by the le
 ## Structured receipt number transport
 
 The opt-in v2 payload codec carries a zero-shaped JSON value and an ordered list of typed numeric words. It restores typed numbers after a JSON carrier normalizes its numbers. Version-one receipt commitments remain authoritative for existing chains.
+
+## Versioned exact numeric receipt envelopes
+
+Bind the selected receipt profile to its request and envelope digests. Shared chain verification accepts authentic historical version-one commitments alongside explicitly selected numeric receipts.

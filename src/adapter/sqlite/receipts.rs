@@ -104,7 +104,8 @@ pub(super) fn append_action_receipt(
             ));
         }
 
-        let (next_seq, prev_chain_hash) = next_sequence_and_prev_hash(&connection, &req.stream_id)?;
+        let (next_seq, prev_chain_hash) =
+            next_sequence_and_prev_hash(&connection, &req.stream_id, req.schema_version)?;
         let next_seq_i64 = i64::try_from(next_seq).map_err(|_| {
             DactylError::adapter_with_code(
                 AdapterErrorKind::Corrupt,
@@ -545,15 +546,24 @@ fn lookup_by_sequence(
 fn next_sequence_and_prev_hash(
     connection: &SqliteConnection,
     stream_id: &str,
+    schema_version: u32,
 ) -> Result<(u64, String), DactylError> {
     let sql = format!(
-        "SELECT sequence, envelope_digest FROM {RECEIPTS_TABLE} \
+        "SELECT sequence, envelope_digest, schema_version FROM {RECEIPTS_TABLE} \
          WHERE stream_id = ?1 ORDER BY sequence DESC LIMIT 1"
     );
     let rows = query_rows(connection, &sql, &[Parameter::Text(stream_id.to_owned())])?;
     let Some(row) = rows.as_slice().first() else {
         return Ok((1, GENESIS_RECEIPT_CHAIN_HASH.to_owned()));
     };
+    let prior_profile = u32::try_from(row_i64(row, 2)?).map_err(|_| {
+        DactylError::adapter_with_code(
+            AdapterErrorKind::Corrupt,
+            "receipt_schema_mismatch",
+            "stored action receipt has an invalid schema version",
+        )
+    })?;
+    crate::action_receipt::require_receipt_profile(prior_profile, schema_version)?;
     let latest_seq = row_i64(row, 0)?;
     if latest_seq < 1 {
         return Err(DactylError::adapter_with_code(
