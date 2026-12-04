@@ -222,6 +222,11 @@
       "id": "release-v0240-projection-SEMANTICS.md",
       "summary": "Refresh Dactyl 0.24 qualification in SEMANTICS.md",
       "input_digest": "sha256:d153bd83b5afb9a93ef6e5d73852693f19bec23a537a46c1e8e314bcf10f96e4"
+    },
+    {
+      "id": "release-v0240-projection-VALIDATION.md",
+      "summary": "Refresh Dactyl 0.24 qualification in VALIDATION.md",
+      "input_digest": "sha256:4a318744bd2df8ba6a75eeff2674990b23ab2214241b178ead5cf7e0c63384b9"
     }
   ],
   "intents": {
