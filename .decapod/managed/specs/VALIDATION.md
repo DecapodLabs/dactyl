@@ -430,3 +430,7 @@ Compare fixture digests from released Dactyl with the public v1 API after decodi
 ## Exact structured receipt number checks
 
 Run default and no-default Cargo checks for generic JSON round trips, signed zero, wide integers, smallest subnormal and largest finite binary64 values, canonical word refusals and payload bounds. Independently verify released v1 golden digests.
+
+## Explicit receipt numeric transport fixtures
+
+Check exact independent commitments, finite ranges, negative zero, legacy replay, matching request and envelope versions, local chain continuity and missing profile refusal before sending. Exercise all configured Cargo feature combinations.

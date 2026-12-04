@@ -207,6 +207,11 @@
       "id": "numeric-receipt-profile-author-11",
       "summary": "Document exact numeric receipt request safeguards",
       "input_digest": "sha256:3a6153da8b35504c042a53b196a3f7e905e59103a27a7c1e8bbb92288d106c61"
+    },
+    {
+      "id": "numeric-receipt-profile-author-12",
+      "summary": "Document the versioned numeric receipt acceptance suite",
+      "input_digest": "sha256:64358c1c6853d8237f522a7f2b2b1fd5ae43a5f4cb28363aa62a3a578a227608"
     }
   ],
   "intents": {
