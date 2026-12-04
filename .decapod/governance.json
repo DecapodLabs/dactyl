@@ -212,6 +212,11 @@
       "id": "numeric-receipt-profile-author-12",
       "summary": "Document the versioned numeric receipt acceptance suite",
       "input_digest": "sha256:64358c1c6853d8237f522a7f2b2b1fd5ae43a5f4cb28363aa62a3a578a227608"
+    },
+    {
+      "id": "numeric-receipt-profile-projection-5",
+      "summary": "Refresh the receipt codec projection in .decapod/managed/.manifest.json",
+      "input_digest": "sha256:79b8883142fcf04934305f6c726b7f275e3548a70fb98cb27179a05e45b235d0"
     }
   ],
   "intents": {
@@ -259,6 +264,29 @@
         "Verify exact independent digests, signed Cloud serialization, SQLite replay/stream, refusal for unset profile, early invalid payload handling, and then run the pinned full native contract."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "The explicit version commits numeric payload and chain integrity and leaves existing authority with the selected backend and signed request.",
+          "reviewed_code_fingerprint": "81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844",
+          "spec_material_hash": "6dba6ac50d2797d57712e30af2436c67a2fe9d6e3c5b8e16396a998158552939"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "The explicit version commits numeric payload and chain integrity and leaves existing authority with the selected backend and signed request.",
+          "reviewed_code_fingerprint": "81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844",
+          "spec_material_hash": "a03749a67e1e61a98f853994be8d4b1da94668f68abf8306be02c17c9ecf70b3"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The explicit version commits numeric payload and chain integrity and leaves existing authority with the selected backend and signed request.",
+          "reviewed_code_fingerprint": "81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844",
+          "spec_material_hash": "abdb43c1bdd2fb55810f17d17cf4a793ad294528e02ea9fde487334c0567d630"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Sign and verify explicitly selected exact numeric receipts",
@@ -267,7 +295,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796343040Z"
+      "updated_at": "1796343366Z"
     },
     "trajectory": {
       "active_boundaries": [
