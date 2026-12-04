@@ -239,3 +239,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 ## Native read-only batch boundary
 
 A read-only connection cannot emit write operations. Its native batch endpoint must also enforce physical read-only execution at the trusted service boundary. Transport fixtures establish selection and envelope shape; real service and pooled-context enforcement require independent server proof.
+
+## Numeric receipt admission and response checks
+
+Validate the exact typed representation and conservative decoding budget before sending. Authenticate the selected Cloud profile in the existing request proof. Verify the same profile in a response and preserve current digest, authority, and replay checks.

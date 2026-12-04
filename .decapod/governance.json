@@ -202,6 +202,11 @@
       "id": "numeric-receipt-profile-author-10",
       "summary": "Document explicit numeric receipts and legacy profile behavior",
       "input_digest": "sha256:2b8d0531c4d5d3cb2f452dac1935c5b8aaaba14503ab1dbf11a173819f359899"
+    },
+    {
+      "id": "numeric-receipt-profile-author-11",
+      "summary": "Document exact numeric receipt request safeguards",
+      "input_digest": "sha256:3a6153da8b35504c042a53b196a3f7e905e59103a27a7c1e8bbb92288d106c61"
     }
   ],
   "intents": {
