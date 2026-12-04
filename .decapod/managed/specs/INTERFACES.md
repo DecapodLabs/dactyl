@@ -1,5 +1,11 @@
 # Interfaces
 
+## Forge observation, cleanup receipt, and runner retirement surfaces (issue #164)
+
+- **Forge observation exports (`src/forge_observation.rs`, `src/lib.rs`)**: Unconditionally re-exports `FORGE_OBSERVATION_SCHEMA_VERSION` (`1`), `FORGE_OBSERVATION_RECEIPT_KIND` (`"dactyl.forge_observation.v1"`), `MAX_FORGE_OBSERVATION_PAGES` (`5`), `ForgeProvider`, `RepositoryIdentity`, `MergeObservationState::{Open, Draft, ClosedUnmerged, Merged, Unknown}`, `MergeMethodObserved::{MergeCommit, Squash, Rebase, Unknown}`, `ObservationUnknownReason`, `CacheProvenance`, `RequiredCheckObservation` (with `same_name_collision`), `BranchProtectionObservation`, `PullRequestObservationQuery`, `PullRequestObservation` (`from_unverified_hint`, `unknown_for_query`, `compute_digest`, `validate`, `has_same_name_check_collision`, `to_action_receipt_request`, `from_action_receipt_envelope`), and `normalize_github_pr_observation`. Feature-gated (`#[cfg(any(feature = "neon", feature = "supabase"))]`) re-exports `ForgeObservationClient` (`new`, `with_user_agent`, `observe_pull_request`, `observe_pull_request_async`).
+- **Cleanup receipt exports (`src/cleanup_receipt.rs`, `src/lib.rs`)**: Unconditionally re-exports `CLEANUP_RECEIPT_SCHEMA_VERSION` (`1`), `CLEANUP_RECEIPT_KIND` (`"dactyl.cleanup_effect.v1"`), `RunnerBackendKind`, `RunnerStoreScope`, `ResourceOwnerScope`, `RetentionClass`, `OwnershipTag`, `CleanupTargetKind`, `CleanupTarget`, `ObservedResourceState`, `ReclaimMeasurementTruth`, `ReclaimedBytesReport`, `CleanupEffectOutcome` (`is_refused`, `to_action_receipt_status`), and `CleanupEffectReceipt` (`build`, `compute_effect_digest`, `validate`, `to_action_receipt_request`, `from_action_receipt_envelope`).
+- **Runner cleanup exports (`src/runner_cleanup.rs`, `src/lib.rs`)**: Unconditionally re-exports `LABEL_MANAGED_BY`, `LABEL_MANAGED_BY_VALUE`, `LABEL_REPO_ID`, `LABEL_TASK_ID`, `LABEL_AGENT_ID`, `LABEL_LEASE_ID`, `LABEL_RUN_ID`, `LABEL_OWNER_SCOPE`, `LABEL_RETENTION_CLASS`, `SCRATCH_OWNERSHIP_SIDECAR`, `SCRATCH_ACTIVE_LOCK_FILE`, `ownership_labels`, `verify_ownership_labels`, `write_scratch_ownership_sidecar`, `RunnerCleanupRequest`, `RunnerHeadroomStatus`, `CleanupDriverFault`, `RunnerBackendDriver`, `retire_owned_resource`, `retire_and_record`, `retire_and_record_async`, `LocalScratchDriver`, `DockerDriver`, `PodmanDriver`, and `AppleContainerDriver`. Adds zero new `AccountOperation` variants and zero new external dependencies in `Cargo.toml`.
+
 ## Live billing allowlist & `AccountOperation::ResourceLimits` mutation semantics (`bugs_01m8yews0bqmxa23`)
 
 - **Allowlisted billing, merchant-firewall, and bootstrap codes (`src/http_pool.rs`)**:
@@ -389,8 +395,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
+- Repository signal fingerprint: `bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (37 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,5 +1,11 @@
 # Intent
 
+## Authenticated PR merge observations, versioned cleanup effect receipts, and owned runner retirement (issue #164)
+
+- **Authenticated, fail-closed forge merge observation (`src/forge_observation.rs`, `src/lib.rs`)**: Provides a versioned (`FORGE_OBSERVATION_SCHEMA_VERSION = 1`), digest-bound pull-request observation schema (`PullRequestObservation`, `MergeObservationState::{Open, Draft, ClosedUnmerged, Merged, Unknown}`, `MergeMethodObserved`, `ObservationUnknownReason`, `CacheProvenance`, `RequiredCheckObservation` with `same_name_collision`, `BranchProtectionObservation`) and optional `ForgeObservationClient` built on `SharedHttpClient` (`redirect::Policy::none()`, `retry::never()`). Unverified caller hints always fail closed into `Unknown(UnverifiedInput)`, PR API reads never claim `alternate_merge_paths_blocked_proven = true`, redirects (`301`/`307`/`308`), auth/rate-limit/transport faults, ambiguous same-name heads, stale `304` caches, and `head.sha != expected_candidate_sha` mismatches all surface explicit `Unknown` reasons rather than guessing merge state.
+- **Versioned cleanup effect receipts reusing `#163` (`src/cleanup_receipt.rs`, `src/lib.rs`)**: Defines `CleanupEffectReceipt` (`CLEANUP_RECEIPT_SCHEMA_VERSION = 1`, `CLEANUP_RECEIPT_KIND = "dactyl.cleanup_effect.v1"`) and bridges both forge observations and cleanup effects directly onto Dactyl's existing `#163` append-only action receipt stream (`ActionReceiptAppendRequest`, `ActionReceiptEnvelope`, `Connection::{append,reconcile,stream}_action_receipt*`) with zero new `AccountOperation` variants and zero duplicate receipt transports. Strict validation enforces truthful host-vs-guest byte accounting (`GuestTrimOnlyNotHostReclaimed` MUST carry `host_reclaimed_bytes == None`), independent post-delete readback for `CompletedVerified`/`AlreadyAbsentIdempotent`, and `stop_before_delete_verified == Some(true)` for running containers.
+- **Daemonless, ownership-verified runner and scratch retirement (`src/runner_cleanup.rs`)**: Supplies `org.dactyl.*` ownership labels, the `RunnerBackendDriver` trait, shared `retire_owned_resource` / `retire_and_record*` orchestrators, and four bounded native drivers (`LocalScratchDriver`, `DockerDriver`, `PodmanDriver`, `AppleContainerDriver`) that verify task-exclusive ownership, protect `.git`, durable evidence, active locks, and named/shared/external volumes, enforce exact Podman rootless/rootful store scope matching, and never run global prunes, VM resets, or raw disk image unlinks.
+
 ## Live billing error allowlist and `ResourceLimits` mutation classification (`bugs_01m8yews0bqmxa23`)
 
 - **Closed allowlist parity with Propodus live billing, merchant firewall, and bootstrap-workspace boundary (`src/http_pool.rs`)**: Allowlists all 24 caller-facing Propodus billing, merchant-firewall, and obsolete-bootstrap error codes (`quote_stale`, `live_sale_disabled`, `billing_amendment_pending`, `billing_reconciliation_pending`, `billing_quote_unavailable`, `billing_portal_conflict`, `billing_binding_conflict`, `billing_catalog_conflict`, `billing_environment_conflict`, `billing_api_version_conflict`, `billing_event_conflict`, `billing_graph_ambiguous`, `billing_graph_limit`, `billing_response_invalid`, `continuation_not_found`, `paid_order_mismatch`, `paid_period_mismatch`, `tax_configuration_required`, `unpaid_subscription`, `obsolete_bootstrap_workspace`, `merchant_not_ready`, `merchant_identity_mismatch`, `statement_descriptor_invalid`, `product_isolation_violation`) in `allowlisted_cloud_code` and `cloud_error_kind_for_code` so live billing failures surface exact typed `AdapterErrorKind` categories and redacted public codes rather than being dropped by the closed allowlist.
@@ -282,16 +288,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 68 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (22), `tests/` (35), `tools/` (3)
-- Core modules: 14 | Workflows: 4 | Integration targets: 32
+- Tracked significant codebase files: 73 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (25), `tests/` (37), `tools/` (3)
+- Core modules: 17 | Workflows: 4 | Integration targets: 34
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
+- Repository signal fingerprint: `bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (37 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

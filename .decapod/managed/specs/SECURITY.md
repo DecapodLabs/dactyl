@@ -1,5 +1,10 @@
 # Security
 
+## Forge anti-spoofing, strict cleanup containment, and reclaim-truth invariants (issue #164)
+
+- **Forge observation anti-spoofing & secret custody (`src/forge_observation.rs`, `docs/trust-and-egress-inventory.md`)**: `PullRequestObservation::from_unverified_hint` always produces `Unknown(UnverifiedInput)` and `validate()` rejects any unauthenticated non-`Unknown` state or `alternate_merge_paths_blocked_proven == true`. `ForgeObservationClient` reuses `SharedHttpClient` (`redirect::Policy::none()`, `retry::never()`), refuses `301`/`307`/`308` moves without following `Location` headers, pins repository identity (`full_name` and optional `repo_id`) and `expected_candidate_sha`, flags same-name check collisions (`same_name_collision`), validates `304 Not Modified` strictly against matching cached ETag/identity/digest (`StaleCache` otherwise), marks `Authorization` headers `set_sensitive(true)`, and redacts credentials and origins in `Debug` and JSON.
+- **Fail-closed resource containment & zero destructive scope expansion (`src/runner_cleanup.rs`, `src/cleanup_receipt.rs`)**: `LocalScratchDriver` refuses relative paths, `..` traversal, symlinked path components or sidecars, Unix filesystem mount crossings (`dev()`), `.git` paths or subtrees, durable evidence (`RetentionClass::DurableEvidence`), non-exclusive `ResourceOwnerScope`, missing/mismatched `.dactyl-ownership.json` sidecars, and `.dactyl-active.lock` files. Container drivers verify every `org.dactyl.*` label, enforce exact Podman rootless-UID vs. rootful store matching, verify container stop before deletion, pass `--volumes=false`, never delete named/shared/external volumes, never invoke global prunes, and never reset VMs or unlink sparse VM disk images. `CleanupEffectReceipt::validate()` and `from_action_receipt_envelope()` reject guest-trim claims carrying `host_reclaimed_bytes`, unverified completions without independent post-readback, and `#163` status laundering.
+
 ## Closed billing error allowlist, redaction, and safe `ResourceLimits` uncertainty (`bugs_01m8yews0bqmxa23`)
 
 - **Closed static allowlist with message/secret stripping (`src/http_pool.rs`, `src/cloud.rs`)**: Extending `allowlisted_cloud_code` with the 24 Propodus billing, merchant-firewall (`merchant_not_ready`, `merchant_identity_mismatch`, `statement_descriptor_invalid`, `product_isolation_violation`), and `obsolete_bootstrap_workspace` codes preserves Dactyl's closed `&'static str` allowlist boundary. Unknown wire codes continue to be stripped (`None`), raw remote error messages and bearer credentials remain scrubbed from `Display`/`Debug`/`CloudResponseMetadata`, and malformed upstream billing responses (`billing_response_invalid`) map to non-retryable `AdapterErrorKind::Protocol` (`FailureOrigin::MalformedResponse`).
@@ -231,8 +236,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (22 files), `tests/` (35 files), `tools/` (3 files)
+- Repository signal fingerprint: `bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (37 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

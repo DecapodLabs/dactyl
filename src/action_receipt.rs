@@ -1066,7 +1066,7 @@ fn validate_attempt_token(field: &str, value: &str) -> Result<(), DactylError> {
     Ok(())
 }
 
-fn validate_sha256_digest(field: &str, value: &str) -> Result<(), DactylError> {
+pub(crate) fn validate_sha256_digest(field: &str, value: &str) -> Result<(), DactylError> {
     let valid = value.strip_prefix("sha256:").is_some_and(|hex| {
         hex.len() == 64 && hex.bytes().all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
     });
@@ -1080,7 +1080,10 @@ fn validate_sha256_digest(field: &str, value: &str) -> Result<(), DactylError> {
     Ok(())
 }
 
-fn write_canonical_json(value: &serde_json::Value, out: &mut String) -> Result<(), DactylError> {
+pub(crate) fn write_canonical_json(
+    value: &serde_json::Value,
+    out: &mut String,
+) -> Result<(), DactylError> {
     match value {
         serde_json::Value::Null => out.push_str("null"),
         serde_json::Value::Bool(b) => out.push_str(if *b { "true" } else { "false" }),

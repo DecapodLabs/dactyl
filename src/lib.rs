@@ -10,15 +10,18 @@
 mod action_receipt;
 mod adapter;
 mod budget;
+mod cleanup_receipt;
 #[cfg(feature = "supabase")]
 mod cloud;
 mod connector;
 mod contract;
+mod forge_observation;
 #[cfg(any(feature = "neon", feature = "supabase"))]
 mod http_pool;
 mod inspection;
 mod receipt_numeric_v2;
 mod rows;
+mod runner_cleanup;
 mod schema;
 mod supabase_rpc;
 
@@ -33,6 +36,12 @@ pub use crate::action_receipt::{
     MAX_ACTION_RECEIPT_STREAM_PAGE_ITEMS,
 };
 pub use crate::budget::{FailureOrigin, MutationOutcome, ResourceBudget, RESOURCE_BUDGET_VERSION};
+pub use crate::cleanup_receipt::{
+    CleanupEffectOutcome, CleanupEffectReceipt, CleanupTarget, CleanupTargetKind,
+    ObservedResourceState, OwnershipTag, ReclaimMeasurementTruth, ReclaimedBytesReport,
+    ResourceOwnerScope, RetentionClass, RunnerBackendKind, RunnerStoreScope, CLEANUP_RECEIPT_KIND,
+    CLEANUP_RECEIPT_SCHEMA_VERSION,
+};
 pub use crate::connector::{
     AccountOperation, AuthScheme, AuthenticationSecrets, AuthenticationStart, CloudRecoveryFacts,
     CloudResponseMetadata, DecisionOutcome, EffectProvenance, EffectStatus, ExecutionPhase,
@@ -48,11 +57,27 @@ pub use crate::contract::{
     StorageContext, WriteResult, STORAGE_CONTEXT_VERSION,
 };
 pub use crate::error::{AdapterErrorKind, DactylError, OperationalAction, OperationalDisposition};
+#[cfg(any(feature = "neon", feature = "supabase"))]
+pub use crate::forge_observation::ForgeObservationClient;
+pub use crate::forge_observation::{
+    normalize_github_pr_observation, BranchProtectionObservation, CacheProvenance, ForgeProvider,
+    MergeMethodObserved, MergeObservationState, ObservationUnknownReason, PullRequestObservation,
+    PullRequestObservationQuery, RepositoryIdentity, RequiredCheckObservation,
+    FORGE_OBSERVATION_RECEIPT_KIND, FORGE_OBSERVATION_SCHEMA_VERSION, MAX_FORGE_OBSERVATION_PAGES,
+};
 pub use crate::inspection::{ScanOutcome, SnapshotLimits, SnapshotReader};
 pub use crate::receipt_numeric_v2::{
     decode_receipt_numeric_payload_v2, encode_receipt_numeric_payload_v2,
 };
 pub use crate::rows::{Parameter, Row, Rows};
+pub use crate::runner_cleanup::{
+    ownership_labels, retire_and_record, retire_and_record_async, retire_owned_resource,
+    verify_ownership_labels, write_scratch_ownership_sidecar, AppleContainerDriver,
+    CleanupDriverFault, DockerDriver, LocalScratchDriver, PodmanDriver, RunnerBackendDriver,
+    RunnerCleanupRequest, RunnerHeadroomStatus, LABEL_AGENT_ID, LABEL_LEASE_ID, LABEL_MANAGED_BY,
+    LABEL_MANAGED_BY_VALUE, LABEL_OWNER_SCOPE, LABEL_REPO_ID, LABEL_RETENTION_CLASS, LABEL_RUN_ID,
+    LABEL_TASK_ID, SCRATCH_ACTIVE_LOCK_FILE, SCRATCH_OWNERSHIP_SIDECAR,
+};
 pub use crate::schema::{
     ColumnSchema, ForeignKeyAction, ForeignKeySchema, IndexSchema, StoreSchema, TableSchema,
 };

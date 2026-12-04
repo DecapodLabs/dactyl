@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "65308370759f2f584733a44e8be94c228eb88566",
+    "accepted_commit": "b337a2e4a10e1eb02d18d827a3a2d9809c6eafd5",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -133,159 +133,61 @@
     }
   },
   "change": {
-    "id": "change_01M8Z66WS35N61Y71K0VXESVS8",
-    "base_commit": "65308370759f2f584733a44e8be94c228eb88566",
+    "id": "change_01M8ZB5VQXCBZWR7XD47MSPYK4",
+    "base_commit": "b337a2e4a10e1eb02d18d827a3a2d9809c6eafd5",
     "target_base": "origin/main"
-  },
-  "claims": {
-    "explicit-versioned-receipt-profile": {
-      "statement": "An explicit numeric profile binds both versions of the receipt commitments and preserves legacy relationships across the supported SQLite and Cloud connector calls.",
-      "falsifier": "A digest changes, a default Cloud client sends a V2 request, a mixed profile reader accepts an undeclared receipt, or a retry changes the stored effect.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/action_receipt_transport_163.rs"
-      ]
-    }
   },
   "checkpoints": [
     {
-      "id": "numeric-receipt-profile-author-0",
-      "summary": "Bound the exact numeric receipt profile before transport",
-      "input_digest": "sha256:3ca6e1f5743b13068fe27be73c34be61cee14a6fe39045893d893aa9152097a5"
+      "id": "chk_dactyl_164_impl",
+      "summary": "Implement DecapodLabs/dactyl#164 (forge observation, cleanup receipts reusing #163, owned runner retirement) and verify full 8-way feature matrix, clippy, fmt, MSRV 1.85, and cargo package",
+      "input_digest": "sha256:6d5f677f96ab99264bd44547470fb856a57c0fd7145d28888e1a05bebc23c513"
     },
     {
-      "id": "numeric-receipt-profile-author-1",
-      "summary": "feat(receipts): commit exact numeric receipt envelopes by version",
-      "input_digest": "sha256:f02890cf2b75067ff0d316059f4bf394d840fcf05db694e6c38568b63e910274"
+      "id": "chk_dactyl_164_01730_refresh",
+      "summary": "Refresh managed Dockerfile pin and living spec attestations under decapod 0.173.0",
+      "input_digest": "sha256:46866e40b5d2e8643673d78d13483b8f68d6e0eabe09187d99fffeb95b5fa49c"
     },
     {
-      "id": "numeric-receipt-profile-author-2",
-      "summary": "Select and sign the explicit numeric Cloud receipt profile",
-      "input_digest": "sha256:253516f84abc14f455a0cedf737674fbe040b7fb7e56320662b763ba74154295"
+      "id": "chk_dactyl_164_plan_approved",
+      "summary": "Approve governed plan for DecapodLabs/dactyl#164 before full native Linux validation",
+      "input_digest": "sha256:043b8242ebafa882b2de191b67b46d3384a4b5ae13c7c5dad97141bed7ecbf9a"
     },
     {
-      "id": "numeric-receipt-profile-author-3",
-      "summary": "Preserve native SQLite receipt profile history",
-      "input_digest": "sha256:8755c08d3c6765a6ede27bba6e29b39ecd8975686859444b978ed6fdfada6063"
+      "id": "chk_dactyl_164_spec_reviews",
+      "summary": "Record current-content-bound spec reviews for INTERFACES.md, ARCHITECTURE.md, and SECURITY.md",
+      "input_digest": "sha256:ad4da1c14cf76c74b29b79e078af0b2772f0271649c26a6d3361e5f2bc76bd27"
     },
     {
-      "id": "numeric-receipt-profile-author-4",
-      "summary": "Keep the legacy Supabase adapter profile explicit",
-      "input_digest": "sha256:732a63db638f99bc82675d7e46a8b6a076005163574142737b4e327bcb3cbd48"
+      "id": "chk_dactyl_164_sanitize_test_token",
+      "summary": "Replace ghp_-prefixed mock token literal in tests/forge_observation_164.rs with synthetic non-PAT test fixture",
+      "input_digest": "sha256:17a5d57eb0b1655b252686156b951398b80ecc4008cbb0e4ee6ef5af178c2d8a"
     },
     {
-      "id": "numeric-receipt-profile-author-5",
-      "summary": "Preserve typed Cloud numeric receipt refusals",
-      "input_digest": "sha256:d66b1b990cdc554b1a492792e877741216e6d45c8e8771e337c9ade942704886"
-    },
-    {
-      "id": "numeric-receipt-profile-author-6",
-      "summary": "Export the exact numeric receipt schema version",
-      "input_digest": "sha256:d088e3697edac7e33ab757a04acf1799c5c1e2b54c99a8f303101ad239d04800"
-    },
-    {
-      "id": "numeric-receipt-profile-author-7",
-      "summary": "Verify numeric receipt transport across SQLite and signed Cloud",
-      "input_digest": "sha256:d29523f19cda1b86627193e8afe02507e6922b99f87e400b1a0d816683eacb42"
-    },
-    {
-      "id": "numeric-receipt-profile-author-8",
-      "summary": "Describe numeric receipt envelope commitments",
-      "input_digest": "sha256:298697db57c92cf81042d1e1d3458a441a4e6c24aecbc1060ace5e18716a0a45"
-    },
-    {
-      "id": "numeric-receipt-profile-author-9",
-      "summary": "Record explicit receipt profile continuity",
-      "input_digest": "sha256:8f1b7f435064609ea821a0e148cfcecec6979770ba82a65daee9a01332f4c988"
-    },
-    {
-      "id": "numeric-receipt-profile-author-10",
-      "summary": "Document explicit numeric receipts and legacy profile behavior",
-      "input_digest": "sha256:2b8d0531c4d5d3cb2f452dac1935c5b8aaaba14503ab1dbf11a173819f359899"
-    },
-    {
-      "id": "numeric-receipt-profile-author-11",
-      "summary": "Document exact numeric receipt request safeguards",
-      "input_digest": "sha256:3a6153da8b35504c042a53b196a3f7e905e59103a27a7c1e8bbb92288d106c61"
-    },
-    {
-      "id": "numeric-receipt-profile-author-12",
-      "summary": "Document the versioned numeric receipt acceptance suite",
-      "input_digest": "sha256:64358c1c6853d8237f522a7f2b2b1fd5ae43a5f4cb28363aa62a3a578a227608"
-    },
-    {
-      "id": "numeric-receipt-profile-projection-5",
-      "summary": "Refresh the receipt codec projection in .decapod/managed/.manifest.json",
-      "input_digest": "sha256:79b8883142fcf04934305f6c726b7f275e3548a70fb98cb27179a05e45b235d0"
-    },
-    {
-      "id": "numeric-receipt-profile-projection-6",
-      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:3cabaf10fb489fbf0add233cfbeb9263a84929d472519ad12ee266724aa5d2e6"
-    },
-    {
-      "id": "numeric-receipt-profile-projection-7",
-      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:bce7db979e56b15dcd4239048cb12206b8c6aeb99297bc3ffdc38e78187a407e"
-    },
-    {
-      "id": "numeric-receipt-profile-projection-8",
-      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:e683cf0ed979864b691cf799bf234291460b860258d8226317e405db59218e96"
-    },
-    {
-      "id": "numeric-receipt-profile-projection-9",
-      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/OPERATIONS.md",
-      "input_digest": "sha256:23c037e79643d52e144c8922cc5e946fbdcb956d477734485277d9eccd11a200"
-    },
-    {
-      "id": "numeric-receipt-profile-projection-10",
-      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/README.md",
-      "input_digest": "sha256:0c68f3fd2c42e9f705327ce80dceb8fedb4a72f15abe42ec5bf0f2107960f6a4"
-    },
-    {
-      "id": "numeric-receipt-profile-projection-11",
-      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/SECURITY.md",
-      "input_digest": "sha256:2b8c832a7ea1bdbce7e5995693f987dfd1ccafc2695fa93636e5b1eb2506f4f3"
-    },
-    {
-      "id": "numeric-receipt-profile-projection-12",
-      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/SEMANTICS.md",
-      "input_digest": "sha256:a82fc98887547adb7f745f44c96609be97292a5918dab36bd92872467c8c6673"
-    },
-    {
-      "id": "numeric-receipt-profile-projection-13",
-      "summary": "Refresh the receipt codec projection in .decapod/managed/specs/VALIDATION.md",
-      "input_digest": "sha256:0e0cb22ab98302a85f4042768a9e7632f1ddb2ab58b3ee4e2782c3014bf9822d"
+      "id": "chk_dactyl_164_rereview_specs",
+      "summary": "Re-record spec reviews bound to sanitized test fixture code fingerprint",
+      "input_digest": "sha256:e21945518eb60e905aec6141b7f9acb295162d1449e0eb49945841389d2b985a"
     }
   ],
   "intents": {
-    "intent:change_01M8Z66WS35N61Y71K0VXESVS8": {
+    "intent:change_01M8ZB5VQXCBZWR7XD47MSPYK4": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        ".decapod/managed/specs",
-        "src/action_receipt.rs",
-        "src/adapter/sqlite/receipts.rs",
-        "src/adapter/supabase.rs",
-        "src/cloud.rs",
-        "src/http_pool.rs",
-        "src/lib.rs",
-        "src/receipt_numeric_v2.rs",
-        "tests/action_receipt_transport_163.rs"
+        "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
+      "id": "intent:change_01M8ZB5VQXCBZWR7XD47MSPYK4",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Carry explicitly versioned exact numeric receipts through supported Dactyl transport\n\nBind exact numeric V2 receipts through normal SQLite and signed Cloud paths with profile negotiation, replay, readback, and preserved V1 history. Qualify package publication independently.",
-      "refined_intent": "Carry explicitly versioned exact numeric receipts through supported Dactyl transport\n\nBind exact numeric V2 receipts through normal SQLite and signed Cloud paths with profile negotiation, replay, readback, and preserved V1 history. Qualify package publication independently.",
+      "raw_intent": "Implement DecapodLabs/dactyl#164: authenticated PR merge observations, versioned cleanup effect receipts, and owned runner retirement",
+      "refined_intent": "Implement DecapodLabs/dactyl#164: authenticated PR merge observations, versioned cleanup effect receipts, and owned runner retirement",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -298,83 +200,91 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Dactyl issue 177. Carry the explicit version-two numeric receipt over normal SQLite append and Cloud connector calls. Preserve legacy transport bytes and protect all requests and responses with the existing authority and proof boundaries.",
+      "intent": "Implement DecapodLabs/dactyl#164: authenticated PR merge observations, versioned cleanup effect receipts, and owned runner retirement",
       "phases": [],
       "proof_hooks": [
-        "Verify exact independent digests, signed Cloud serialization, SQLite replay/stream, refusal for unset profile, early invalid payload handling, and then run the pinned full native contract."
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "The explicit version commits numeric payload and chain integrity and leaves existing authority with the selected backend and signed request.",
-          "reviewed_code_fingerprint": "81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844",
-          "spec_material_hash": "6dba6ac50d2797d57712e30af2436c67a2fe9d6e3c5b8e16396a998158552939"
+          "reason": "Re-verified ARCHITECTURE.md after replacing mock token literal in tests/forge_observation_164.rs; architecture, drivers, and #163 bridge are unchanged.",
+          "reviewed_code_fingerprint": "bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240",
+          "spec_material_hash": "868c070879177d7079ea5c68c8850c1dd37ecfd9a41070aa693d4721d8ee1c52"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "The explicit version commits numeric payload and chain integrity and leaves existing authority with the selected backend and signed request.",
-          "reviewed_code_fingerprint": "81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844",
-          "spec_material_hash": "a03749a67e1e61a98f853994be8d4b1da94668f68abf8306be02c17c9ecf70b3"
+          "reason": "Re-verified INTERFACES.md after replacing mock token literal in tests/forge_observation_164.rs; public API and #164 re-exports are unchanged and match src/lib.rs.",
+          "reviewed_code_fingerprint": "bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240",
+          "spec_material_hash": "138f5646b50820906708dde68b42626e7b366c2222aecba61abbe3683c0a6b0d"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The explicit version commits numeric payload and chain integrity and leaves existing authority with the selected backend and signed request.",
-          "reviewed_code_fingerprint": "81a0dc825bf6983af118a73a710efc57c3b2319e2d9933a1fe6fa0915f4c8844",
-          "spec_material_hash": "abdb43c1bdd2fb55810f17d17cf4a793ad294528e02ea9fde487334c0567d630"
+          "reason": "Re-verified SECURITY.md after replacing ghp_-prefixed mock token literal with synthetic non-PAT test fixture in tests/forge_observation_164.rs; redaction and containment invariants remain exact.",
+          "reviewed_code_fingerprint": "bfc1c870623442ade8b208d90627296cef91028736b516314932624c10b9c240",
+          "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Sign and verify explicitly selected exact numeric receipts",
+      "title": "Implement DecapodLabs/dactyl#164: authenticated PR merge observations, versioned cleanup effect receipts, and owned runner retirement",
       "todo_ids": [
-        "cicd_01m8z66frt9fp38a"
+        "feat_01m8zb55551x26jt"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796343366Z"
+      "updated_at": "1796352179Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:21fb0712d29a35c500d93079a386f30c6c1a5ca5450407992f416c28cb61a4dc",
+      "artifact_hash": "sha256:d0e49d560e1a7fbd12d758bb9579c0a65984d1b1167a00b49ebd0a95e0ef7326",
       "checks": [
         {
-          "name": "independent_profile_hashes",
+          "name": "cargo_clippy_all_targets_all_features",
           "status": "passed"
         },
         {
-          "name": "signed_cloud_profile_and_legacy_refusals",
+          "name": "cargo_fmt",
           "status": "passed"
         },
         {
-          "name": "sqlite_numeric_profile",
+          "name": "cargo_package_locked",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_feature_matrix_8way",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_test_msrv_1_85",
           "status": "passed"
         }
       ],
-      "current_phase": "implementation",
+      "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
+            "intent_id": "intent:change_01M8ZB5VQXCBZWR7XD47MSPYK4",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
+            "intent_id": "intent:change_01M8ZB5VQXCBZWR7XD47MSPYK4",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M8Z66WW2NTXNAWWZB86PVADV",
+            "detail": "trajectory:branch_01M8ZB5VV8342P234MJKSSQT3D",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
+            "intent_id": "intent:change_01M8ZB5VQXCBZWR7XD47MSPYK4",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -383,33 +293,29 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M8Z66WW2NTXNAWWZB86PVADV": {
+          "branch_01M8ZB5VV8342P234MJKSSQT3D": {
             "evidence_only": true,
-            "id": "branch_01M8Z66WW2NTXNAWWZB86PVADV",
-            "intent_id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
+            "id": "branch_01M8ZB5VV8342P234MJKSSQT3D",
+            "intent_id": "intent:change_01M8ZB5VQXCBZWR7XD47MSPYK4",
             "steps": [
               {
-                "action": "implementation",
+                "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/cloud.rs",
-                  "The existing complete SQLite/Cloud receipt suite passed with the explicitly bound profile and preserved legacy fixtures. The no-default checks independently verified supported digests, finite exact numbers and incompatible payloads. The native service has independent qualification."
-                ],
-                "proof_refs": [
-                  "sqlite_numeric_profile",
-                  "signed_cloud_profile_and_legacy_refusals",
-                  "independent_profile_hashes"
-                ],
-                "scope": [
-                  ".decapod/managed/specs",
                   "src/action_receipt.rs",
-                  "src/adapter/sqlite/receipts.rs",
-                  "src/adapter/supabase.rs",
-                  "src/cloud.rs",
                   "src/http_pool.rs",
                   "src/lib.rs",
-                  "src/receipt_numeric_v2.rs",
-                  "tests/action_receipt_transport_163.rs"
+                  "docs/trust-and-egress-inventory.md"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_targets_all_features",
+                  "cargo_test_feature_matrix_8way",
+                  "cargo_test_msrv_1_85",
+                  "cargo_package_locked"
+                ],
+                "scope": [
+                  "root"
                 ],
                 "sequence": 4,
                 "validation_findings": []
@@ -420,32 +326,25 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "The existing complete SQLite/Cloud receipt suite passed with the explicitly bound profile and preserved legacy fixtures. The no-default checks independently verified supported digests, finite exact numbers and incompatible payloads. The native service has independent qualification."
+      "evidence": [],
+      "inspected_files": [
+        "docs/trust-and-egress-inventory.md",
+        "src/action_receipt.rs",
+        "src/http_pool.rs",
+        "src/lib.rs"
       ],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M8Z66WS35N61Y71K0VXESVS8",
-      "modified_files": [
-        "src/cloud.rs"
-      ],
+      "intent_id": "intent:change_01M8ZB5VQXCBZWR7XD47MSPYK4",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        ".decapod/managed/specs",
-        "src/action_receipt.rs",
-        "src/adapter/sqlite/receipts.rs",
-        "src/adapter/supabase.rs",
-        "src/cloud.rs",
-        "src/http_pool.rs",
-        "src/lib.rs",
-        "src/receipt_numeric_v2.rs",
-        "tests/action_receipt_transport_163.rs"
+        "root"
       ],
-      "run_id": "branch_01M8Z66WW2NTXNAWWZB86PVADV",
+      "run_id": "branch_01M8ZB5VV8342P234MJKSSQT3D",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01m8z66frt9fp38a",
+      "task_id": "feat_01m8zb55551x26jt",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
