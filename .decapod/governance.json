@@ -167,6 +167,11 @@
       "id": "release-v0240-review-inputs",
       "summary": "Propose the exact v0.24 package inputs for independent review",
       "input_digest": "sha256:28f5b21b6b111b74447ed2ee52736ab3eae4eee249a1d5d9895f33d91764fbac"
+    },
+    {
+      "id": "release-v0240-spec-INTENT.md",
+      "summary": "Document Dactyl 0.24 receipt compatibility in INTENT.md",
+      "input_digest": "sha256:3428b1312a4860989e26dbfd2711b946c3d4fe3e16f0af7706bb8ff72b7ba6b9"
     }
   ],
   "intents": {
