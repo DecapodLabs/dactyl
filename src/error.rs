@@ -7,8 +7,8 @@ use crate::budget::{
     LOCAL_RESULT_PREFIX, LOCAL_ROLLBACK_PREFIX, REMOTE_UNCERTAIN_PREFIX,
 };
 use crate::connector::{
-    CloudRecoveryFacts, CloudResponseMetadata, EffectStatus, ExecutionPhase, ObservationSource,
-    OperationAttempt, RecoveryActionCategory,
+    parse_retry_after_seconds_now, CloudRecoveryFacts, CloudResponseMetadata, EffectStatus,
+    ExecutionPhase, ObservationSource, OperationAttempt, RecoveryActionCategory,
 };
 use crate::contract::OperationKind;
 
@@ -35,6 +35,30 @@ pub enum OperationalAction {
     Stop,
 }
 
+/// Portable high-level outcome classification derived from typed transport
+/// facts, server recovery/provenance metadata, and physical mutation state
+/// across service transitions (`#183`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum ServiceOutcomeClass {
+    /// Permanently denied, expired/revoked authority, capability/contract
+    /// refusal, or capacity/quota refusal; stop without retrying or renewing
+    /// expired authority.
+    DeniedOrCapacityLimited,
+    /// Transient unavailability (`429 rate_limited`, `503`/`502`/`504`, lock
+    /// contention, or pre-dispatch transport/timeout fault) with no uncertain
+    /// mutation effect; eligible for bounded retry on provably read-only
+    /// operations (or caller-governed retry on proved `NotAttempted` calls).
+    TransientUnavailable,
+    /// Stale authority/policy generation, version/lease/prestate conflict, or
+    /// clean rollback requiring a fresh authoritative read before deciding.
+    StaleStateRequiresFreshRead,
+    /// Mutating operation failed after dispatch, timed out, lost its
+    /// acknowledgement, or returned `outcome_unknown` / `Uncertain` provenance;
+    /// effect durability is unknown and requires authoritative reconciliation
+    /// via stable request/attempt identity rather than blind replay.
+    UncertainOutcome,
+}
+
 /// Composite, machine-readable recovery disposition combining error kind,
 /// backend code, failure origin, physical mutation state, bounded server
 /// provenance, correlation identifiers, and bounded `Retry-After` hint.
@@ -43,6 +67,7 @@ pub enum OperationalAction {
 #[derive(Clone, PartialEq, Eq)]
 pub struct OperationalDisposition {
     action: OperationalAction,
+    outcome_class: ServiceOutcomeClass,
     operation_kind: OperationKind,
     error_kind: Option<AdapterErrorKind>,
     code: Option<String>,
@@ -61,6 +86,7 @@ impl std::fmt::Debug for OperationalDisposition {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         f.debug_struct("OperationalDisposition")
             .field("action", &self.action)
+            .field("outcome_class", &self.outcome_class)
             .field("operation_kind", &self.operation_kind)
             .field("error_kind", &self.error_kind)
             .field("code", &self.code)
@@ -81,6 +107,13 @@ impl OperationalDisposition {
     /// Recommended next operational action for the caller.
     pub fn action(&self) -> OperationalAction {
         self.action
+    }
+
+    /// Portable high-level outcome class separating permanent/capacity denial,
+    /// transient unavailability, stale state requiring fresh read, and unknown
+    /// mutation outcome (`#183`).
+    pub fn outcome_class(&self) -> ServiceOutcomeClass {
+        self.outcome_class
     }
 
     /// Physical kind of the operation that failed.
@@ -140,13 +173,14 @@ impl OperationalDisposition {
         self.retry_after.as_deref()
     }
 
-    /// Parsed integer delta-seconds from [`Self::retry_after`], or from
-    /// [`CloudRecoveryFacts::retry_after_seconds`] when no header value is
-    /// present; never manufactured when absent.
+    /// Parsed, bounded delta-seconds (`<= MAX_RETRY_AFTER_SECONDS`) from
+    /// [`Self::retry_after`] (strict RFC 9110 `delay-seconds` or IMF-fixdate),
+    /// or from [`CloudRecoveryFacts::retry_after_seconds`] when no valid header
+    /// value is present; never manufactured when absent or malformed.
     pub fn retry_after_seconds(&self) -> Option<u64> {
         self.retry_after
             .as_deref()
-            .and_then(|raw| raw.trim().parse::<u64>().ok())
+            .and_then(parse_retry_after_seconds_now)
             .or_else(|| self.recovery.as_ref().and_then(|r| r.retry_after_seconds()))
     }
 
@@ -479,13 +513,57 @@ impl DactylError {
                     | AdapterErrorKind::IdempotencyInProgress
             )
         };
+        let is_stale_state_code = matches!(
+            code.as_deref(),
+            Some(
+                "grant_stale_generation"
+                    | "stale_reconciliation"
+                    | "version_conflict"
+                    | "revision_conflict"
+                    | "prestate_conflict"
+                    | "lease_conflict"
+                    | "quote_stale"
+            )
+        );
+        // Permission denials, expired/revoked authority, capacity/quota limits,
+        // and structural/contract errors never escalate to Retry even if a
+        // remote recovery envelope claims RecoverableWithinAuthority.
+        let is_non_retryable_denial = error_kind.is_some_and(|kind| {
+            matches!(
+                kind,
+                AdapterErrorKind::Authentication
+                    | AdapterErrorKind::Authorization
+                    | AdapterErrorKind::Quota
+                    | AdapterErrorKind::Capability
+                    | AdapterErrorKind::ReadOnly
+                    | AdapterErrorKind::Constraint
+                    | AdapterErrorKind::Query
+                    | AdapterErrorKind::InvalidOperation
+                    | AdapterErrorKind::Value
+                    | AdapterErrorKind::Corrupt
+                    | AdapterErrorKind::Protocol
+                    | AdapterErrorKind::NotFound
+                    | AdapterErrorKind::Cancellation
+                    | AdapterErrorKind::Storage
+                    | AdapterErrorKind::IdempotencyConflict
+                    | AdapterErrorKind::Unknown
+            )
+        });
 
         let action = match (operation_kind, mutation_outcome, recovery.as_ref()) {
             (OperationKind::Write | OperationKind::Schema, Some(MutationOutcome::Uncertain), _) => {
                 OperationalAction::Reconcile
             }
             (OperationKind::Read, _, Some(facts)) => match facts.action_category() {
-                RecoveryActionCategory::RecoverableWithinAuthority => OperationalAction::Retry,
+                RecoveryActionCategory::RecoverableWithinAuthority => {
+                    if is_stale_state_code {
+                        OperationalAction::InspectAndDecide
+                    } else if is_non_retryable_denial {
+                        OperationalAction::Stop
+                    } else {
+                        OperationalAction::Retry
+                    }
+                }
                 RecoveryActionCategory::RefreshReconcileState => {
                     OperationalAction::InspectAndDecide
                 }
@@ -509,46 +587,87 @@ impl DactylError {
                     }
                     RecoveryActionCategory::RecoverableWithinAuthority => match outcome {
                         Some(MutationOutcome::NotAttempted) => {
-                            if error_kind.is_some_and(is_state_conflict) {
+                            if error_kind.is_some_and(is_state_conflict) || is_stale_state_code {
                                 OperationalAction::InspectAndDecide
+                            } else if is_non_retryable_denial {
+                                OperationalAction::Stop
                             } else {
                                 OperationalAction::Retry
                             }
                         }
-                        Some(MutationOutcome::RolledBack) => OperationalAction::InspectAndDecide,
+                        Some(MutationOutcome::RolledBack) => {
+                            if is_stale_state_code {
+                                OperationalAction::InspectAndDecide
+                            } else if is_non_retryable_denial {
+                                OperationalAction::Stop
+                            } else {
+                                OperationalAction::InspectAndDecide
+                            }
+                        }
                         Some(MutationOutcome::Uncertain) => OperationalAction::Reconcile,
                         None => OperationalAction::Stop,
                     },
                 }
             }
-            (OperationKind::Read, _, None) => match error_kind {
-                Some(kind)
-                    if is_transient(kind) || kind == AdapterErrorKind::TransactionAborted =>
-                {
-                    OperationalAction::Retry
+            (OperationKind::Read, _, None) => {
+                if is_stale_state_code {
+                    OperationalAction::InspectAndDecide
+                } else {
+                    match error_kind {
+                        Some(kind)
+                            if is_transient(kind)
+                                || kind == AdapterErrorKind::TransactionAborted =>
+                        {
+                            OperationalAction::Retry
+                        }
+                        Some(kind) if is_state_conflict(kind) => {
+                            OperationalAction::InspectAndDecide
+                        }
+                        _ => OperationalAction::Stop,
+                    }
                 }
-                Some(kind) if is_state_conflict(kind) => OperationalAction::InspectAndDecide,
-                _ => OperationalAction::Stop,
-            },
+            }
             (OperationKind::Write | OperationKind::Schema, outcome, None) => match outcome {
                 Some(MutationOutcome::Uncertain) => OperationalAction::Reconcile,
-                Some(MutationOutcome::NotAttempted) => match error_kind {
-                    Some(kind) if is_transient(kind) => OperationalAction::Retry,
-                    Some(kind) if is_state_conflict(kind) => OperationalAction::InspectAndDecide,
-                    _ => OperationalAction::Stop,
-                },
-                Some(MutationOutcome::RolledBack) => match error_kind {
-                    Some(kind) if is_transient(kind) || is_state_conflict(kind) => {
+                Some(MutationOutcome::NotAttempted) => {
+                    if is_stale_state_code {
                         OperationalAction::InspectAndDecide
+                    } else {
+                        match error_kind {
+                            Some(kind) if is_transient(kind) => OperationalAction::Retry,
+                            Some(kind) if is_state_conflict(kind) => {
+                                OperationalAction::InspectAndDecide
+                            }
+                            _ => OperationalAction::Stop,
+                        }
                     }
-                    _ => OperationalAction::Stop,
-                },
+                }
+                Some(MutationOutcome::RolledBack) => {
+                    if is_stale_state_code {
+                        OperationalAction::InspectAndDecide
+                    } else {
+                        match error_kind {
+                            Some(kind) if is_transient(kind) || is_state_conflict(kind) => {
+                                OperationalAction::InspectAndDecide
+                            }
+                            _ => OperationalAction::Stop,
+                        }
+                    }
+                }
                 None => OperationalAction::Stop,
             },
         };
 
+        let outcome_class = match action {
+            OperationalAction::Reconcile => ServiceOutcomeClass::UncertainOutcome,
+            OperationalAction::Retry => ServiceOutcomeClass::TransientUnavailable,
+            OperationalAction::InspectAndDecide => ServiceOutcomeClass::StaleStateRequiresFreshRead,
+            OperationalAction::Stop => ServiceOutcomeClass::DeniedOrCapacityLimited,
+        };
+
         OperationalDisposition {
             action,
+            outcome_class,
             operation_kind,
             error_kind,
             code,
@@ -647,6 +766,73 @@ mod tests {
         // Same Timeout on a Read is safe to Retry.
         let read_disp = timeout_uncertain.operational_disposition(OperationKind::Read);
         assert_eq!(read_disp.action(), OperationalAction::Retry);
+        assert_eq!(
+            read_disp.outcome_class(),
+            ServiceOutcomeClass::TransientUnavailable
+        );
         assert_eq!(read_disp.mutation_outcome(), None);
+        assert_eq!(disp.outcome_class(), ServiceOutcomeClass::UncertainOutcome);
+    }
+
+    #[test]
+    fn outcome_classes_separate_denied_transient_stale_and_uncertain_without_authority_escalation()
+    {
+        // 1. Denied / capacity-limited never escalate to Retry even if a remote
+        //    envelope claims RecoverableWithinAuthority.
+        for (kind, code) in [
+            (AdapterErrorKind::Authentication, "session_expired"),
+            (AdapterErrorKind::Authentication, "device_revoked"),
+            (AdapterErrorKind::Authorization, "repo_access_denied"),
+            (AdapterErrorKind::Quota, "quota_exceeded"),
+            (AdapterErrorKind::Quota, "overage_cap_exhausted"),
+        ] {
+            let err = DactylError::adapter_with_code(kind, code, "denied");
+            let read_disp = err.operational_disposition(OperationKind::Read);
+            assert_eq!(read_disp.action(), OperationalAction::Stop);
+            assert_eq!(
+                read_disp.outcome_class(),
+                ServiceOutcomeClass::DeniedOrCapacityLimited
+            );
+            let write_disp = err.operational_disposition(OperationKind::Write);
+            assert_eq!(write_disp.action(), OperationalAction::Stop);
+            assert_eq!(
+                write_disp.outcome_class(),
+                ServiceOutcomeClass::DeniedOrCapacityLimited
+            );
+        }
+
+        // 2. Transient unavailability on Read -> TransientUnavailable + Retry.
+        for (kind, code) in [
+            (AdapterErrorKind::RateLimited, "rate_limited"),
+            (AdapterErrorKind::Unavailable, "service_unavailable"),
+            (AdapterErrorKind::Transport, "transport_reset"),
+        ] {
+            let err = DactylError::adapter_with_code(kind, code, "transient");
+            let read_disp = err.operational_disposition(OperationKind::Read);
+            assert_eq!(read_disp.action(), OperationalAction::Retry);
+            assert_eq!(
+                read_disp.outcome_class(),
+                ServiceOutcomeClass::TransientUnavailable
+            );
+        }
+
+        // 3. Stale state (including grant_stale_generation without recovery envelope)
+        //    requires fresh read (StaleStateRequiresFreshRead + InspectAndDecide).
+        for (kind, code) in [
+            (AdapterErrorKind::Authorization, "grant_stale_generation"),
+            (AdapterErrorKind::VersionConflict, "version_conflict"),
+            (AdapterErrorKind::Conflict, "stale_reconciliation"),
+            (AdapterErrorKind::Conflict, "lease_conflict"),
+        ] {
+            let err = DactylError::adapter_with_code(kind, code, "stale");
+            for op_kind in [OperationKind::Read, OperationKind::Write] {
+                let disp = err.operational_disposition(op_kind);
+                assert_eq!(disp.action(), OperationalAction::InspectAndDecide);
+                assert_eq!(
+                    disp.outcome_class(),
+                    ServiceOutcomeClass::StaleStateRequiresFreshRead
+                );
+            }
+        }
     }
 }
