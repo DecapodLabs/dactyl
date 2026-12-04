@@ -142,6 +142,11 @@
       "id": "chk_dactyl_164_impl",
       "summary": "Implement DecapodLabs/dactyl#164 (forge observation, cleanup receipts reusing #163, owned runner retirement) and verify full 8-way feature matrix, clippy, fmt, MSRV 1.85, and cargo package",
       "input_digest": "sha256:6d5f677f96ab99264bd44547470fb856a57c0fd7145d28888e1a05bebc23c513"
+    },
+    {
+      "id": "chk_dactyl_164_01730_refresh",
+      "summary": "Refresh managed Dockerfile pin and living spec attestations under decapod 0.173.0",
+      "input_digest": "sha256:46866e40b5d2e8643673d78d13483b8f68d6e0eabe09187d99fffeb95b5fa49c"
     }
   ],
   "intents": {
