@@ -187,6 +187,11 @@
       "id": "chk_183_v2_10",
       "summary": "Apply verified #183 change to .decapod/managed/specs/ARCHITECTURE.md",
       "input_digest": "sha256:32a812595f7cfecd1c67110bebb7948bbdf668189cf0b0000e8cda9cf1847be1"
+    },
+    {
+      "id": "chk_183_v2_11",
+      "summary": "Apply verified #183 change to .decapod/managed/specs/INTERFACES.md",
+      "input_digest": "sha256:e41b1390c6337fc19321d6c4575ca679c31d359431900def6f917027806ef634"
     }
   ],
   "intents": {
