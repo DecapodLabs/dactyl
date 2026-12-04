@@ -157,6 +157,11 @@
       "id": "chk_dactyl_164_spec_reviews",
       "summary": "Record current-content-bound spec reviews for INTERFACES.md, ARCHITECTURE.md, and SECURITY.md",
       "input_digest": "sha256:ad4da1c14cf76c74b29b79e078af0b2772f0271649c26a6d3361e5f2bc76bd27"
+    },
+    {
+      "id": "chk_dactyl_164_sanitize_test_token",
+      "summary": "Replace ghp_-prefixed mock token literal in tests/forge_observation_164.rs with synthetic non-PAT test fixture",
+      "input_digest": "sha256:17a5d57eb0b1655b252686156b951398b80ecc4008cbb0e4ee6ef5af178c2d8a"
     }
   ],
   "intents": {

@@ -545,12 +545,12 @@ mod http_client_tests {
 
     #[test]
     fn mock_forge_http_matrix_covers_states_redirects_etag_304_errors_pagination_and_redaction() {
-        let secret_token = "ghp_super_secret_token_never_leak_987654";
+        let secret_token = "dactyl-test-forge-credential-987654";
+        let expected_auth = format!("Bearer {secret_token}");
 
         let server = MockForgeServer::start(move |req| {
             // Verify auth header is present.
-            if req.headers.get("authorization").map(String::as_str)
-                != Some("Bearer ghp_super_secret_token_never_leak_987654")
+            if req.headers.get("authorization").map(String::as_str) != Some(expected_auth.as_str())
             {
                 return MockResponse::json(401, &json!({"message": "Bad credentials"}));
             }
