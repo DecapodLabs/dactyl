@@ -14,9 +14,16 @@ use serde::{Deserialize, Serialize};
 
 use crate::budget::ensure_json_depth;
 use crate::error::{AdapterErrorKind, DactylError};
+use crate::receipt_numeric_v2::{
+    encode_receipt_numeric_payload_v2, validate_receipt_numeric_profile_v2,
+    MAX_EXACT_NUMERIC_RECEIPT_WIRE_BYTES,
+};
 
 /// Current version of the action receipt envelope contract.
 pub const ACTION_RECEIPT_ENVELOPE_VERSION: u32 = 1;
+
+/// Receipt schema for an explicitly selected exact numeric payload.
+pub const EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION: u32 = 2;
 
 /// Genesis predecessor hash for sequence `1` of any action receipt stream.
 pub const GENESIS_RECEIPT_CHAIN_HASH: &str =
@@ -142,16 +149,32 @@ pub struct ActionReceiptAppendRequest {
 }
 
 impl ActionReceiptAppendRequest {
-    /// Validate envelope version, required identity fields, causal parent bounds,
-    /// JSON nesting depth, and payload size before storage or wire dispatch.
-    pub fn validate(&self) -> Result<(), DactylError> {
+    /// Convert a legacy request's payload to the explicitly typed receipt profile.
+    pub fn into_exact_numeric_profile(mut self) -> Result<Self, DactylError> {
         if self.schema_version != ACTION_RECEIPT_ENVELOPE_VERSION {
             return Err(DactylError::adapter_with_code(
                 AdapterErrorKind::Protocol,
                 "receipt_schema_mismatch",
+                "exact numeric profile selection requires a legacy source request",
+            ));
+        }
+        self.payload =
+            encode_receipt_numeric_payload_v2(&self.payload).map_err(mark_receipt_preflight)?;
+        self.schema_version = EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION;
+        self.validate()?;
+        Ok(self)
+    }
+
+    /// Validate envelope version, required identity fields, causal parent bounds,
+    /// JSON nesting depth, and payload size before storage or wire dispatch.
+    pub fn validate(&self) -> Result<(), DactylError> {
+        if !receipt_payload_matches_profile(self.schema_version, &self.payload) {
+            return Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Protocol,
+                "receipt_schema_mismatch",
                 format!(
-                    "local preflight: unsupported action receipt schema_version {} (expected {})",
-                    self.schema_version, ACTION_RECEIPT_ENVELOPE_VERSION
+                    "local preflight: unsupported action receipt schema_version {}",
+                    self.schema_version
                 ),
             ));
         }
@@ -220,16 +243,24 @@ impl ActionReceiptAppendRequest {
                 "local preflight: failed to serialize action receipt payload",
             )
         })?;
-        if payload_bytes.len() > MAX_ACTION_RECEIPT_PAYLOAD_BYTES {
+        let payload_limit = if self.schema_version == EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION {
+            MAX_EXACT_NUMERIC_RECEIPT_WIRE_BYTES
+        } else {
+            MAX_ACTION_RECEIPT_PAYLOAD_BYTES
+        };
+        if payload_bytes.len() > payload_limit {
             return Err(DactylError::adapter_with_code(
                 AdapterErrorKind::Quota,
                 "receipt_payload_too_large",
                 format!(
                     "local preflight: action receipt payload {} bytes exceeds limit {} bytes",
                     payload_bytes.len(),
-                    MAX_ACTION_RECEIPT_PAYLOAD_BYTES
+                    payload_limit
                 ),
             ));
+        }
+        if self.schema_version == EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION {
+            validate_receipt_numeric_profile_v2(&self.payload).map_err(mark_receipt_preflight)?;
         }
         Ok(())
     }
@@ -261,6 +292,48 @@ impl ActionReceiptAppendRequest {
         let mut canonical = String::new();
         write_canonical_json(&canonical_value, &mut canonical)?;
         Ok(sha256_prefixed(canonical.as_bytes()))
+    }
+}
+
+fn supported_receipt_version(version: u32) -> bool {
+    matches!(
+        version,
+        ACTION_RECEIPT_ENVELOPE_VERSION | EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION
+    )
+}
+
+fn receipt_payload_matches_profile(schema: u32, payload: &serde_json::Value) -> bool {
+    supported_receipt_version(schema)
+        && (schema != EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION
+            || payload.get("version").and_then(serde_json::Value::as_u64) == Some(2))
+}
+
+#[cfg(any(feature = "sqlite", feature = "supabase"))]
+pub(crate) fn require_receipt_profile(version: u32, supported: u32) -> Result<(), DactylError> {
+    if !supported_receipt_version(version) || version > supported {
+        return Err(DactylError::adapter_with_code(
+            AdapterErrorKind::Protocol,
+            "receipt_schema_mismatch",
+            format!(
+                "action receipt schema_version {version} is incompatible with profile {supported}"
+            ),
+        ));
+    }
+    Ok(())
+}
+
+pub(crate) fn mark_receipt_preflight(error: DactylError) -> DactylError {
+    match error {
+        DactylError::Adapter {
+            kind,
+            code,
+            message,
+        } => DactylError::Adapter {
+            kind,
+            code,
+            message: format!("local preflight: {message}"),
+        },
+        other => other,
     }
 }
 
@@ -319,8 +392,24 @@ impl ActionReceiptEnvelope {
         sequence: u64,
         prev_chain_hash: &str,
     ) -> String {
+        Self::compute_profile_envelope_digest(
+            ACTION_RECEIPT_ENVELOPE_VERSION,
+            request_digest,
+            stream_id,
+            sequence,
+            prev_chain_hash,
+        )
+    }
+
+    fn compute_profile_envelope_digest(
+        profile: u32,
+        request_digest: &str,
+        stream_id: &str,
+        sequence: u64,
+        prev_chain_hash: &str,
+    ) -> String {
         let canonical_value = serde_json::json!({
-            "envelope_version": ACTION_RECEIPT_ENVELOPE_VERSION,
+            "envelope_version": profile,
             "prev_chain_hash": prev_chain_hash,
             "request_digest": request_digest,
             "sequence": sequence,
@@ -355,7 +444,8 @@ impl ActionReceiptEnvelope {
         }
         validate_sha256_digest("prev_chain_hash", prev_chain_hash)?;
         let request_digest = req.request_digest()?;
-        let envelope_digest = Self::compute_envelope_digest(
+        let envelope_digest = Self::compute_profile_envelope_digest(
+            req.schema_version,
             &request_digest,
             &req.stream_id,
             sequence,
@@ -387,13 +477,13 @@ impl ActionReceiptEnvelope {
     /// `prev_chain_hash` linkage against `expected_prev_chain_hash`, and
     /// `envelope_digest` integrity.
     pub fn verify_integrity(&self, expected_prev_chain_hash: &str) -> Result<(), DactylError> {
-        if self.schema_version != ACTION_RECEIPT_ENVELOPE_VERSION {
+        if !receipt_payload_matches_profile(self.schema_version, &self.payload) {
             return Err(DactylError::adapter_with_code(
                 AdapterErrorKind::Protocol,
                 "receipt_schema_mismatch",
                 format!(
-                    "unsupported action receipt schema_version {} (expected {})",
-                    self.schema_version, ACTION_RECEIPT_ENVELOPE_VERSION
+                    "unsupported or inconsistent action receipt schema_version {}",
+                    self.schema_version
                 ),
             ));
         }
@@ -438,7 +528,8 @@ impl ActionReceiptEnvelope {
                 ),
             ));
         }
-        let recomputed_envelope_digest = Self::compute_envelope_digest(
+        let recomputed_envelope_digest = Self::compute_profile_envelope_digest(
+            self.schema_version,
             &self.request_digest,
             &self.stream_id,
             self.sequence,
@@ -500,13 +591,13 @@ impl ActionReceiptAppendOutcome {
     ) -> Result<(), DactylError> {
         let expected_digest = req.request_digest()?;
         let env = self.envelope();
-        if env.schema_version != ACTION_RECEIPT_ENVELOPE_VERSION {
+        if env.schema_version != req.schema_version {
             return Err(DactylError::adapter_with_code(
                 AdapterErrorKind::Protocol,
                 "receipt_schema_mismatch",
                 format!(
-                    "server returned unsupported action receipt schema_version {}",
-                    env.schema_version
+                    "server returned action receipt schema_version {}, expected {}",
+                    env.schema_version, req.schema_version
                 ),
             ));
         }
@@ -622,6 +713,14 @@ pub struct ActionReceiptPage {
 }
 
 impl ActionReceiptPage {
+    #[cfg(feature = "supabase")]
+    pub(crate) fn require_profile(&self, supported: u32) -> Result<(), DactylError> {
+        for envelope in &self.items {
+            require_receipt_profile(envelope.schema_version, supported)?;
+        }
+        Ok(())
+    }
+
     /// Build a cursor positioned after the last item returned in this page (or
     /// preserving `prior` if this page was empty), suitable for resuming polling
     /// once new receipts are appended.
@@ -829,6 +928,18 @@ pub enum ActionReceiptReconciliation {
 }
 
 impl ActionReceiptReconciliation {
+    #[cfg(feature = "supabase")]
+    pub(crate) fn require_profile(&self, supported: u32) -> Result<(), DactylError> {
+        match self {
+            Self::Found(envelope)
+            | Self::Conflict {
+                existing_envelope: envelope,
+                ..
+            } => require_receipt_profile(envelope.schema_version, supported),
+            Self::NotFound | Self::Uncertain { .. } => Ok(()),
+        }
+    }
+
     /// Validate a reconciliation response returned by a backend/server against
     /// the queried lookup key and optional expected request digest.
     pub fn validate_for_lookup(
@@ -1119,6 +1230,7 @@ mod tests {
     use serde_json::json;
 
     use super::*;
+    use crate::receipt_numeric_v2::decode_receipt_numeric_payload_v2;
 
     fn sample_request() -> ActionReceiptAppendRequest {
         ActionReceiptAppendRequest {
@@ -1140,6 +1252,70 @@ mod tests {
             payload: json!({"b": 2, "a": 1}),
             expected_custody_generation: Some(1),
         }
+    }
+
+    #[test]
+    fn typed_numeric_profile_domains_match_independent_wire_commitments() {
+        let legacy = sample_request();
+        let first =
+            ActionReceiptEnvelope::from_request(&legacy, 1, GENESIS_RECEIPT_CHAIN_HASH).unwrap();
+        assert_eq!(
+            first.envelope_digest,
+            "sha256:9ff26a5de47f2aa03a0f34694fc34e8e823a9116be4eecd0b399c63ee8e1693b"
+        );
+        let mut source = legacy;
+        source.action_nonce = "nonce-002".to_owned();
+        source.payload = json!({
+            "types": [u64::MAX, 1.0, -0.0f64],
+            "Ω": [i64::MIN, f64::from_bits(1)],
+        });
+        let typed = source.into_exact_numeric_profile().unwrap();
+        assert_eq!(typed.schema_version, EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION);
+        assert_eq!(
+            typed.request_digest().unwrap(),
+            "sha256:756154d7074b408cfdbfa5aba7dac2f401bd1f01bcddbe263645eaaacda6b540"
+        );
+        let second =
+            ActionReceiptEnvelope::from_request(&typed, 2, &first.envelope_digest).unwrap();
+        assert_eq!(
+            second.envelope_digest,
+            "sha256:7cb6ca7d2d60a18e8d456d6e5fa68f28cd0e01b57928113aa9864edd9e16924e"
+        );
+        let page = ActionReceiptPage {
+            stream_id: typed.stream_id.clone(),
+            items: vec![first, second.clone()],
+            next_cursor: None,
+            has_more: false,
+            high_water_sequence: 2,
+        };
+        let received: ActionReceiptPage =
+            serde_json::from_slice(&serde_json::to_vec(&page).unwrap()).unwrap();
+        received
+            .validate_against_cursor(&ReceiptCursor::start(&typed.stream_id))
+            .unwrap();
+        let decoded = decode_receipt_numeric_payload_v2(&received.items[1].payload).unwrap();
+        assert_eq!(decoded["types"][0].as_u64(), Some(u64::MAX));
+        assert_eq!(
+            decoded["types"][2].as_f64().unwrap().to_bits(),
+            (-0.0f64).to_bits()
+        );
+        assert_eq!(decoded["Ω"][0].as_i64(), Some(i64::MIN));
+
+        let mut altered = second;
+        altered.payload["numbers"][0] = json!("u1");
+        assert_eq!(
+            altered
+                .verify_integrity(&altered.prev_chain_hash)
+                .unwrap_err()
+                .adapter_code(),
+            Some("outcome_integrity_failed")
+        );
+        let mut invalid = typed;
+        invalid.payload["numbers"][0] = json!("f7ff0000000000000");
+        assert_eq!(
+            invalid.request_digest().unwrap_err().adapter_code(),
+            Some("receipt_numeric_word_invalid")
+        );
     }
 
     #[test]
@@ -1254,7 +1430,7 @@ mod tests {
         assert_eq!(err.adapter_code(), Some("outcome_integrity_failed"));
 
         let mut bad_schema = sample_request();
-        bad_schema.schema_version = 2;
+        bad_schema.schema_version = 3;
         let err = bad_schema.validate().unwrap_err();
         assert_eq!(err.adapter_kind(), Some(AdapterErrorKind::Protocol));
         assert_eq!(err.adapter_code(), Some("receipt_schema_mismatch"));

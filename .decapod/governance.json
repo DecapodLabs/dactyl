@@ -152,6 +152,11 @@
       "id": "numeric-receipt-profile-author-0",
       "summary": "Bound the exact numeric receipt profile before transport",
       "input_digest": "sha256:3ca6e1f5743b13068fe27be73c34be61cee14a6fe39045893d893aa9152097a5"
+    },
+    {
+      "id": "numeric-receipt-profile-author-1",
+      "summary": "feat(receipts): commit exact numeric receipt envelopes by version",
+      "input_digest": "sha256:f02890cf2b75067ff0d316059f4bf394d840fcf05db694e6c38568b63e910274"
     }
   ],
   "intents": {
