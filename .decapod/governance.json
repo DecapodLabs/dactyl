@@ -177,6 +177,11 @@
       "id": "chk_183_v2_8",
       "summary": "Apply verified #183 change to tests/bounded_service_transitions_183.rs",
       "input_digest": "sha256:a2761cc62b6997f7bd1237d12371159dc292bdde2e94d7d96df565476f8e9795"
+    },
+    {
+      "id": "chk_183_v2_9",
+      "summary": "Apply verified #183 change to .decapod/managed/specs/INTENT.md",
+      "input_digest": "sha256:7e915923c287a757f410ce868205e8f659976c87aa44a3158569a4067d3a61cb"
     }
   ],
   "intents": {
