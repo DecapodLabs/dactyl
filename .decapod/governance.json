@@ -175,6 +175,11 @@
       "id": "chk-25-final-manifest",
       "summary": "chore(specs): refresh manifest and spec reviews for #166/#168 publication candidate",
       "input_digest": "sha256:72b41466cba170021d2d346a29388f41542a8a04955a3dd11f53220bed7bd5bb"
+    },
+    {
+      "id": "chk-28-refresh-ci-repairs",
+      "summary": "chore(specs): refresh manifest and spec reviews after Cargo.lock and Containerfile updates",
+      "input_digest": "sha256:bab5588a6ed6793fdaaecd5e9ba4cc22c58659630243927f55779a621069a4e6"
     }
   ],
   "intents": {
@@ -218,33 +223,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified ARCHITECTURE.md against final green #166/#168 qualification suite.",
-          "reviewed_code_fingerprint": "c18beb2ad8285cc3047f05cd4191022e5eee9491ed311cbaa2c34ddfe8b31eff",
-          "reviewed_diff_fingerprint": "4030c4420c910cf67655fdb7993b1332265778c1a52fc06639aaa939805cee69",
+          "reason": "Re-verified ARCHITECTURE.md after Cargo.lock serde_json 1.0.157 security update and Containerfile v0.181.1-debian pin.",
+          "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
+          "reviewed_diff_fingerprint": "1df50eedfa7ea531ebf836c94808397de3476fb9523d6e96252433237268def6",
           "spec_material_hash": "5086a33e477c9388f19dcf7633deceead6946607a0241886212a484728a599ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified INTERFACES.md against final green #166/#168 qualification suite.",
-          "reviewed_code_fingerprint": "c18beb2ad8285cc3047f05cd4191022e5eee9491ed311cbaa2c34ddfe8b31eff",
-          "reviewed_diff_fingerprint": "4030c4420c910cf67655fdb7993b1332265778c1a52fc06639aaa939805cee69",
+          "reason": "Re-verified INTERFACES.md after Cargo.lock serde_json 1.0.157 security update and Containerfile v0.181.1-debian pin.",
+          "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
+          "reviewed_diff_fingerprint": "1df50eedfa7ea531ebf836c94808397de3476fb9523d6e96252433237268def6",
           "spec_material_hash": "17e30b84a667deceb1704c5b7c6971a510bd59308a733a075e22da8cac53b382"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Verified OPERATIONS.md unchanged.",
-          "reviewed_code_fingerprint": "c18beb2ad8285cc3047f05cd4191022e5eee9491ed311cbaa2c34ddfe8b31eff",
-          "reviewed_diff_fingerprint": "4030c4420c910cf67655fdb7993b1332265778c1a52fc06639aaa939805cee69",
+          "reason": "Re-verified OPERATIONS.md unchanged; proof Containerfile aligns CI controller to decapod 0.181.1.",
+          "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
+          "reviewed_diff_fingerprint": "1df50eedfa7ea531ebf836c94808397de3476fb9523d6e96252433237268def6",
           "spec_material_hash": "01abedc0acdfa910e504799e7dcc10b6fed344bd8a808dfc8a30bd62f22a6ceb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified SECURITY.md unchanged.",
-          "reviewed_code_fingerprint": "c18beb2ad8285cc3047f05cd4191022e5eee9491ed311cbaa2c34ddfe8b31eff",
-          "reviewed_diff_fingerprint": "4030c4420c910cf67655fdb7993b1332265778c1a52fc06639aaa939805cee69",
+          "reason": "Re-verified SECURITY.md unchanged; Cargo.lock patches RUSTSEC-2026-0649/0650 without relaxing any boundary.",
+          "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
+          "reviewed_diff_fingerprint": "1df50eedfa7ea531ebf836c94808397de3476fb9523d6e96252433237268def6",
           "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
         }
       ],
@@ -256,7 +261,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796703277Z"
+      "updated_at": "1796708660Z"
     },
     "trajectory": {
       "active_boundaries": [
