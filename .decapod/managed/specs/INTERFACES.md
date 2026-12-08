@@ -1,5 +1,17 @@
 # Interfaces
 
+## Relation, adjacency, and opaque resource-reference transport contract (issues #166, #168, #177)
+
+- **Zero public API expansion (`src/lib.rs`, `src/contract.rs`, `docs/relation-and-reference-transport.md`)**: Preserves existing `StorageContext`, `Operation::{read, write, schema}`, `Connection::{read, visit_rows, atomic, atomic_with_attempt, inspect_snapshot, append_action_receipt, reconcile_action_receipt, stream_action_receipts}`, `ResourceBudget`, `OperationalDisposition`, and `CloudConnector` signatures across all 8 Cargo feature combinations and Rust `1.85` MSRV without adding `graph.*` or `evidence.*` surfaces.
+- **SQLite read-only `Connection::atomic` snapshot guarantee (`src/adapter/sqlite/mod.rs`)**: Multi-statement read-only `Connection::atomic` batches on local SQLite now guarantee single-snapshot coherence (`BEGIN DEFERRED` .. `ROLLBACK` on every exit path) on both `AccessMode::ReadOnly` and `AccessMode::ReadWrite` connections, eliminating mixed-generation torn reads under concurrent writers.
+- **Allowlisted `#166`/`#168` Cloud transport codes (`src/http_pool.rs`, `src/error.rs`, `tests/relation_and_reference_transport_166_168.rs`)**:
+  - `AdapterErrorKind::Capability` (`MutationOutcome::NotAttempted`, `Stop` / `DeniedOrCapacityLimited`): `capability_unsupported`.
+  - `AdapterErrorKind::Conflict` (`is_stale_state_code`, `InspectAndDecide` / `StaleStateRequiresFreshRead`, never auto-retried): `stale_cursor`, `cursor_expired`, `snapshot_changed`, `snapshot_stale`, `generation_mismatch` (alongside existing `receipt_cursor_mismatch`).
+  - `AdapterErrorKind::Protocol` (`Stop` / `DeniedOrCapacityLimited`): `cursor_version_mismatch`.
+  - `AdapterErrorKind::Authorization` (`Stop` / `DeniedOrCapacityLimited`): `cursor_scope_mismatch`, `reference_redacted`.
+  - `AdapterErrorKind::NotFound` (`Stop` / `DeniedOrCapacityLimited`): `reference_not_found`, `reference_expired`.
+  - `AdapterErrorKind::Corrupt` (`Stop` / `DeniedOrCapacityLimited`): `reference_digest_mismatch`.
+
 ## Bounded service-transition outcomes and read-only retry surfaces (issue #183)
 
 - **Unconditional exports (`src/lib.rs`, `src/budget.rs`, `src/connector.rs`, `src/error.rs`)**: Re-exports `ReadRetryPolicy` (`disabled`, `bounded`, `with_max_retries`, `with_backoff`, `with_pool_retry_budget`, `max_retries`, `base_delay`, `max_delay`, `retry_budget_per_window`, `retry_window`, `is_enabled`, `validate`), `ServiceOutcomeClass::{DeniedOrCapacityLimited, TransientUnavailable, StaleStateRequiresFreshRead, UncertainOutcome}`, and `MAX_RETRY_AFTER_SECONDS` (`3600`) across all Cargo feature combinations (`default`, `sqlite`, `neon`, `supabase`) with zero new external dependencies and Rust `1.85` MSRV preserved.
@@ -404,8 +416,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (38 files), `tools/` (3 files)
+- Repository signal fingerprint: `54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
