@@ -393,13 +393,35 @@ impl Adapter for SqliteAdapter {
         preflight_batch(&self.budget, operations)?;
 
         let connection = self.connection()?;
-        if mutates {
-            exec_sql(&connection, "BEGIN IMMEDIATE").map_err(|error| {
+        if !mutates {
+            // Wrap read-only multi-query batches in a deferred read snapshot so
+            // all statements observe one coherent SQLite snapshot without
+            // acquiring a write lock (parity with single-transaction remote
+            // `/batch` reads; #166/#168).
+            struct ReadSnapshotGuard<'a>(&'a SqliteConnection);
+            impl Drop for ReadSnapshotGuard<'_> {
+                fn drop(&mut self) {
+                    let _ = exec_sql(self.0, "ROLLBACK");
+                }
+            }
+
+            exec_sql(&connection, "BEGIN DEFERRED").map_err(|error| {
                 prefix_local_preflight(
-                    connection.error_from_failure("begin SQLite transaction", error),
+                    connection.error_from_failure("begin SQLite read snapshot", error),
                 )
             })?;
+            let _guard = ReadSnapshotGuard(&connection);
+            let mut tracker = DecodedResultTracker::new(self.budget);
+            let mut results = Vec::with_capacity(operations.len());
+            for operation in operations {
+                results.push(execute_operation(&connection, operation, &mut tracker)?);
+            }
+            return Ok(AtomicResult { results });
         }
+
+        exec_sql(&connection, "BEGIN IMMEDIATE").map_err(|error| {
+            prefix_local_preflight(connection.error_from_failure("begin SQLite transaction", error))
+        })?;
 
         let mut tracker = DecodedResultTracker::new(self.budget);
         let result = (|| {
@@ -409,10 +431,6 @@ impl Adapter for SqliteAdapter {
             }
             Ok(AtomicResult { results })
         })();
-
-        if !mutates {
-            return result;
-        }
 
         match result {
             Ok(value) => {
