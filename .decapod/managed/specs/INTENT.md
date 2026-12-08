@@ -1,5 +1,11 @@
 # Intent
 
+## Relation, bounded adjacency, and opaque resource-reference transport qualification (issues #166, #168, #177)
+
+- **No second graph or evidence API (`docs/relation-and-reference-transport.md`, `tests/relation_and_reference_transport_166_168.rs`)**: Qualifies Dactyl's existing `StorageContext`, `Operation::{read, write, schema}`, `Connection::{read, visit_rows, atomic, atomic_with_attempt, inspect_snapshot, append_action_receipt, reconcile_action_receipt, stream_action_receipts}`, `ResourceBudget`, `OperationalDisposition`, and `CloudConnector` contracts for Decapod `#2277`, `#166`, and `#168` without exposing a direct `dactyl graph` or `evidence.*` surface, policy interpreter, or second storage engine. Agent-facing graph and evidence access remains gated through Decapod CLI/RPC domain admission.
+- **SQLite read-only `atomic()` single-snapshot coherence (`src/adapter/sqlite/mod.rs`)**: Wraps read-only `Connection::atomic(&[Operation::read(...), ...])` batches in a drop-safe `BEGIN DEFERRED` .. `ROLLBACK` read snapshot so multi-query snapshot-revision + bounded-adjacency or snapshot + event-suffix reads observe one exact SQLite snapshot without write-lock contention or mixed-generation torn reads under concurrent writers, establishing local parity with single-transaction remote `/batch` reads.
+- **Portable `#166`/`#168` Cloud error allowlist & fail-closed dispositions (`src/http_pool.rs`, `src/error.rs`)**: Preserves typed remote refusal, staleness, scope, and reference-integrity codes (`capability_unsupported`, `stale_cursor`, `cursor_expired`, `cursor_version_mismatch`, `cursor_scope_mismatch`, `snapshot_changed`, `snapshot_stale`, `generation_mismatch`, `reference_not_found`, `reference_redacted`, `reference_expired`, `reference_digest_mismatch`) with exact `AdapterErrorKind`, `MutationOutcome`, `OperationalAction`, and `ServiceOutcomeClass` mappings, zero automatic read retries on stale/denied/capability codes, and zero silent local SQLite fallback. Client/storage/transport support for `#177` exact-numeric v2 receipts is already shipped in `dactyl-db 0.25.0`; live Propodus, hosted PostgreSQL, and released Decapod CLI/RPC consumer end-to-end acceptance remain explicitly external and unattested here.
+
 ## Bounded request and mutation outcomes across temporary service transitions (issue #183)
 
 - **Portable four-way service outcome classification (`src/error.rs`, `src/connector.rs`, `src/http_pool.rs`, `src/lib.rs`)**: Cleanly separates permanently denied or capacity-limited refusals (`ServiceOutcomeClass::DeniedOrCapacityLimited`), transient service unavailability (`ServiceOutcomeClass::TransientUnavailable`), stale state requiring a fresh authoritative read (`ServiceOutcomeClass::StaleStateRequiresFreshRead`), and unknown mutation outcomes after dispatch (`ServiceOutcomeClass::UncertainOutcome`) on `OperationalDisposition`. Permission, authentication, revocation, and capacity/quota refusals never escalate to `OperationalAction::Retry` even if a remote recovery envelope advertises `RecoverableWithinAuthority`.
@@ -294,16 +300,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 74 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (25), `tests/` (38), `tools/` (3)
-- Core modules: 17 | Workflows: 4 | Integration targets: 35
+- Tracked significant codebase files: 75 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (25), `tests/` (39), `tools/` (3)
+- Core modules: 17 | Workflows: 4 | Integration targets: 36
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (38 files), `tools/` (3 files)
+- Repository signal fingerprint: `54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
