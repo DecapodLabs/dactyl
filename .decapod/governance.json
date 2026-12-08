@@ -155,6 +155,11 @@
       "id": "chk-01-sqlite-readonly-atomic",
       "summary": "fix(sqlite): wrap read-only Connection::atomic batches in BEGIN DEFERRED snapshot (#166/#168)",
       "input_digest": "sha256:9b01f74da74efe65736b10899e5fa3231e98d03beba87d28d176f4e968ad46ba"
+    },
+    {
+      "id": "chk-final-manifest-and-reviews",
+      "summary": "chore(specs): refresh managed .manifest.json and record spec reviews for #166/#168",
+      "input_digest": "sha256:de28b8cc22473d7a84997999f774f6607a0a3b219f95a246831fa89ab572a259"
     }
   ],
   "intents": {
@@ -194,6 +199,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Documented BEGIN DEFERRED ReadSnapshotGuard in SqliteAdapter::atomic and #166/#168 closed Cloud allowlist plus stale-state classification.",
+          "reviewed_code_fingerprint": "54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6",
+          "reviewed_diff_fingerprint": "5c7d1f1a3c37180b497b258f13bcb7e511f7ec4eb04821d780f1fbb88c0a4521",
+          "spec_material_hash": "5086a33e477c9388f19dcf7633deceead6946607a0241886212a484728a599ec"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented preserved public API surface, SQLite read-only atomic snapshot guarantee, and 12 allowlisted #166/#168 Cloud transport codes.",
+          "reviewed_code_fingerprint": "54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6",
+          "reviewed_diff_fingerprint": "5c7d1f1a3c37180b497b258f13bcb7e511f7ec4eb04821d780f1fbb88c0a4521",
+          "spec_material_hash": "17e30b84a667deceb1704c5b7c6971a510bd59308a733a075e22da8cac53b382"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No change to deployment, release, or operational runbooks; attestation refreshed for decapod 0.181.1.",
+          "reviewed_code_fingerprint": "54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6",
+          "reviewed_diff_fingerprint": "5c7d1f1a3c37180b497b258f13bcb7e511f7ec4eb04821d780f1fbb88c0a4521",
+          "spec_material_hash": "01abedc0acdfa910e504799e7dcc10b6fed344bd8a808dfc8a30bd62f22a6ceb"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Security trust boundary unchanged (no new egress, credentials, or auth relaxation); attestation refreshed for decapod 0.181.1.",
+          "reviewed_code_fingerprint": "54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6",
+          "reviewed_diff_fingerprint": "5c7d1f1a3c37180b497b258f13bcb7e511f7ec4eb04821d780f1fbb88c0a4521",
+          "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify #166/#168 bounded adjacency, read-only atomic snapshot coherence, and portable relation/reference transport",
@@ -202,13 +241,13 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796701198Z"
+      "updated_at": "1796701366Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:9f5f3048c124848f7c80446370bf51de15393aeff36dc0a44776ff426e351439",
+      "artifact_hash": "sha256:205efa7faf19096efc8bb8aa6bd3a6760e00242e6fafad6ca87be96b293b15f1",
       "checks": [],
       "current_phase": "intent",
       "custody": {
@@ -231,10 +270,17 @@
             "intent_id": "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M99VRB0EJT5ZYQF6E9VKCN16",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M99VRB0EJT5ZYQF6E9VKCN16": {
@@ -261,6 +307,27 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/adapter/sqlite/mod.rs",
+                  "src/http_pool.rs",
+                  "src/error.rs",
+                  "tests/relation_and_reference_transport_166_168.rs",
+                  "docs/relation-and-reference-transport.md",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -280,7 +347,17 @@
         "tools/proof/check.py"
       ],
       "intent_id": "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "docs/relation-and-reference-transport.md",
+        "src/adapter/sqlite/mod.rs",
+        "src/error.rs",
+        "src/http_pool.rs",
+        "tests/relation_and_reference_transport_166_168.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
