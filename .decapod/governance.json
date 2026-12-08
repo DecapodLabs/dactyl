@@ -180,6 +180,11 @@
       "id": "chk-28-refresh-ci-repairs",
       "summary": "chore(specs): refresh manifest and spec reviews after Cargo.lock and Containerfile updates",
       "input_digest": "sha256:bab5588a6ed6793fdaaecd5e9ba4cc22c58659630243927f55779a621069a4e6"
+    },
+    {
+      "id": "chk-30-final-manifest-ci",
+      "summary": "chore(specs): refresh manifest and spec reviews for CI-repaired #166/#168 candidate",
+      "input_digest": "sha256:4308b38b223f4c211b3564546a67a4bf0be166eff0bf6b612096a5b02c55bb6a"
     }
   ],
   "intents": {
@@ -223,33 +228,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified ARCHITECTURE.md after Cargo.lock serde_json 1.0.157 security update and Containerfile v0.181.1-debian pin.",
+          "reason": "Re-verified ARCHITECTURE.md after reviewed_sources_digest reconciliation.",
           "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
-          "reviewed_diff_fingerprint": "1df50eedfa7ea531ebf836c94808397de3476fb9523d6e96252433237268def6",
+          "reviewed_diff_fingerprint": "865b8df7b843660ad4e767005db1b03857d4176b6c25e2b4594559611da6cfb2",
           "spec_material_hash": "5086a33e477c9388f19dcf7633deceead6946607a0241886212a484728a599ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified INTERFACES.md after Cargo.lock serde_json 1.0.157 security update and Containerfile v0.181.1-debian pin.",
+          "reason": "Re-verified INTERFACES.md after reviewed_sources_digest reconciliation.",
           "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
-          "reviewed_diff_fingerprint": "1df50eedfa7ea531ebf836c94808397de3476fb9523d6e96252433237268def6",
+          "reviewed_diff_fingerprint": "865b8df7b843660ad4e767005db1b03857d4176b6c25e2b4594559611da6cfb2",
           "spec_material_hash": "17e30b84a667deceb1704c5b7c6971a510bd59308a733a075e22da8cac53b382"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified OPERATIONS.md unchanged; proof Containerfile aligns CI controller to decapod 0.181.1.",
+          "reason": "Re-verified OPERATIONS.md unchanged after Containerfile 0.181.1 alignment.",
           "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
-          "reviewed_diff_fingerprint": "1df50eedfa7ea531ebf836c94808397de3476fb9523d6e96252433237268def6",
+          "reviewed_diff_fingerprint": "865b8df7b843660ad4e767005db1b03857d4176b6c25e2b4594559611da6cfb2",
           "spec_material_hash": "01abedc0acdfa910e504799e7dcc10b6fed344bd8a808dfc8a30bd62f22a6ceb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified SECURITY.md unchanged; Cargo.lock patches RUSTSEC-2026-0649/0650 without relaxing any boundary.",
+          "reason": "Re-verified SECURITY.md unchanged after Cargo.lock advisory patch.",
           "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
-          "reviewed_diff_fingerprint": "1df50eedfa7ea531ebf836c94808397de3476fb9523d6e96252433237268def6",
+          "reviewed_diff_fingerprint": "865b8df7b843660ad4e767005db1b03857d4176b6c25e2b4594559611da6cfb2",
           "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
         }
       ],
@@ -261,7 +266,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796708660Z"
+      "updated_at": "1796708751Z"
     },
     "trajectory": {
       "active_boundaries": [
