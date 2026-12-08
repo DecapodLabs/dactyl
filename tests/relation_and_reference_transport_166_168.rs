@@ -611,7 +611,7 @@ mod sqlite_relation_and_reference_qualification {
             )
             .unwrap_err();
         assert_eq!(budget_err.adapter_kind(), Some(AdapterErrorKind::Quota));
-        assert_eq!(budget_err.adapter_code(), Some("result_limit_exceeded"));
+        assert_eq!(budget_err.adapter_code(), Some("row_budget_exceeded"));
 
         // 4. SnapshotReader enforces bounded VM/row limits and explicit early stop (complete=false).
         let mut stopped_rows = 0_u64;
@@ -1033,105 +1033,107 @@ mod cloud_relation_and_reference_qualification {
         (origin, recorded, handle)
     }
 
+    struct PortableCodeCase {
+        status: u16,
+        code: &'static str,
+        kind: AdapterErrorKind,
+        action: OperationalAction,
+        class: ServiceOutcomeClass,
+    }
+
     #[test]
     fn cloud_portable_166_168_error_codes_preserve_dispositions_without_auto_retry_or_sqlite_fallback(
     ) {
-        let cases: Vec<(
-            u16,
-            &str,
-            AdapterErrorKind,
-            OperationalAction,
-            ServiceOutcomeClass,
-        )> = vec![
-            (
-                501,
-                "capability_unsupported",
-                AdapterErrorKind::Capability,
-                OperationalAction::Stop,
-                ServiceOutcomeClass::DeniedOrCapacityLimited,
-            ),
-            (
-                409,
-                "stale_cursor",
-                AdapterErrorKind::Conflict,
-                OperationalAction::InspectAndDecide,
-                ServiceOutcomeClass::StaleStateRequiresFreshRead,
-            ),
-            (
-                410,
-                "cursor_expired",
-                AdapterErrorKind::Conflict,
-                OperationalAction::InspectAndDecide,
-                ServiceOutcomeClass::StaleStateRequiresFreshRead,
-            ),
-            (
-                400,
-                "cursor_version_mismatch",
-                AdapterErrorKind::Protocol,
-                OperationalAction::Stop,
-                ServiceOutcomeClass::DeniedOrCapacityLimited,
-            ),
-            (
-                403,
-                "cursor_scope_mismatch",
-                AdapterErrorKind::Authorization,
-                OperationalAction::Stop,
-                ServiceOutcomeClass::DeniedOrCapacityLimited,
-            ),
-            (
-                409,
-                "snapshot_changed",
-                AdapterErrorKind::Conflict,
-                OperationalAction::InspectAndDecide,
-                ServiceOutcomeClass::StaleStateRequiresFreshRead,
-            ),
-            (
-                409,
-                "snapshot_stale",
-                AdapterErrorKind::Conflict,
-                OperationalAction::InspectAndDecide,
-                ServiceOutcomeClass::StaleStateRequiresFreshRead,
-            ),
-            (
-                409,
-                "generation_mismatch",
-                AdapterErrorKind::Conflict,
-                OperationalAction::InspectAndDecide,
-                ServiceOutcomeClass::StaleStateRequiresFreshRead,
-            ),
-            (
-                404,
-                "reference_not_found",
-                AdapterErrorKind::NotFound,
-                OperationalAction::Stop,
-                ServiceOutcomeClass::DeniedOrCapacityLimited,
-            ),
-            (
-                403,
-                "reference_redacted",
-                AdapterErrorKind::Authorization,
-                OperationalAction::Stop,
-                ServiceOutcomeClass::DeniedOrCapacityLimited,
-            ),
-            (
-                410,
-                "reference_expired",
-                AdapterErrorKind::NotFound,
-                OperationalAction::Stop,
-                ServiceOutcomeClass::DeniedOrCapacityLimited,
-            ),
-            (
-                422,
-                "reference_digest_mismatch",
-                AdapterErrorKind::Corrupt,
-                OperationalAction::Stop,
-                ServiceOutcomeClass::DeniedOrCapacityLimited,
-            ),
+        let cases = [
+            PortableCodeCase {
+                status: 501,
+                code: "capability_unsupported",
+                kind: AdapterErrorKind::Capability,
+                action: OperationalAction::Stop,
+                class: ServiceOutcomeClass::DeniedOrCapacityLimited,
+            },
+            PortableCodeCase {
+                status: 409,
+                code: "stale_cursor",
+                kind: AdapterErrorKind::Conflict,
+                action: OperationalAction::InspectAndDecide,
+                class: ServiceOutcomeClass::StaleStateRequiresFreshRead,
+            },
+            PortableCodeCase {
+                status: 410,
+                code: "cursor_expired",
+                kind: AdapterErrorKind::Conflict,
+                action: OperationalAction::InspectAndDecide,
+                class: ServiceOutcomeClass::StaleStateRequiresFreshRead,
+            },
+            PortableCodeCase {
+                status: 400,
+                code: "cursor_version_mismatch",
+                kind: AdapterErrorKind::Protocol,
+                action: OperationalAction::Stop,
+                class: ServiceOutcomeClass::DeniedOrCapacityLimited,
+            },
+            PortableCodeCase {
+                status: 403,
+                code: "cursor_scope_mismatch",
+                kind: AdapterErrorKind::Authorization,
+                action: OperationalAction::Stop,
+                class: ServiceOutcomeClass::DeniedOrCapacityLimited,
+            },
+            PortableCodeCase {
+                status: 409,
+                code: "snapshot_changed",
+                kind: AdapterErrorKind::Conflict,
+                action: OperationalAction::InspectAndDecide,
+                class: ServiceOutcomeClass::StaleStateRequiresFreshRead,
+            },
+            PortableCodeCase {
+                status: 409,
+                code: "snapshot_stale",
+                kind: AdapterErrorKind::Conflict,
+                action: OperationalAction::InspectAndDecide,
+                class: ServiceOutcomeClass::StaleStateRequiresFreshRead,
+            },
+            PortableCodeCase {
+                status: 409,
+                code: "generation_mismatch",
+                kind: AdapterErrorKind::Conflict,
+                action: OperationalAction::InspectAndDecide,
+                class: ServiceOutcomeClass::StaleStateRequiresFreshRead,
+            },
+            PortableCodeCase {
+                status: 404,
+                code: "reference_not_found",
+                kind: AdapterErrorKind::NotFound,
+                action: OperationalAction::Stop,
+                class: ServiceOutcomeClass::DeniedOrCapacityLimited,
+            },
+            PortableCodeCase {
+                status: 403,
+                code: "reference_redacted",
+                kind: AdapterErrorKind::Authorization,
+                action: OperationalAction::Stop,
+                class: ServiceOutcomeClass::DeniedOrCapacityLimited,
+            },
+            PortableCodeCase {
+                status: 410,
+                code: "reference_expired",
+                kind: AdapterErrorKind::NotFound,
+                action: OperationalAction::Stop,
+                class: ServiceOutcomeClass::DeniedOrCapacityLimited,
+            },
+            PortableCodeCase {
+                status: 422,
+                code: "reference_digest_mismatch",
+                kind: AdapterErrorKind::Corrupt,
+                action: OperationalAction::Stop,
+                class: ServiceOutcomeClass::DeniedOrCapacityLimited,
+            },
         ];
 
         let codes_for_server: Vec<(u16, String)> = cases
             .iter()
-            .map(|(status, code, _, _, _)| (*status, (*code).to_owned()))
+            .map(|case| (case.status, case.code.to_owned()))
             .collect();
         let (origin, recorded, handle) = spawn_scripted_server(cases.len(), move |idx, _req| {
             let (status, code) = &codes_for_server[idx];
@@ -1171,18 +1173,28 @@ mod cloud_relation_and_reference_qualification {
         )
         .expect("open cloud conn");
 
-        for (_status, code, expected_kind, expected_action, expected_class) in &cases {
+        for case in &cases {
             let err = conn
                 .read(
                     "SELECT dst_id FROM edges WHERE src_id = $1 LIMIT $2",
                     &[Parameter::Text("n00".into()), Parameter::Integer(8)],
                 )
                 .unwrap_err();
-            assert_eq!(err.adapter_kind(), Some(*expected_kind), "kind for {code}");
-            assert_eq!(err.adapter_code(), Some(*code), "code for {code}");
+            assert_eq!(
+                err.adapter_kind(),
+                Some(case.kind),
+                "kind for {}",
+                case.code
+            );
+            assert_eq!(
+                err.adapter_code(),
+                Some(case.code),
+                "code for {}",
+                case.code
+            );
             let disp = err.operational_disposition(OperationKind::Read);
-            assert_eq!(disp.action(), *expected_action, "action for {code}");
-            assert_eq!(disp.outcome_class(), *expected_class, "class for {code}");
+            assert_eq!(disp.action(), case.action, "action for {}", case.code);
+            assert_eq!(disp.outcome_class(), case.class, "class for {}", case.code);
         }
 
         handle.join().expect("server thread");
@@ -1250,7 +1262,7 @@ mod cloud_relation_and_reference_qualification {
                             "committed_observed".into(),
                         ),
                         ("Decapod-Cloud-Decision".into(), "allowed".into()),
-                        ("Decapod-Cloud-Operation-Kind".into(), "write".into()),
+                        ("Decapod-Cloud-Operation-Kind".into(), "read".into()),
                         ("Decapod-Cloud-Auth-Scheme".into(), "dpop".into()),
                         ("Decapod-Cloud-Attempt-Id".into(), "att-166-batch-01".into()),
                         ("Decapod-Cloud-Request-Id".into(), "req-reconcile-01".into()),
@@ -1261,7 +1273,7 @@ mod cloud_relation_and_reference_qualification {
                             "version": 1,
                             "effect_status": "committed_observed",
                             "decision": "allowed",
-                            "operation_kind": "write",
+                            "operation_kind": "read",
                             "auth_scheme": "dpop",
                             "attempt_id": "att-166-batch-01",
                             "request_id": "req-reconcile-01"
@@ -1382,9 +1394,8 @@ mod cloud_relation_and_reference_qualification {
         let obs = connector
             .reconcile_operation(
                 &attempt,
-                Some("dpc_at_valid_device"),
+                "dpc_at_valid_device",
                 None,
-                ResourceBudget::v1(),
                 drop_meta.provenance().map(|p| p.status()),
                 &mut rec_meta,
             )
