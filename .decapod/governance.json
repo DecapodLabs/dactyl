@@ -160,6 +160,11 @@
       "id": "chk-final-manifest-and-reviews",
       "summary": "chore(specs): refresh managed .manifest.json and record spec reviews for #166/#168",
       "input_digest": "sha256:de28b8cc22473d7a84997999f774f6607a0a3b219f95a246831fa89ab572a259"
+    },
+    {
+      "id": "chk-21-refresh-reviews",
+      "summary": "chore(specs): refresh manifest and re-record spec reviews after test repair",
+      "input_digest": "sha256:431f13c7294079bc76f45781a583872412b3671671effb0ca52f39fd9d4eb283"
     }
   ],
   "intents": {
@@ -203,33 +208,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented BEGIN DEFERRED ReadSnapshotGuard in SqliteAdapter::atomic and #166/#168 closed Cloud allowlist plus stale-state classification.",
-          "reviewed_code_fingerprint": "54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6",
-          "reviewed_diff_fingerprint": "5c7d1f1a3c37180b497b258f13bcb7e511f7ec4eb04821d780f1fbb88c0a4521",
+          "reason": "Re-verified ARCHITECTURE.md against repaired #166/#168 qualification test suite.",
+          "reviewed_code_fingerprint": "a6dc26948b6c0cb5a5ada95c15db240e8e876cc916bb45fb64c9168f00b2ea4b",
+          "reviewed_diff_fingerprint": "ed8e8f407a8e603d8dfe8a2270e5117f2639a53eb9829f6bf8c8f9a38c45ba88",
           "spec_material_hash": "5086a33e477c9388f19dcf7633deceead6946607a0241886212a484728a599ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented preserved public API surface, SQLite read-only atomic snapshot guarantee, and 12 allowlisted #166/#168 Cloud transport codes.",
-          "reviewed_code_fingerprint": "54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6",
-          "reviewed_diff_fingerprint": "5c7d1f1a3c37180b497b258f13bcb7e511f7ec4eb04821d780f1fbb88c0a4521",
+          "reason": "Re-verified INTERFACES.md against repaired #166/#168 qualification test suite.",
+          "reviewed_code_fingerprint": "a6dc26948b6c0cb5a5ada95c15db240e8e876cc916bb45fb64c9168f00b2ea4b",
+          "reviewed_diff_fingerprint": "ed8e8f407a8e603d8dfe8a2270e5117f2639a53eb9829f6bf8c8f9a38c45ba88",
           "spec_material_hash": "17e30b84a667deceb1704c5b7c6971a510bd59308a733a075e22da8cac53b382"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No change to deployment, release, or operational runbooks; attestation refreshed for decapod 0.181.1.",
-          "reviewed_code_fingerprint": "54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6",
-          "reviewed_diff_fingerprint": "5c7d1f1a3c37180b497b258f13bcb7e511f7ec4eb04821d780f1fbb88c0a4521",
+          "reason": "Re-verified OPERATIONS.md unchanged after test repair.",
+          "reviewed_code_fingerprint": "a6dc26948b6c0cb5a5ada95c15db240e8e876cc916bb45fb64c9168f00b2ea4b",
+          "reviewed_diff_fingerprint": "ed8e8f407a8e603d8dfe8a2270e5117f2639a53eb9829f6bf8c8f9a38c45ba88",
           "spec_material_hash": "01abedc0acdfa910e504799e7dcc10b6fed344bd8a808dfc8a30bd62f22a6ceb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Security trust boundary unchanged (no new egress, credentials, or auth relaxation); attestation refreshed for decapod 0.181.1.",
-          "reviewed_code_fingerprint": "54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6",
-          "reviewed_diff_fingerprint": "5c7d1f1a3c37180b497b258f13bcb7e511f7ec4eb04821d780f1fbb88c0a4521",
+          "reason": "Re-verified SECURITY.md unchanged after test repair.",
+          "reviewed_code_fingerprint": "a6dc26948b6c0cb5a5ada95c15db240e8e876cc916bb45fb64c9168f00b2ea4b",
+          "reviewed_diff_fingerprint": "ed8e8f407a8e603d8dfe8a2270e5117f2639a53eb9829f6bf8c8f9a38c45ba88",
           "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
         }
       ],
@@ -241,7 +246,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796701366Z"
+      "updated_at": "1796702247Z"
     },
     "trajectory": {
       "active_boundaries": [
