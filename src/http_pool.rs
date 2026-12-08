@@ -1729,6 +1729,18 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "unsupported_schema" => Some("unsupported_schema"),
         "unsupported_rpc" => Some("unsupported_rpc"),
         "unsupported_action_receipts" => Some("unsupported_action_receipts"),
+        "capability_unsupported" => Some("capability_unsupported"),
+        "stale_cursor" => Some("stale_cursor"),
+        "cursor_expired" => Some("cursor_expired"),
+        "cursor_version_mismatch" => Some("cursor_version_mismatch"),
+        "cursor_scope_mismatch" => Some("cursor_scope_mismatch"),
+        "snapshot_changed" => Some("snapshot_changed"),
+        "snapshot_stale" => Some("snapshot_stale"),
+        "generation_mismatch" => Some("generation_mismatch"),
+        "reference_not_found" => Some("reference_not_found"),
+        "reference_redacted" => Some("reference_redacted"),
+        "reference_expired" => Some("reference_expired"),
+        "reference_digest_mismatch" => Some("reference_digest_mismatch"),
         "receipt_schema_mismatch" => Some("receipt_schema_mismatch"),
         "receipt_numeric_version_unsupported" => Some("receipt_numeric_version_unsupported"),
         "receipt_numeric_payload_invalid" => Some("receipt_numeric_payload_invalid"),
@@ -1870,7 +1882,9 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "org_recovery_required"
         | "account_setup_required"
         | "identity_link_required"
-        | "owner_protected" => Some(AdapterErrorKind::Authorization),
+        | "owner_protected"
+        | "cursor_scope_mismatch"
+        | "reference_redacted" => Some(AdapterErrorKind::Authorization),
         "idempotency_conflict" => Some(AdapterErrorKind::IdempotencyConflict),
         "idempotency_in_progress" | "reconciliation_not_ready" => {
             Some(AdapterErrorKind::IdempotencyInProgress)
@@ -1885,6 +1899,11 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "request_conflict"
         | "outcome_integrity_failed"
         | "receipt_cursor_mismatch"
+        | "stale_cursor"
+        | "cursor_expired"
+        | "snapshot_changed"
+        | "snapshot_stale"
+        | "generation_mismatch"
         | "organization_already_enrolled"
         | "policy_template_conflict"
         | "quote_stale"
@@ -1900,9 +1919,10 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "merchant_identity_mismatch"
         | "statement_descriptor_invalid"
         | "product_isolation_violation" => Some(AdapterErrorKind::Conflict),
-        "receipt_cursor_gap" | "receipt_sequence_regression" | "receipt_stream_truncated" => {
-            Some(AdapterErrorKind::Corrupt)
-        }
+        "receipt_cursor_gap"
+        | "receipt_sequence_regression"
+        | "receipt_stream_truncated"
+        | "reference_digest_mismatch" => Some(AdapterErrorKind::Corrupt),
         "repository_capacity_exhausted"
         | "repository_reservation_exhausted"
         | "seat_capacity_exceeded"
@@ -1930,6 +1950,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         "rate_limited" => Some(AdapterErrorKind::RateLimited),
         "provenance_origin_mismatch"
         | "receipt_schema_mismatch"
+        | "cursor_version_mismatch"
         | "receipt_numeric_version_unsupported"
         | "receipt_numeric_payload_invalid"
         | "receipt_numeric_word_invalid"
@@ -1945,6 +1966,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "unsupported_schema"
         | "unsupported_rpc"
         | "unsupported_action_receipts"
+        | "capability_unsupported"
         | "unsupported_request_proof"
         | "legacy_endpoint_retired" => Some(AdapterErrorKind::Capability),
         "not_found"
@@ -1956,7 +1978,9 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "invitation_not_found"
         | "flow_not_found"
         | "continuation_not_found"
-        | "row_not_found" => Some(AdapterErrorKind::NotFound),
+        | "row_not_found"
+        | "reference_not_found"
+        | "reference_expired" => Some(AdapterErrorKind::NotFound),
         "constraint_failed"
         | "unique_violation"
         | "not_null_violation"
