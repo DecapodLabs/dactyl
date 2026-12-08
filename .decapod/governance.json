@@ -165,6 +165,11 @@
       "id": "chk-21-refresh-reviews",
       "summary": "chore(specs): refresh manifest and re-record spec reviews after test repair",
       "input_digest": "sha256:431f13c7294079bc76f45781a583872412b3671671effb0ca52f39fd9d4eb283"
+    },
+    {
+      "id": "chk-23-final-manifest",
+      "summary": "chore(specs): refresh manifest and spec reviews for final #166/#168 candidate",
+      "input_digest": "sha256:0e3b1f706123663a9cf7f048021e6354c9403bc6a2fd1fac4db83b0e9c6c881c"
     }
   ],
   "intents": {
@@ -208,33 +213,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Re-verified ARCHITECTURE.md against repaired #166/#168 qualification test suite.",
-          "reviewed_code_fingerprint": "a6dc26948b6c0cb5a5ada95c15db240e8e876cc916bb45fb64c9168f00b2ea4b",
-          "reviewed_diff_fingerprint": "ed8e8f407a8e603d8dfe8a2270e5117f2639a53eb9829f6bf8c8f9a38c45ba88",
+          "reason": "Verified ARCHITECTURE.md against final #166/#168 qualification suite.",
+          "reviewed_code_fingerprint": "91391dc7cbfef2f8c07dac6d54bafe8cc60896c7308dfde6bb8fa3d0c5e69a04",
+          "reviewed_diff_fingerprint": "9d4df5348702953e0db8a5ef59f8f186e0bbdfcff494e97b4b6c09351b29c02a",
           "spec_material_hash": "5086a33e477c9388f19dcf7633deceead6946607a0241886212a484728a599ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-verified INTERFACES.md against repaired #166/#168 qualification test suite.",
-          "reviewed_code_fingerprint": "a6dc26948b6c0cb5a5ada95c15db240e8e876cc916bb45fb64c9168f00b2ea4b",
-          "reviewed_diff_fingerprint": "ed8e8f407a8e603d8dfe8a2270e5117f2639a53eb9829f6bf8c8f9a38c45ba88",
+          "reason": "Verified INTERFACES.md against final #166/#168 qualification suite.",
+          "reviewed_code_fingerprint": "91391dc7cbfef2f8c07dac6d54bafe8cc60896c7308dfde6bb8fa3d0c5e69a04",
+          "reviewed_diff_fingerprint": "9d4df5348702953e0db8a5ef59f8f186e0bbdfcff494e97b4b6c09351b29c02a",
           "spec_material_hash": "17e30b84a667deceb1704c5b7c6971a510bd59308a733a075e22da8cac53b382"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Re-verified OPERATIONS.md unchanged after test repair.",
-          "reviewed_code_fingerprint": "a6dc26948b6c0cb5a5ada95c15db240e8e876cc916bb45fb64c9168f00b2ea4b",
-          "reviewed_diff_fingerprint": "ed8e8f407a8e603d8dfe8a2270e5117f2639a53eb9829f6bf8c8f9a38c45ba88",
+          "reason": "Verified OPERATIONS.md unchanged.",
+          "reviewed_code_fingerprint": "91391dc7cbfef2f8c07dac6d54bafe8cc60896c7308dfde6bb8fa3d0c5e69a04",
+          "reviewed_diff_fingerprint": "9d4df5348702953e0db8a5ef59f8f186e0bbdfcff494e97b4b6c09351b29c02a",
           "spec_material_hash": "01abedc0acdfa910e504799e7dcc10b6fed344bd8a808dfc8a30bd62f22a6ceb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-verified SECURITY.md unchanged after test repair.",
-          "reviewed_code_fingerprint": "a6dc26948b6c0cb5a5ada95c15db240e8e876cc916bb45fb64c9168f00b2ea4b",
-          "reviewed_diff_fingerprint": "ed8e8f407a8e603d8dfe8a2270e5117f2639a53eb9829f6bf8c8f9a38c45ba88",
+          "reason": "Verified SECURITY.md unchanged.",
+          "reviewed_code_fingerprint": "91391dc7cbfef2f8c07dac6d54bafe8cc60896c7308dfde6bb8fa3d0c5e69a04",
+          "reviewed_diff_fingerprint": "9d4df5348702953e0db8a5ef59f8f186e0bbdfcff494e97b4b6c09351b29c02a",
           "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
         }
       ],
@@ -246,7 +251,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796702247Z"
+      "updated_at": "1796702786Z"
     },
     "trajectory": {
       "active_boundaries": [
