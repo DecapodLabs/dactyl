@@ -294,7 +294,10 @@ mod sqlite_relation_and_reference_qualification {
                 ),
             ])
             .unwrap_err();
-        assert_eq!(bad_err.adapter_kind(), Some(AdapterErrorKind::ReadOnly));
+        assert_eq!(
+            bad_err.adapter_kind(),
+            Some(AdapterErrorKind::InvalidOperation)
+        );
 
         // Subsequent read-only atomic() on the exact same connection MUST succeed cleanly.
         let initial = ro
