@@ -1,5 +1,11 @@
 # Architecture
 
+## Read-only SQLite snapshot coherence and portable `#166`/`#168` transport error boundary
+
+- **Deferred read snapshot in `SqliteAdapter::atomic` (`src/adapter/sqlite/mod.rs`)**: When an `atomic()` batch contains only `OperationKind::Read` operations (`!mutates`), `SqliteAdapter::atomic` opens a `BEGIN DEFERRED` transaction guarded by a stack-scoped `ReadSnapshotGuard` whose `Drop` always issues `ROLLBACK`. All read operations in the batch share one `DecodedResultTracker` (`ResourceBudget`) and one MVCC/WAL SQLite snapshot across both `AccessMode::ReadOnly` and `AccessMode::ReadWrite` connections, releasing the snapshot cleanly on success, budget refusal, read-only violation, or unwind without acquiring a write lock.
+- **Closed Cloud error allowlist & stale-state disposition guard (`src/http_pool.rs`, `src/error.rs`)**: `allowlisted_cloud_code` and `cloud_error_kind_for_code` allowlist and classify `capability_unsupported` (`Capability`, `NotAttempted`), `stale_cursor`/`cursor_expired`/`snapshot_changed`/`snapshot_stale`/`generation_mismatch` (`Conflict`), `cursor_version_mismatch` (`Protocol`), `cursor_scope_mismatch` and `reference_redacted` (`Authorization`), `reference_not_found` and `reference_expired` (`NotFound`), and `reference_digest_mismatch` (`Corrupt`). `DactylError::operational_disposition_with_context` includes `stale_cursor`, `cursor_expired`, `snapshot_changed`, `snapshot_stale`, `generation_mismatch`, and `receipt_cursor_mismatch` in `is_stale_state_code` so stale-snapshot/cursor conflicts always produce `OperationalAction::InspectAndDecide` (`ServiceOutcomeClass::StaleStateRequiresFreshRead`) and never escalate to automatic `Retry` even if a remote recovery envelope advertises `RecoverableWithinAuthority`.
+- **Qualification boundary (`tests/relation_and_reference_transport_166_168.rs`, `docs/relation-and-reference-transport.md`)**: Verifies local SQLite concurrent-writer snapshot coherence, bounded 1–2-hop/dense/cyclic adjacency pagination, dual-stream `(stream, seq)` atomic graph+event rollback, v1/v2 (`#177`) opaque resource-reference receipt continuity across transient connection retirement, loopback DPoP Cloud error-code preservation with `ReadRetryPolicy::bounded()` (zero auto-retries, zero SQLite fallback), and lost-ack `ServerReadback` reconciliation, while keeping live Propodus/PostgreSQL and released Decapod CLI/RPC consumer acceptance explicitly external.
+
 ## Bounded request and mutation outcomes across service transitions (issue #183)
 
 - **Portable four-way outcome classifier & strict `Retry-After` boundary (`src/error.rs`, `src/connector.rs`, `src/http_pool.rs`)**: `OperationalDisposition::outcome_class()` exposes a strict bijection between `OperationalAction` and `ServiceOutcomeClass::{DeniedOrCapacityLimited, TransientUnavailable, StaleStateRequiresFreshRead, UncertainOutcome}`. `src/connector.rs::parse_retry_after_seconds` strictly parses RFC 9110 `delay-seconds` (`1*DIGIT`) and IMF-fixdate `HTTP-date` (`GMT`) values in pure Rust with zero external dependencies, clamping valid hints to `MAX_RETRY_AFTER_SECONDS = 3600` and rejecting negative, signed (`+5`), non-numeric, invalid-calendar, or duplicate `Retry-After` headers as `None` in `http_pool::extract_response_metadata`. `DactylError::operational_disposition_with_context` guards against authority/capacity escalation so `Authentication`, `Authorization` (outside explicit stale-generation readback codes like `grant_stale_generation`), `Quota`, and contract refusals remain `DeniedOrCapacityLimited` / `Stop` even if remote recovery metadata claims `RecoverableWithinAuthority`.
@@ -345,8 +351,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (38 files), `tools/` (3 files)
+- Repository signal fingerprint: `54c9f9b3a497048c1f9e8f6eec2968c29a76f61ff94ba0470ed57af2751904a6`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
