@@ -245,7 +245,7 @@ mod sqlite_relation_and_reference_qualification {
 
         let setup = Connection::open(DatastoreRoute::sqlite(&path_str)).expect("open rw");
         setup
-            .read("PRAGMA journal_mode = WAL", &[])
+            .write("PRAGMA journal_mode = WAL", &[])
             .expect("enable WAL");
         setup
             .atomic(&[
@@ -1504,9 +1504,16 @@ mod cloud_relation_and_reference_qualification {
         });
         let config =
             SupabaseRpcConfig::v1(&origin, "sb_publishable_166_test").with_device_gateway();
-        let cloud = Connection::open(
+        let ctx = StorageContext::new(
+            STORAGE_CONTEXT_VERSION,
+            json!({"repo_id": "org:acme/repo:dactyl"}),
+        )
+        .unwrap();
+        let cloud = Connection::open_with_options_and_context(
             DatastoreRoute::supabase_rpc(config, Some("dpc_at_valid_device".into()))
                 .with_proof_signer(signer),
+            OpenOptions::default(),
+            Some(ctx),
         )
         .expect("open cloud");
         let err = cloud
