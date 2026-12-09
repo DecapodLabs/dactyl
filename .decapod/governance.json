@@ -198,6 +198,11 @@
       "id": "dactyl-occupation-spec-INTERFACES",
       "summary": "docs(spec): describe resource occupancy in INTERFACES",
       "input_digest": "sha256:a6f6fbe71e6f6b659c287402f476a2d6ea1962afcd8364e322809fbc3b576b13"
+    },
+    {
+      "id": "dactyl-occupation-projection-.manifest.json",
+      "summary": "docs(spec): refresh the resource conflict evidence in .manifest.json",
+      "input_digest": "sha256:cba18a4a80178877b4eff3ee53a99f973e46ca803e4442c9f246945819c09542"
     }
   ],
   "intents": {
