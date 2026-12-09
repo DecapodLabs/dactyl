@@ -233,6 +233,11 @@
       "id": "dactyl-occupation-projection-SECURITY.md",
       "summary": "docs(spec): refresh the resource conflict evidence in SECURITY.md",
       "input_digest": "sha256:dd16f42afce07e951613a9c47188a44dbff158cdf554911c867da282f0fe6fba"
+    },
+    {
+      "id": "dactyl-occupation-projection-SEMANTICS.md",
+      "summary": "docs(spec): refresh the resource conflict evidence in SEMANTICS.md",
+      "input_digest": "sha256:5c9a2ca18632fb9a373b2fcca9a896df75cce2b345152d74f45c96119019a0bf"
     }
   ],
   "intents": {
