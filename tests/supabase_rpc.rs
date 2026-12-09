@@ -373,6 +373,55 @@ fn redirect_never_forwards_the_credentials_or_retries_batch() {
 }
 
 #[test]
+fn resource_occupancy_requires_a_definite_conflict() {
+    use dactyl_db::MutationOutcome;
+    for (status, code, kind, expected_code, outcome) in [
+        (
+            409,
+            "resource_occupied",
+            AdapterErrorKind::Conflict,
+            Some("resource_occupied"),
+            MutationOutcome::RolledBack,
+        ),
+        (
+            409,
+            "request_conflict",
+            AdapterErrorKind::Conflict,
+            Some("request_conflict"),
+            MutationOutcome::RolledBack,
+        ),
+        (
+            403,
+            "resource_occupied",
+            AdapterErrorKind::Authorization,
+            None,
+            MutationOutcome::RolledBack,
+        ),
+        (
+            503,
+            "resource_occupied",
+            AdapterErrorKind::Unavailable,
+            None,
+            MutationOutcome::Uncertain,
+        ),
+    ] {
+        let (origin, received, server) = fixture(
+            status,
+            json!({"code": code, "message": "private-response-detail"}),
+        );
+        let error = open(&origin, AccessMode::ReadWrite)
+            .atomic(&[Operation::write("mutation", vec![])])
+            .unwrap_err();
+        received.recv().unwrap();
+        server.join().unwrap();
+        assert_eq!(error.adapter_kind(), Some(kind), "HTTP {status} {code}");
+        assert_eq!(error.code(), expected_code, "HTTP {status} {code}");
+        assert_eq!(error.mutation_outcome(), outcome, "HTTP {status} {code}");
+        assert!(!format!("{error} {error:?}").contains("private-response-detail"));
+    }
+}
+
+#[test]
 fn lost_write_response_is_not_retried() {
     let (origin, received, server) = fixture(0, empty_result(1));
     let error = open(&origin, AccessMode::ReadWrite)
