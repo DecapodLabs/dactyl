@@ -213,6 +213,11 @@
       "id": "dactyl-occupation-projection-INTENT.md",
       "summary": "docs(spec): refresh the resource conflict evidence in INTENT.md",
       "input_digest": "sha256:7c0698016403eacb03be689a21d5742cb2d9369a0cd35ae1d786f93cf13fb396"
+    },
+    {
+      "id": "dactyl-occupation-projection-INTERFACES.md",
+      "summary": "docs(spec): refresh the resource conflict evidence in INTERFACES.md",
+      "input_digest": "sha256:9e5db31dc50829158796dcb4a8251f0e6eaea5b3abd8aea37997e86d45e6eb64"
     }
   ],
   "intents": {
