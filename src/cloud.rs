@@ -23,7 +23,7 @@ use crate::connector::{
     FIRST_PARTY_REPO_PATH_PREFIX,
 };
 use crate::http_pool::{
-    acquire_client, allowlisted_cloud_code, bind_response_provenance, build_attempt_headers,
+    acquire_client, allowlisted_cloud_error_code, bind_response_provenance, build_attempt_headers,
     build_auth_headers, canonical_url, cloud_error_kind_for_code, effective_auth_scheme,
     execute_with_bounded_read_retry, execute_with_bounded_read_retry_async, extract_error_recovery,
     extract_response_metadata, has_dpop_nonce_challenge, in_tokio_runtime, read_bounded_body_async,
@@ -2063,7 +2063,7 @@ fn check_json_depth(bytes: &[u8]) -> bool {
     true
 }
 
-fn public_error_code(envelope: &serde_json::Value) -> Option<&'static str> {
+fn public_error_code(status: u16, envelope: &serde_json::Value) -> Option<&'static str> {
     let raw = envelope
         .get("error")
         .and_then(|v| v.get("code"))
@@ -2071,7 +2071,7 @@ fn public_error_code(envelope: &serde_json::Value) -> Option<&'static str> {
         .or_else(|| envelope.get("error_code").and_then(|v| v.as_str()))
         .or_else(|| envelope.get("code").and_then(|v| v.as_str()))
         .or_else(|| envelope.get("error").and_then(|v| v.as_str()))?;
-    allowlisted_cloud_code(raw)
+    allowlisted_cloud_error_code(status, raw)
 }
 
 struct PreparedCloudRequest {
@@ -2390,7 +2390,7 @@ fn handle_cloud_response<T: for<'de> Deserialize<'de>>(
             .flatten();
         let code = envelope
             .as_ref()
-            .and_then(public_error_code)
+            .and_then(|envelope| public_error_code(status_u16, envelope))
             .or_else(|| dpop_challenge.then_some("use_dpop_nonce"));
         if let Err(prov_err) =
             bind_response_provenance(headers, envelope.as_ref(), &prov_ctx, &mut metadata, code)

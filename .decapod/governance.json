@@ -168,6 +168,11 @@
       "id": "dactyl-native-occupancy-code",
       "summary": "fix(supabase): preserve the typed resource conflict on native RPC",
       "input_digest": "sha256:1ac230f5d4c9163914e23543e1935b432715208817c113590c24005cdafc45f4"
+    },
+    {
+      "id": "dactyl-managed-occupancy-code",
+      "summary": "fix(cloud): retain resource occupancy on managed conflicts",
+      "input_digest": "sha256:71e573efb2aa7f078155b249fd2882e5ef123c711226ab390b5a871d2a1569ad"
     }
   ],
   "intents": {
