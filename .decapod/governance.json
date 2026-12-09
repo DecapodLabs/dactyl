@@ -173,6 +173,11 @@
       "id": "dactyl-managed-occupancy-code",
       "summary": "fix(cloud): retain resource occupancy on managed conflicts",
       "input_digest": "sha256:71e573efb2aa7f078155b249fd2882e5ef123c711226ab390b5a871d2a1569ad"
+    },
+    {
+      "id": "dactyl-occupation-uncertain-outcome",
+      "summary": "Preserve the established outcome_unknown disposition on service failure",
+      "input_digest": "sha256:d0031d0fdc710ab940c69210d8a6446a8ef5d40b0584954517de33eeae33a0f8"
     }
   ],
   "intents": {

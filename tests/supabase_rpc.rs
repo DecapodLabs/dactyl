@@ -401,7 +401,7 @@ fn resource_occupancy_requires_a_definite_conflict() {
             503,
             "resource_occupied",
             AdapterErrorKind::Unavailable,
-            None,
+            Some("outcome_unknown"),
             MutationOutcome::Uncertain,
         ),
     ] {
