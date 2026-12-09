@@ -203,6 +203,11 @@
       "id": "dactyl-occupation-projection-.manifest.json",
       "summary": "docs(spec): refresh the resource conflict evidence in .manifest.json",
       "input_digest": "sha256:cba18a4a80178877b4eff3ee53a99f973e46ca803e4442c9f246945819c09542"
+    },
+    {
+      "id": "dactyl-occupation-projection-ARCHITECTURE.md",
+      "summary": "docs(spec): refresh the resource conflict evidence in ARCHITECTURE.md",
+      "input_digest": "sha256:4acaabcb5e418c3fc9af81f9f5d91f73d33a40a03291da2d6e66b123f8bcd7f0"
     }
   ],
   "intents": {
