@@ -148,6 +148,16 @@
     "base_commit": "957b6546195c31d0cd71805584b8a2ae908044b8",
     "target_base": "origin/main"
   },
+  "claims": {
+    "dactyl-typed-occupancy": {
+      "statement": "The native and managed HTTP parsers retain a typed resource conflict without treating ambiguous writes as a resolved refusal.",
+      "falsifier": "A managed/native 409 drops the reason, an unrelated status acquires the typed conflict, remote text is included, or a service loss no longer returns outcome_unknown.",
+      "status": "supported",
+      "proof_refs": [
+        "cargo test --offline --locked --features supabase --test supabase_rpc --test cloud_connector (35 host transport tests)"
+      ]
+    }
+  },
   "checkpoints": [
     {
       "id": "dactyl-definite-occupation-fixture",
@@ -243,6 +253,11 @@
       "id": "dactyl-occupation-projection-VALIDATION.md",
       "summary": "docs(spec): refresh the resource conflict evidence in VALIDATION.md",
       "input_digest": "sha256:965f64a8fe80b6dc3bdb6dd08287948a11037b44b81a4a93da88efbef9b89632"
+    },
+    {
+      "id": "dactyl-occupation-review",
+      "summary": "docs(governance): bind resource conflict evidence and reviews",
+      "input_digest": "sha256:fdbe28a81cdc2cc803ef95a3ae719e22d5a3daf750508408475b417d0bd647e1"
     }
   ],
   "intents": {
@@ -284,6 +299,40 @@
         "Run actual remote transport fixtures for definite occupation, unrelated conflicts and uncertain provider failure. Preserve body redaction and verify the required native repository suite before publishing."
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Record the shared status-aware error boundary and the exact public error code.",
+          "reviewed_code_fingerprint": "d912a81f19f4f085b5cbd98aa68053fa7168fb5a77c62198917b85e1199f19ec",
+          "reviewed_diff_fingerprint": "7e0655888212ed5028f884c4084a99ff2175c16a97b531634b6622846decbb64",
+          "spec_material_hash": "711133eaded018700e0a3c1d6ec5f3511e8376e3f7b4051ec004680a5741d4f1"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Record the shared status-aware error boundary and the exact public error code.",
+          "reviewed_code_fingerprint": "d912a81f19f4f085b5cbd98aa68053fa7168fb5a77c62198917b85e1199f19ec",
+          "reviewed_diff_fingerprint": "7e0655888212ed5028f884c4084a99ff2175c16a97b531634b6622846decbb64",
+          "spec_material_hash": "c6bcba7ad93f6ecd9715358d340dcae1c668ed3c0c637c6c891427415506351c"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "The transport change preserves authentication, payload custody, retry behavior and deployment authority.",
+          "reviewed_code_fingerprint": "d912a81f19f4f085b5cbd98aa68053fa7168fb5a77c62198917b85e1199f19ec",
+          "reviewed_diff_fingerprint": "7e0655888212ed5028f884c4084a99ff2175c16a97b531634b6622846decbb64",
+          "spec_material_hash": "01abedc0acdfa910e504799e7dcc10b6fed344bd8a808dfc8a30bd62f22a6ceb"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "The transport change preserves authentication, payload custody, retry behavior and deployment authority.",
+          "reviewed_code_fingerprint": "d912a81f19f4f085b5cbd98aa68053fa7168fb5a77c62198917b85e1199f19ec",
+          "reviewed_diff_fingerprint": "7e0655888212ed5028f884c4084a99ff2175c16a97b531634b6622846decbb64",
+          "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Preserve bounded resource occupancy for Cloud conflicts",
@@ -292,7 +341,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796815965Z"
+      "updated_at": "1796816491Z"
     },
     "trajectory": {
       "active_boundaries": [
