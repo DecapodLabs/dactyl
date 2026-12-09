@@ -1716,6 +1716,7 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "remote_creation_recovery_required" => Some("remote_creation_recovery_required"),
         "effect_not_observed" => Some("effect_not_observed"),
         "request_conflict" => Some("request_conflict"),
+        "resource_occupied" => Some("resource_occupied"),
         "idempotency_conflict" => Some("idempotency_conflict"),
         "idempotency_in_progress" => Some("idempotency_in_progress"),
         "transaction_aborted" => Some("transaction_aborted"),
@@ -1781,6 +1782,13 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
 /// [`AdapterErrorKind`], returning `None` when the HTTP status fallback should
 /// decide.
 #[cfg(feature = "supabase")]
+pub(crate) fn allowlisted_cloud_error_code(status: u16, raw: &str) -> Option<&'static str> {
+    if raw == "resource_occupied" && status != 409 {
+        return None;
+    }
+    allowlisted_cloud_code(raw)
+}
+
 pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<AdapterErrorKind> {
     match code {
         "authentication_required"
@@ -1891,6 +1899,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         }
         "version_conflict" | "revision_conflict" => Some(AdapterErrorKind::VersionConflict),
         "transaction_aborted" => Some(AdapterErrorKind::TransactionAborted),
+        "resource_occupied" if status == 409 => Some(AdapterErrorKind::Conflict),
         "row_conflict"
         | "custody_conflict"
         | "prestate_conflict"

@@ -158,6 +158,11 @@
       "id": "dactyl-definite-occupation-accessor",
       "summary": "Read the public adapter error code in the fixture",
       "input_digest": "sha256:575be657112a27fcc767f4a063240595ccfec9a26c7671d9a912c35b7f585638"
+    },
+    {
+      "id": "dactyl-occupancy-code",
+      "summary": "fix(transport): allowlist resource occupancy for definite conflicts",
+      "input_digest": "sha256:926ed7179970a59ffab610675b59bef9d684b18814438de4d1314efbc4b1b635"
     }
   ],
   "intents": {
