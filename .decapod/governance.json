@@ -178,6 +178,11 @@
       "id": "dactyl-occupation-uncertain-outcome",
       "summary": "Preserve the established outcome_unknown disposition on service failure",
       "input_digest": "sha256:d0031d0fdc710ab940c69210d8a6446a8ef5d40b0584954517de33eeae33a0f8"
+    },
+    {
+      "id": "dactyl-occupation-managed-fixture",
+      "summary": "Verify the typed conflict in the managed connector",
+      "input_digest": "sha256:dde7dc85d024f91d133be790cebc3108f8ad8a4c3b18b1c890f438828098e6b8"
     }
   ],
   "intents": {

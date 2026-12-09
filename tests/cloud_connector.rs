@@ -983,6 +983,13 @@ fn dpop_rejections_and_http_error_matrix_map_deterministically_without_leaks() {
         ),
         (
             AccountOperation::DeviceEnroll,
+            409,
+            "resource_occupied",
+            AdapterErrorKind::Conflict,
+            false,
+        ),
+        (
+            AccountOperation::DeviceEnroll,
             413,
             "payload_too_large",
             AdapterErrorKind::Quota,
