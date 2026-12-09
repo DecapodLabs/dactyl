@@ -1,7 +1,8 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "ce87952887b2f21b57846f43e512c75569f6a703",
+    "accepted_commit": "0b91d9796577663a10664e924c91ca81d2f9e74e",
+    "release": "v0.25.0",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -133,89 +134,66 @@
     }
   },
   "change": {
-    "id": "change_01M901RQY3AYJ0PHBXH9G7MRWN",
-    "base_commit": "ce87952887b2f21b57846f43e512c75569f6a703",
+    "id": "change_01M99VRAYW64WSDFRZ7CNDSGC0",
+    "base_commit": "0b91d9796577663a10664e924c91ca81d2f9e74e",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "relation-and-reference-transport-166-168": {
+      "statement": "Dactyl qualifies bounded adjacency reads, atomic graph+event transitions, and opaque resource-reference retrieval across local SQLite and Cloud without adding domain graph/evidence APIs: read-only SQLite Connection::atomic batches execute in a single BEGIN DEFERRED..ROLLBACK snapshot preventing mixed-generation reads under concurrent writers, and portable #166/#168 Cloud error codes (capability_unsupported, stale_cursor, cursor_expired, cursor_version_mismatch, cursor_scope_mismatch, snapshot_changed, snapshot_stale, generation_mismatch, reference_not_found, reference_redacted, reference_expired, reference_digest_mismatch) preserve exact typed AdapterErrorKind, MutationOutcome, OperationalAction, and ServiceOutcomeClass dispositions without local fallback or blind retry.",
+      "falsifier": "Any read-only SQLite Connection::atomic batch observes mixed-generation rows across concurrent writes, leaves a transaction open on error/read-only access, drops or misclassifies any #166/#168 portable Cloud error code, auto-retries stale-cursor/denied/uncertain operations, falls back silently to SQLite on Cloud failure, or fails tools/proof/check.py (8 feature combinations, clippy, fmt, MSRV 1.85, package).",
+      "status": "open",
+      "proof_refs": [
+        "docs/relation-and-reference-transport.md",
+        "tests/relation_and_reference_transport_166_168.rs",
+        "tools/proof/check.py"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "chk_183_v2_1",
-      "summary": "Apply verified #183 change to src/budget.rs",
-      "input_digest": "sha256:ca2006892b32e28e4604084dde4772862e3bca310dd5cdc32c72c78ef49ecc8b"
+      "id": "chk-01-sqlite-readonly-atomic",
+      "summary": "fix(sqlite): wrap read-only Connection::atomic batches in BEGIN DEFERRED snapshot (#166/#168)",
+      "input_digest": "sha256:9b01f74da74efe65736b10899e5fa3231e98d03beba87d28d176f4e968ad46ba"
     },
     {
-      "id": "chk_183_v2_2",
-      "summary": "Apply verified #183 change to src/connector.rs",
-      "input_digest": "sha256:30ea247703f64c13d2ae203e2c63df5882b692990668c7b765149a2e8558e025"
+      "id": "chk-final-manifest-and-reviews",
+      "summary": "chore(specs): refresh managed .manifest.json and record spec reviews for #166/#168",
+      "input_digest": "sha256:de28b8cc22473d7a84997999f774f6607a0a3b219f95a246831fa89ab572a259"
     },
     {
-      "id": "chk_183_v2_3",
-      "summary": "Apply verified #183 change to src/error.rs",
-      "input_digest": "sha256:b3b3166582686818f16924ab4b04e95d9cdc466628891c6a52b777ed99ed3094"
+      "id": "chk-21-refresh-reviews",
+      "summary": "chore(specs): refresh manifest and re-record spec reviews after test repair",
+      "input_digest": "sha256:431f13c7294079bc76f45781a583872412b3671671effb0ca52f39fd9d4eb283"
     },
     {
-      "id": "chk_183_v2_4",
-      "summary": "Apply verified #183 change to src/http_pool.rs",
-      "input_digest": "sha256:2178e277e01414bc01923344e82f35e7263dd6ad5222eabd50f2cbcf41a35647"
+      "id": "chk-23-final-manifest",
+      "summary": "chore(specs): refresh manifest and spec reviews for final #166/#168 candidate",
+      "input_digest": "sha256:0e3b1f706123663a9cf7f048021e6354c9403bc6a2fd1fac4db83b0e9c6c881c"
     },
     {
-      "id": "chk_183_v2_5",
-      "summary": "Apply verified #183 change to src/cloud.rs",
-      "input_digest": "sha256:7b0ae83ecf5f4179daaef5ad7353da18628f6a9495103caa4537638b1520f6e9"
+      "id": "chk-25-final-manifest",
+      "summary": "chore(specs): refresh manifest and spec reviews for #166/#168 publication candidate",
+      "input_digest": "sha256:72b41466cba170021d2d346a29388f41542a8a04955a3dd11f53220bed7bd5bb"
     },
     {
-      "id": "chk_183_v2_6",
-      "summary": "Apply verified #183 change to src/adapter/supabase.rs",
-      "input_digest": "sha256:812639a200091a3188b052e040cddbe0ace5b8851ca02ee234e9dcfeb6c67903"
+      "id": "chk-28-refresh-ci-repairs",
+      "summary": "chore(specs): refresh manifest and spec reviews after Cargo.lock and Containerfile updates",
+      "input_digest": "sha256:bab5588a6ed6793fdaaecd5e9ba4cc22c58659630243927f55779a621069a4e6"
     },
     {
-      "id": "chk_183_v2_7",
-      "summary": "Apply verified #183 change to src/lib.rs",
-      "input_digest": "sha256:63dc491feca15ace7ed4630f84685e7f345b7606666b921e4f67ba9cece06158"
+      "id": "chk-30-final-manifest-ci",
+      "summary": "chore(specs): refresh manifest and spec reviews for CI-repaired #166/#168 candidate",
+      "input_digest": "sha256:4308b38b223f4c211b3564546a67a4bf0be166eff0bf6b612096a5b02c55bb6a"
     },
     {
-      "id": "chk_183_v2_8",
-      "summary": "Apply verified #183 change to tests/bounded_service_transitions_183.rs",
-      "input_digest": "sha256:a2761cc62b6997f7bd1237d12371159dc292bdde2e94d7d96df565476f8e9795"
-    },
-    {
-      "id": "chk_183_v2_9",
-      "summary": "Apply verified #183 change to .decapod/managed/specs/INTENT.md",
-      "input_digest": "sha256:7e915923c287a757f410ce868205e8f659976c87aa44a3158569a4067d3a61cb"
-    },
-    {
-      "id": "chk_183_v2_10",
-      "summary": "Apply verified #183 change to .decapod/managed/specs/ARCHITECTURE.md",
-      "input_digest": "sha256:32a812595f7cfecd1c67110bebb7948bbdf668189cf0b0000e8cda9cf1847be1"
-    },
-    {
-      "id": "chk_183_v2_11",
-      "summary": "Apply verified #183 change to .decapod/managed/specs/INTERFACES.md",
-      "input_digest": "sha256:e41b1390c6337fc19321d6c4575ca679c31d359431900def6f917027806ef634"
-    },
-    {
-      "id": "chk_183_v2_specs_refresh",
-      "summary": "Refresh managed manifest and spec attestations under decapod 0.173.0 (#183)",
-      "input_digest": "sha256:d35fa31452cc70c44a6c3112ba707435bf699a853b28b09d813d3bdcaab3452c"
-    },
-    {
-      "id": "chk_183_v2_reviews",
-      "summary": "Record current-code-bound spec reviews for #183 publication readiness",
-      "input_digest": "sha256:89c590abc247b3e861a0622c358220b251265ab546f9f3e66f51856dad6a255c"
-    },
-    {
-      "id": "chk_183_v2_reconcile_0240",
-      "summary": "Reconcile reviewed_sources_digest in .decapod/config.toml to accepted origin/main v0.24.0 Cargo.toml/Cargo.lock inventory",
-      "input_digest": "sha256:3ec4eacfd207a6b74665cecfa96e24472ce2a1ffc95395c654f4cf708df81ddc"
-    },
-    {
-      "id": "chk_183_v2_manifest_0240",
-      "summary": "Commit refreshed .decapod/managed/.manifest.json after 0.24.0 source inventory reconciliation (#183)",
-      "input_digest": "sha256:d6b6689dc4ba69e12d9937d4f8525d0cace35498624b2169d5a9e20c0c9c9bd8"
+      "id": "chk-37-manifest-01821",
+      "summary": "chore(specs): refresh manifest and spec reviews under decapod v0.182.1",
+      "input_digest": "sha256:05aad9f7c32dc4ae59983835740a1607f9948628efdaf4c14d5a99b6ca144887"
     }
   ],
   "intents": {
-    "intent:change_01M901RQY3AYJ0PHBXH9G7MRWN": {
+    "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -225,14 +203,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M901RQY3AYJ0PHBXH9G7MRWN",
+      "id": "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Implement and validate DecapodLabs/dactyl#183 bounded request and mutation outcomes across service transitions",
-      "refined_intent": "Implement and validate DecapodLabs/dactyl#183 bounded request and mutation outcomes across service transitions",
+      "raw_intent": "Qualify bounded adjacency, read-only atomic snapshot coherence, and portable #166/#168 relation/reference transport",
+      "refined_intent": "Qualify bounded adjacency, read-only atomic snapshot coherence, and portable #166/#168 relation/reference transport",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -245,7 +223,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Implement and validate DecapodLabs/dactyl#183 bounded request and mutation outcomes across service transitions",
+      "intent": "Qualify Dactyl's existing storage and transport contract for DecapodLabs/decapod#2277 and DecapodLabs/dactyl#166/#168/#177 without introducing a second graph or evidence API: enforce SQLite single-snapshot coherence on read-only Connection::atomic batches, allowlist and classify portable #166/#168 capability/cursor/snapshot/reference transport error codes, and add adversarial local+Cloud qualification tests and docs.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -255,78 +233,171 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Verified #183 architecture updates (ReadRetryPolicy, ServiceOutcomeClass, strict Retry-After parsing, pool retry amplification bounds, and pre-dispatch connect classification) against decapod 0.173.0 code fingerprint.",
-          "reviewed_code_fingerprint": "da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7",
-          "spec_material_hash": "5634a236cfad91b9517aeee928daa5ee2f7e8be16fa5d63d29d309abd9677221"
+          "reason": "Verified ARCHITECTURE.md under decapod v0.182.1 with serde_json 1.0.157 lock and v0.182.1-debian proof Containerfile.",
+          "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
+          "reviewed_diff_fingerprint": "2e6c1608dd09de6b5764b3f3b070d6de7bf8df86b0f4c2008a057420089339dc",
+          "spec_material_hash": "5086a33e477c9388f19dcf7633deceead6946607a0241886212a484728a599ec"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Verified #183 public exports (ReadRetryPolicy, ServiceOutcomeClass, MAX_RETRY_AFTER_SECONDS) and bounded read-retry surfaces in src/lib.rs against decapod 0.173.0 code fingerprint.",
-          "reviewed_code_fingerprint": "da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7",
-          "spec_material_hash": "8f546413e67420b6c59c5c86f9151821d698801336808e887cb0a4cd818a3a9c"
+          "reason": "Verified INTERFACES.md under decapod v0.182.1 with serde_json 1.0.157 lock and v0.182.1-debian proof Containerfile.",
+          "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
+          "reviewed_diff_fingerprint": "2e6c1608dd09de6b5764b3f3b070d6de7bf8df86b0f4c2008a057420089339dc",
+          "spec_material_hash": "17e30b84a667deceb1704c5b7c6971a510bd59308a733a075e22da8cac53b382"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Verified OPERATIONS.md unchanged; tools/proof/Containerfile aligns CI controller to decapod v0.182.1-debian.",
+          "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
+          "reviewed_diff_fingerprint": "2e6c1608dd09de6b5764b3f3b070d6de7bf8df86b0f4c2008a057420089339dc",
+          "spec_material_hash": "01abedc0acdfa910e504799e7dcc10b6fed344bd8a808dfc8a30bd62f22a6ceb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Verified #183 preserves fail-closed mutation uncertainty, zero-redirect/no-secret-leakage invariants, and strict Retry-After parsing without expanding credential or egress surfaces.",
-          "reviewed_code_fingerprint": "da01fedfab3d3153f72183b34ec1a91670df199f0301cdc186b1b5a427935bb7",
+          "reason": "Verified SECURITY.md unchanged; Cargo.lock patches RUSTSEC-2026-0649/0650 without relaxing any security boundary.",
+          "reviewed_code_fingerprint": "4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304",
+          "reviewed_diff_fingerprint": "2e6c1608dd09de6b5764b3f3b070d6de7bf8df86b0f4c2008a057420089339dc",
           "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Implement and validate DecapodLabs/dactyl#183 bounded request and mutation outcomes across service transitions",
+      "title": "Qualify #166/#168 bounded adjacency, read-only atomic snapshot coherence, and portable relation/reference transport",
       "todo_ids": [
-        "feat_01m8zzcp2c2av21b"
+        "code_01m99t2dd9s4q39c"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796372244Z"
+      "updated_at": "1796780835Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:31879f59337022778449d90a9c9fcf637daf788ea5a7b01c5204d7ed84e63c84",
+      "artifact_hash": "sha256:205efa7faf19096efc8bb8aa6bd3a6760e00242e6fafad6ca87be96b293b15f1",
       "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M901RQY3AYJ0PHBXH9G7MRWN",
+            "intent_id": "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M901RQY3AYJ0PHBXH9G7MRWN",
+            "intent_id": "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01M99VRB0EJT5ZYQF6E9VKCN16",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M99VRB0EJT5ZYQF6E9VKCN16",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01M99VRB0EJT5ZYQF6E9VKCN16": {
+            "evidence_only": true,
+            "id": "branch_01M99VRB0EJT5ZYQF6E9VKCN16",
+            "intent_id": "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:4",
+                "observations": [
+                  "src/adapter/sqlite/mod.rs",
+                  "src/http_pool.rs",
+                  "src/error.rs",
+                  "src/action_receipt.rs",
+                  "src/adapter/supabase.rs",
+                  "src/cloud.rs",
+                  "src/contract.rs",
+                  "tools/proof/check.py"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/adapter/sqlite/mod.rs",
+                  "src/http_pool.rs",
+                  "src/error.rs",
+                  "tests/relation_and_reference_transport_166_168.rs",
+                  "docs/relation-and-reference-transport.md",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
       "declared_commands": [],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01M901RQY3AYJ0PHBXH9G7MRWN",
-      "modified_files": [],
+      "inspected_files": [
+        "src/action_receipt.rs",
+        "src/adapter/sqlite/mod.rs",
+        "src/adapter/supabase.rs",
+        "src/cloud.rs",
+        "src/contract.rs",
+        "src/error.rs",
+        "src/http_pool.rs",
+        "tools/proof/check.py"
+      ],
+      "intent_id": "intent:change_01M99VRAYW64WSDFRZ7CNDSGC0",
+      "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "docs/relation-and-reference-transport.md",
+        "src/adapter/sqlite/mod.rs",
+        "src/error.rs",
+        "src/http_pool.rs",
+        "tests/relation_and_reference_transport_166_168.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M901RR04ZFQQ0640M7FHX0TP",
+      "run_id": "branch_01M99VRB0EJT5ZYQF6E9VKCN16",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01m8zzcp2c2av21b",
+      "task_id": "code_01m99t2dd9s4q39c",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

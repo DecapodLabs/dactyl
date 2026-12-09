@@ -394,6 +394,7 @@ impl DactylError {
                                 | "secure_recovery_unsupported"
                                 | "unsupported_recovery_journal_mode"
                                 | "unsupported_action_receipts"
+                                | "capability_unsupported"
                                 | "device_proof_required"
                         )
                     )
@@ -523,6 +524,12 @@ impl DactylError {
                     | "prestate_conflict"
                     | "lease_conflict"
                     | "quote_stale"
+                    | "stale_cursor"
+                    | "cursor_expired"
+                    | "snapshot_changed"
+                    | "snapshot_stale"
+                    | "generation_mismatch"
+                    | "receipt_cursor_mismatch"
             )
         );
         // Permission denials, expired/revoked authority, capacity/quota limits,
