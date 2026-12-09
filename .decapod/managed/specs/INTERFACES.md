@@ -473,3 +473,7 @@ The encode_receipt_numeric_payload_v2 and decode_receipt_numeric_payload_v2 func
 ## Exact numeric receipt profile
 
 Convert the append request with into_exact_numeric_profile. A CloudConnector selects with_exact_numeric_receipts for a deployment qualified for that profile. Legacy requests retain their original body. Local SQLite preserves explicit numeric receipts in the established append-only chain.
+
+## Resource occupancy at the remote error boundary
+
+An HTTP 409 response with the structured code `resource_occupied` exposes that code through `DactylError::adapter_code` with the existing `Conflict` kind. Remote message text stays redacted. An uncertain write keeps the `outcome_unknown` result.

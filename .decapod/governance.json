@@ -193,6 +193,11 @@
       "id": "dactyl-occupation-spec-ARCHITECTURE",
       "summary": "docs(spec): describe resource occupancy in ARCHITECTURE",
       "input_digest": "sha256:d0d95ff6f0e1c9783543e5978bd8dbd466e139b4354b5aa5b1e741019a6250ac"
+    },
+    {
+      "id": "dactyl-occupation-spec-INTERFACES",
+      "summary": "docs(spec): describe resource occupancy in INTERFACES",
+      "input_digest": "sha256:a6f6fbe71e6f6b659c287402f476a2d6ea1962afcd8364e322809fbc3b576b13"
     }
   ],
   "intents": {
