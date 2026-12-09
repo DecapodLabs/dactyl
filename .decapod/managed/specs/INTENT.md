@@ -349,3 +349,7 @@ Readers can preserve wide integers, finite fractions and signed zero when an exp
 ## Explicit numeric receipt continuity
 
 Preserve wide integers and finite binary64 payload values across supported SQLite and signed Cloud paths with independently verifiable receipts.
+
+## Resource occupancy at the remote error boundary
+
+A consumer can distinguish a refused acquisition for an occupied resource from other conflicts and an unresolved remote write.

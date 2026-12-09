@@ -183,6 +183,11 @@
       "id": "dactyl-occupation-managed-fixture",
       "summary": "Verify the typed conflict in the managed connector",
       "input_digest": "sha256:dde7dc85d024f91d133be790cebc3108f8ad8a4c3b18b1c890f438828098e6b8"
+    },
+    {
+      "id": "dactyl-occupation-spec-INTENT",
+      "summary": "docs(spec): describe resource occupancy in INTENT",
+      "input_digest": "sha256:15f1832b1405f6d43d7d4141308c58d092eaa7288d20477a88fd9a75f4f4e495"
     }
   ],
   "intents": {
