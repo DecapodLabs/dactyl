@@ -415,7 +415,7 @@ fn resource_occupancy_requires_a_definite_conflict() {
         received.recv().unwrap();
         server.join().unwrap();
         assert_eq!(error.adapter_kind(), Some(kind), "HTTP {status} {code}");
-        assert_eq!(error.code(), expected_code, "HTTP {status} {code}");
+        assert_eq!(error.adapter_code(), expected_code, "HTTP {status} {code}");
         assert_eq!(error.mutation_outcome(), outcome, "HTTP {status} {code}");
         assert!(!format!("{error} {error:?}").contains("private-response-detail"));
     }

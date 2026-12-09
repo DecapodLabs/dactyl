@@ -153,6 +153,11 @@
       "id": "dactyl-definite-occupation-fixture",
       "summary": "Exercise typed resource refusals and uncertain outcomes",
       "input_digest": "sha256:9173872bb2ca8d3577cef9ebabc5f4f570c7b7fb62beb59127d0814eda80b00b"
+    },
+    {
+      "id": "dactyl-definite-occupation-accessor",
+      "summary": "Read the public adapter error code in the fixture",
+      "input_digest": "sha256:575be657112a27fcc767f4a063240595ccfec9a26c7671d9a912c35b7f585638"
     }
   ],
   "intents": {
