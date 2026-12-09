@@ -188,6 +188,11 @@
       "id": "dactyl-occupation-spec-INTENT",
       "summary": "docs(spec): describe resource occupancy in INTENT",
       "input_digest": "sha256:15f1832b1405f6d43d7d4141308c58d092eaa7288d20477a88fd9a75f4f4e495"
+    },
+    {
+      "id": "dactyl-occupation-spec-ARCHITECTURE",
+      "summary": "docs(spec): describe resource occupancy in ARCHITECTURE",
+      "input_digest": "sha256:d0d95ff6f0e1c9783543e5978bd8dbd466e139b4354b5aa5b1e741019a6250ac"
     }
   ],
   "intents": {

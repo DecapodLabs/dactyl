@@ -396,3 +396,7 @@ The opt-in v2 payload codec carries a zero-shaped JSON value and an ordered list
 ## Versioned exact numeric receipt envelopes
 
 Bind the selected receipt profile to its request and envelope digests. Shared chain verification accepts authentic historical version-one commitments alongside explicitly selected numeric receipts.
+
+## Resource occupancy at the remote error boundary
+
+The native RPC and managed connector apply one HTTP-aware error-code allowlist. The allowlist supplies the bounded resource reason while the existing status and provenance handling determines mutation certainty.
