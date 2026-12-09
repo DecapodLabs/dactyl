@@ -30,7 +30,7 @@ use crate::contract::{
 };
 use crate::error::{AdapterErrorKind, DactylError};
 use crate::http_pool::{
-    acquire_client, allowlisted_cloud_code, bind_response_provenance, build_attempt_headers,
+    acquire_client, allowlisted_cloud_error_code, bind_response_provenance, build_attempt_headers,
     build_auth_headers, canonical_url, cloud_error_kind_for_code, effective_auth_scheme,
     execute_with_bounded_read_retry, execute_with_bounded_read_retry_async, extract_error_recovery,
     extract_response_metadata, has_dpop_nonce_challenge, in_tokio_runtime, read_bounded_body_async,
@@ -2487,7 +2487,7 @@ fn remote_error(status: u16, body: &[u8], rpc: bool) -> DactylError {
     // Only fixed allowlisted public codes leave the boundary. Remote messages
     // and unknown codes may echo tokens, SQL parameters or database connection
     // strings.
-    if let Some(safe_code) = code.and_then(allowlisted_cloud_code) {
+    if let Some(safe_code) = code.and_then(|code| allowlisted_cloud_error_code(status, code)) {
         let kind = cloud_error_kind_for_code(status, safe_code).unwrap_or(fallback_kind);
         return DactylError::adapter_with_code(
             kind,
