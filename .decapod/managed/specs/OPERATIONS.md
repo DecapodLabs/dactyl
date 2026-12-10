@@ -1,5 +1,11 @@
 # Operations
 
+## Disposable Linux recovery executor semantics and controller alignment (issue #189)
+
+- **Required disposable recovery filesystem contract (`tools/proof/check.py`, `src/adapter/sqlite/recovery/tests.rs`)**: Full local and CI Rust contract qualification requires an independently maintained Linux executor whose disposable temporary filesystem (`TMPDIR` / `/tmp`) provides plain unlabelled metadata (zero kernel-injected `security.*`, `trusted.*`, or unsupported `system.*` xattrs), preserves directory `setgid` (`0o2770`) and regular file modes (`0o600`/`0o640`/`0o660`), supports `fchown` ownership preservation and atomic `renameat2(..., RENAME_NOREPLACE)`, and supports `user.*`, `system.posix_acl_access`, and `system.posix_acl_default` extended attributes for negative custody verification.
+- **Operator triage of incompatible executors**: On SELinux-enforcing Podman VMs (where `/tmp` attaches `security.selinux`) or attached macOS `virtiofs` shared mounts (which strip directory `setgid` or lack POSIX ACLs), `tools/proof/check.py` and the Rust recovery tests fail closed with `failure_class = "executor_incompatible"` (`EXECUTOR_INCOMPATIBLE[reasons=...]`) and record the exact `exercised_semantics` matrix separately from `product_failure`. Operators qualify candidates on an unlabelled Linux ARM64 executor (such as Apple Container `localhost/dactyl-proof:0.183.0-debian` or GitHub Actions `ubuntu-24.04-arm`).
+- **Controller & inventory pin (`tools/proof/Containerfile`, `.decapod/config.toml`)**: Aligns `tools/proof/Containerfile` to `ghcr.io/decapodlabs/decapod:v0.183.0-debian@sha256:7609c9e8c4f374abe2564c57edbdabf47fcc0502d319e578b835982a47eb8ed5` matching the managed entrypoints and `.decapod/managed/Dockerfile.decapod`, and reconciles `[proof.required_profile].reviewed_sources_digest` (`sha256:c33a3cbacaf53121bc90ca4bd374ae7b50fcaf3c8d147bde98dc1a52ffffa291`) for accepted `dactyl-db 0.26.0` (`Cargo.toml`/`Cargo.lock`).
+
 ## Current registry and consumer handoff (issue 94)
 
 Native proof disables incremental caches and dev/test debug information through
@@ -220,7 +226,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304`
+- Repository signal fingerprint: `14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

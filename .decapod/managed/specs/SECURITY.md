@@ -1,5 +1,10 @@
 # Security
 
+## Preserved SQLite recovery MAC/ACL refusal and non-skippable negative custody gate (issue #189)
+
+- **Unchanged fail-closed extended-metadata guard (`src/adapter/sqlite/recovery.rs`)**: `is_unsupported_extended_attribute` and `reject_extended_metadata` unconditionally refuse `security.*` (`security.selinux`, `security.capability`, `security.ima`, `security.apparmor`), `trusted.*`, file `system.posix_acl_access`, directory `system.posix_acl_default`, other `system.*` attributes, and `ERANGE` xattr lists with `AdapterErrorKind::Capability` / `"recovery_metadata_unsupported"`. Unrelated `user.*` attributes and unchanged parent directory `system.posix_acl_access` remain permitted.
+- **No silent negative-gate skips (`src/adapter/sqlite/recovery/tests.rs`, `tests/sqlite_maintenance.rs`)**: `extended_acl_is_rejected_without_changing_original_or_directory` no longer skips on `Errno::OPNOTSUPP`; missing POSIX ACL support or pre-existing kernel security labels fail explicitly as `EXECUTOR_INCOMPATIBLE` after verifying that production `recover()` refuses labeled fixtures without mutating the source file or creating archive/staging entries. `extended_metadata_policy_refuses_security_trusted_and_acl_xattrs` directly asserts the attribute-refusal predicate across all MAC, trusted, ACL, and user xattr classes.
+
 ## Forge anti-spoofing, strict cleanup containment, and reclaim-truth invariants (issue #164)
 
 - **Forge observation anti-spoofing & secret custody (`src/forge_observation.rs`, `docs/trust-and-egress-inventory.md`)**: `PullRequestObservation::from_unverified_hint` always produces `Unknown(UnverifiedInput)` and `validate()` rejects any unauthenticated non-`Unknown` state or `alternate_merge_paths_blocked_proven == true`. `ForgeObservationClient` reuses `SharedHttpClient` (`redirect::Policy::none()`, `retry::never()`), refuses `301`/`307`/`308` moves without following `Location` headers, pins repository identity (`full_name` and optional `repo_id`) and `expected_candidate_sha`, flags same-name check collisions (`same_name_collision`), validates `304 Not Modified` strictly against matching cached ETag/identity/digest (`StaleCache` otherwise), marks `Authorization` headers `set_sensitive(true)`, and redacts credentials and origins in `Debug` and JSON.
@@ -236,7 +241,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304`
+- Repository signal fingerprint: `14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,5 +1,11 @@
 # Intent
 
+## SQLite recovery executor compatibility and custody semantics reporting (issue #189)
+
+- **Preserve fail-closed MAC/ACL custody refusal (`src/adapter/sqlite/recovery.rs`)**: `is_unsupported_extended_attribute` and `reject_extended_metadata` continue refusing `security.*` (including kernel-attached `security.selinux`), `trusted.*`, file `system.posix_acl_access`, directory `system.posix_acl_default`, other `system.*` attributes, and oversized (`ERANGE`) xattr lists with `AdapterErrorKind::Capability` / `"recovery_metadata_unsupported"`. Dactyl never weakens or bypasses extended-metadata refusal to accommodate SELinux-labeled container temporary mounts.
+- **Distinguish executor filesystem incompatibility from product failures (`src/adapter/sqlite/recovery/tests.rs`, `tests/sqlite_maintenance.rs`, `tools/proof/check.py`)**: Both the Rust recovery suite (`RecoveryFixtureSemantics`, `RecoveryFailureClass`, `probe_recovery_fixture_semantics`, `classify_recovery_outcome`) and the reviewed offline proof harness (`probe_recovery_executor_semantics`, `classify_check_failure`, `recovery-executor-semantics` check, `failure_summary`) probe the disposable recovery filesystem, record which storage semantics are actually exercised, and classify kernel security labels, stripped directory setgid (`0o2770`), or missing POSIX ACL / `RENAME_NOREPLACE` / `user.*` xattr support as `executor_incompatible` separately from `product_failure` (or `mixed_executor_and_product_failure`).
+- **Keep positive and negative custody cases in the required gate**: Incompatible executors still exit non-zero and never pass the required gate; `extended_acl_is_rejected_without_changing_original_or_directory` no longer silently skips `OPNOTSUPP`, and full contract qualification runs on an independently maintained unlabelled Linux executor whose disposable recovery filesystem supports all asserted custody semantics.
+
 ## Relation, bounded adjacency, and opaque resource-reference transport qualification (issues #166, #168, #177)
 
 - **No second graph or evidence API (`docs/relation-and-reference-transport.md`, `tests/relation_and_reference_transport_166_168.rs`)**: Qualifies Dactyl's existing `StorageContext`, `Operation::{read, write, schema}`, `Connection::{read, visit_rows, atomic, atomic_with_attempt, inspect_snapshot, append_action_receipt, reconcile_action_receipt, stream_action_receipts}`, `ResourceBudget`, `OperationalDisposition`, and `CloudConnector` contracts for Decapod `#2277`, `#166`, and `#168` without exposing a direct `dactyl graph` or `evidence.*` surface, policy interpreter, or second storage engine. Agent-facing graph and evidence access remains gated through Decapod CLI/RPC domain admission.
@@ -308,7 +314,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304`
+- Repository signal fingerprint: `14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

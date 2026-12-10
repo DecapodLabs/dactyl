@@ -52,6 +52,12 @@ fn regular(path: &Path) -> Result<Metadata, DactylError> {
     Ok(metadata)
 }
 
+fn is_unsupported_extended_attribute(name: &[u8], directory: bool) -> bool {
+    name.starts_with(b"security.")
+        || name.starts_with(b"trusted.")
+        || (name.starts_with(b"system.") && !(directory && name == b"system.posix_acl_access"))
+}
+
 fn reject_extended_metadata(path: &Path, directory: bool) -> Result<(), DactylError> {
     // POSIX ACLs and MAC labels cannot be safely reconstructed from mode bits.
     // This maintenance primitive deliberately supports plain POSIX metadata;
@@ -59,17 +65,17 @@ fn reject_extended_metadata(path: &Path, directory: bool) -> Result<(), DactylEr
     let mut value = [0_u8; 1024];
     match rustix::fs::listxattr(path, &mut value) {
         Ok(length) => {
-            let unsupported = value[..length].split(|byte| *byte == 0).any(|name| {
-                name.starts_with(b"security.")
-                    || name.starts_with(b"trusted.")
-                    || (name.starts_with(b"system.")
-                        && !(directory && name == b"system.posix_acl_access"))
-            });
+            let unsupported = value[..length]
+                .split(|byte| *byte == 0)
+                .any(|name| is_unsupported_extended_attribute(name, directory));
             if !unsupported {
                 return Ok(());
             }
-            Err(DactylError::adapter_with_code(AdapterErrorKind::Capability, "recovery_metadata_unsupported",
-                "SQLite recovery cannot preserve source ACLs/MAC labels or inherited directory access policy"))
+            Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Capability,
+                "recovery_metadata_unsupported",
+                "SQLite recovery cannot preserve source ACLs/MAC labels or inherited directory access policy",
+            ))
         }
         Err(rustix::io::Errno::OPNOTSUPP) => Ok(()),
         Err(rustix::io::Errno::RANGE) => Err(DactylError::adapter_with_code(

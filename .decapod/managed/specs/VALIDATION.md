@@ -1,5 +1,17 @@
 # Validation
 
+## SQLite recovery executor semantics and incompatibility classification proof (issue #189)
+
+- **Unit & integration recovery harness (`src/adapter/sqlite/recovery.rs`, `src/adapter/sqlite/recovery/tests.rs`, `tests/sqlite_maintenance.rs`)**:
+  - `extended_metadata_policy_refuses_security_trusted_and_acl_xattrs` verifies `is_unsupported_extended_attribute` refuses `security.selinux`, `security.capability`, `security.ima`, `security.apparmor`, `trusted.overlay.opaque`, `system.posix_acl_default`, `system.nfs4_acl`, and file `system.posix_acl_access` while permitting parent directory `system.posix_acl_access` and `user.*`.
+  - `executor_incompatibility_classifier_distinguishes_selinux_and_shared_mounts_from_product_failures` proves SELinux-labeled `/tmp` (`executor_kernel_security_label`) and stripped-setgid / no-ACL shared mounts (`executor_setgid_unsupported`, `executor_posix_acl_access_unsupported`, `executor_posix_acl_default_unsupported`) classify as `RecoveryFailureClass::ExecutorIncompatible`, while errors on compatible filesystems or unrelated errors on labeled executors classify as `RecoveryFailureClass::ProductFailure`.
+  - `recovery_executor_storage_semantics_contract` probes the disposable temporary filesystem, records `RECOVERY_STORAGE_SEMANTICS={...}` across all 9 semantics (`plain_directory_metadata`, `plain_file_metadata`, `directory_setgid`, `regular_file_modes`, `file_ownership`, `rename_noreplace`, `user_xattr`, `posix_acl_access`, `posix_acl_default`), confirms live `recovery_metadata_unsupported` refusal on labeled executors without mutating source state, and fails with `EXECUTOR_INCOMPATIBLE[...]` whenever any required semantic is unavailable.
+  - `extended_acl_is_rejected_without_changing_original_or_directory`, `assert_recovery_succeeded`, `assert_expected_recovery_error`, `assert_setgid_directory`, and `tests/sqlite_maintenance.rs::panic_if_executor_labeled_fixture` keep all positive and negative custody cases in the required gate without silent `OPNOTSUPP` skips.
+- **Reviewed proof script & dual-executor evidence (`tools/proof/check.py`, `tools/proof/Containerfile`, `.decapod/config.toml`)**:
+  - `tools/proof/check.py` executes `probe_recovery_executor_semantics()` (`recovery-executor-semantics` check), preserves all 18 existing offline Rust contract checks unfiltered, classifies test failures via `classify_check_failure` into `executor_incompatible`, `product_failure`, or `mixed_executor_and_product_failure`, and emits `recovery_executor_semantics` and `failure_summary` in the final JSON summary while exiting non-zero on any failure.
+  - **Negative executor verification (SELinux Podman Fedora 44)**: Proved `recovery-executor-semantics` detects `["security.selinux"]` -> `executor_kernel_security_label` (`plain_directory_metadata: false`, `plain_file_metadata: false`), attached shared mount detects `executor_setgid_unsupported`, and all 16 lib recovery failures + 2 `sqlite_maintenance` failures classify 100% as `executor_incompatible` with `product_failed_tests: []` while exiting non-zero (`101`).
+  - **Positive full-contract qualification (Apple Container Linux ARM64 `localhost/dactyl-proof:0.183.0-debian`)**: Exercises all 9 storage semantics (`true`), all 24 `adapter::sqlite::recovery::tests`, all 5 `tests/sqlite_maintenance.rs` tests, and the full 19-check `tools/proof/check.py` suite inside exact-head `decapod validate`; hosted PostgreSQL, live Supabase/Propodus, and crate publication remain explicitly `unavailable`.
+
 ## Forge observation, cleanup effect receipt, and runner retirement proof (issue #164)
 
 - **Deterministic wire fixtures (`tests/fixtures/wire_compat/reconciliation_164_fixtures.json`)**: Records canonical `schema_version = 1` forge observations (merged squash with deleted head, open with same-name check collision, unverified hint `Unknown`, `301` moved/forked `Unknown`) and cleanup receipts (local scratch host-verified, Docker container guest-trim-only with stop-before-delete, already-absent idempotent, path-boundary refusal, Podman partial effect `OutcomeUnknown`) with verified SHA-256 digests and `#163` `ActionReceiptEnvelope` bindings, plus rejected invalid payloads (`forge_observation_unverified`, `forge_observation_invalid`, `cleanup_receipt_invalid`, `cleanup_receipt_unverified_completion`, `cleanup_receipt_stop_unverified`).
@@ -400,7 +412,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `4bfaa597b35552d29a95240696c111760a11bf61e6473c91ab590d8b1f8b1304`
+- Repository signal fingerprint: `14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

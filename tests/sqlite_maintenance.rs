@@ -26,6 +26,61 @@ fn sqlite(path: &Path) -> Connection {
         .expect("SQLite connection should open")
 }
 
+#[cfg(any(target_os = "linux", target_os = "android"))]
+fn unsupported_fixture_xattrs(path: &Path, directory: bool) -> Vec<String> {
+    let mut buf = [0_u8; 1024];
+    match rustix::fs::listxattr(path, &mut buf) {
+        Ok(len) => {
+            let mut attrs = buf[..len]
+                .split(|byte| *byte == 0)
+                .filter(|name| {
+                    !name.is_empty()
+                        && (name.starts_with(b"security.")
+                            || name.starts_with(b"trusted.")
+                            || (name.starts_with(b"system.")
+                                && !(directory && *name == b"system.posix_acl_access")))
+                })
+                .map(|name| String::from_utf8_lossy(name).into_owned())
+                .collect::<Vec<_>>();
+            attrs.sort();
+            attrs.dedup();
+            attrs
+        }
+        Err(rustix::io::Errno::OPNOTSUPP) => Vec::new(),
+        Err(rustix::io::Errno::RANGE) => vec!["<xattr-list-exceeds-1024-bytes>".to_owned()],
+        Err(error) => vec![format!("<listxattr-error:{error}>")],
+    }
+}
+
+#[cfg(any(target_os = "linux", target_os = "android"))]
+fn panic_if_executor_labeled_fixture(
+    directory: &Path,
+    source_path: &Path,
+    error: &dactyl_db::DactylError,
+    context: &str,
+) {
+    if error.adapter_code() != Some("recovery_metadata_unsupported") {
+        return;
+    }
+    let dir_attrs = unsupported_fixture_xattrs(directory, true);
+    let file_attrs = unsupported_fixture_xattrs(source_path, false);
+    if dir_attrs.is_empty() && file_attrs.is_empty() {
+        return;
+    }
+    let has_security_label = dir_attrs
+        .iter()
+        .chain(file_attrs.iter())
+        .any(|name| name.starts_with("security."));
+    let reason = if has_security_label {
+        "executor_kernel_security_label"
+    } else {
+        "executor_unsupported_extended_metadata"
+    };
+    panic!(
+        "EXECUTOR_INCOMPATIBLE[reasons={reason}]: {context} refused fresh fixture because executor attached unsupported xattrs (dir={dir_attrs:?}, file={file_attrs:?}); production recovery_metadata_unsupported guard remains preserved"
+    );
+}
+
 #[test]
 fn integrity_and_online_backup_cover_wal_sidecars_and_metadata() {
     let directory = TempDir::new().unwrap();
@@ -160,12 +215,23 @@ fn damaged_secondary_index_reindexes_badly_but_logical_recovery_succeeds() {
     let reindex = db.write("reindex records_name", &[]).unwrap_err();
     assert_eq!(reindex.adapter_kind(), Some(AdapterErrorKind::Corrupt));
 
-    let result = db
-        .recover_from_dump_reload(RecoveryOptions::new(
-            archive_path.to_string_lossy(),
-            RecoveryJournalMode::Delete,
-        ))
-        .unwrap();
+    let result = match db.recover_from_dump_reload(RecoveryOptions::new(
+        archive_path.to_string_lossy(),
+        RecoveryJournalMode::Delete,
+    )) {
+        Ok(value) => value,
+        Err(error) => {
+            panic_if_executor_labeled_fixture(
+                directory.path(),
+                &source_path,
+                &error,
+                "damaged_secondary_index_reindexes_badly_but_logical_recovery_succeeds",
+            );
+            panic!(
+                "PRODUCT_FAILURE: logical SQLite recovery failed on unlabelled fixture: {error}"
+            );
+        }
+    };
     assert_eq!(result.journal_mode, RecoveryJournalMode::Delete);
     assert!(archive_path.is_file());
     assert_eq!(result.user_version, 9);
@@ -214,10 +280,19 @@ fn recovery_refuses_open_sibling_connections_and_existing_archive_without_mutati
             RecoveryJournalMode::Delete,
         ))
         .unwrap_err();
-    if cfg!(any(target_os = "linux", target_os = "android")) {
+    #[cfg(any(target_os = "linux", target_os = "android"))]
+    {
+        panic_if_executor_labeled_fixture(
+            directory.path(),
+            &source_path,
+            &error,
+            "recovery_refuses_open_sibling_connections_and_existing_archive_without_mutation",
+        );
         assert_eq!(error.adapter_kind(), Some(AdapterErrorKind::Conflict));
         assert_eq!(error.adapter_code(), Some("path_exists"));
-    } else {
+    }
+    #[cfg(not(any(target_os = "linux", target_os = "android")))]
+    {
         assert_eq!(error.adapter_kind(), Some(AdapterErrorKind::Capability));
         assert_eq!(error.adapter_code(), Some("secure_recovery_unsupported"));
     }
