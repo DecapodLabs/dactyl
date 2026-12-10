@@ -94,18 +94,30 @@ def build_synthetic_repo(root: Path) -> dict[str, str]:
         ".decapod/managed/specs/INTERFACES.md": "# Interfaces\n\nPublic contract.\n",
         ".decapod/managed/specs/OPERATIONS.md": SAMPLE_OPERATIONS_MD,
         ".decapod/managed/specs/SECURITY.md": "# Security\n\nFail closed.\n",
-        # Reproduce PR #188 hazard: base governance.json still marks INTERFACES.md updated.
+        # Reproduce PR #188 hazard using Decapod's real governance.json schema.
         ".decapod/governance.json": json.dumps(
             {
-                "change_id": "change_BASE_0260",
+                "change": {"id": "change_BASE_0260"},
                 "sections": {
                     "plan": {
-                        "spec_reviews": {
-                            ".decapod/managed/specs/ARCHITECTURE.md": {"status": "unchanged"},
-                            ".decapod/managed/specs/INTERFACES.md": {"status": "updated"},
-                            ".decapod/managed/specs/OPERATIONS.md": {"status": "unchanged"},
-                            ".decapod/managed/specs/SECURITY.md": {"status": "unchanged"},
-                        }
+                        "spec_reviews": [
+                            {
+                                "path": ".decapod/managed/specs/ARCHITECTURE.md",
+                                "disposition": "unchanged_with_reason",
+                            },
+                            {
+                                "path": ".decapod/managed/specs/INTERFACES.md",
+                                "disposition": "updated",
+                            },
+                            {
+                                "path": ".decapod/managed/specs/OPERATIONS.md",
+                                "disposition": "unchanged_with_reason",
+                            },
+                            {
+                                "path": ".decapod/managed/specs/SECURITY.md",
+                                "disposition": "unchanged_with_reason",
+                            },
+                        ]
                     }
                 },
             },
@@ -218,17 +230,29 @@ def make_qualified_branch(
     )
 
     gov = {
-        "change_id": "change_BASE_0260" if inherit_change_id else "change_NEW_0270",
+        "change": {"id": "change_BASE_0260" if inherit_change_id else "change_NEW_0270"},
         "sections": {
             "plan": {
-                "spec_reviews": {
-                    ".decapod/managed/specs/ARCHITECTURE.md": {"status": "unchanged"},
-                    ".decapod/managed/specs/INTERFACES.md": {
-                        "status": "updated" if stale_interfaces_review else "unchanged"
+                "spec_reviews": [
+                    {
+                        "path": ".decapod/managed/specs/ARCHITECTURE.md",
+                        "disposition": "unchanged_with_reason",
                     },
-                    ".decapod/managed/specs/OPERATIONS.md": {"status": "updated"},
-                    ".decapod/managed/specs/SECURITY.md": {"status": "unchanged"},
-                }
+                    {
+                        "path": ".decapod/managed/specs/INTERFACES.md",
+                        "disposition": (
+                            "updated" if stale_interfaces_review else "unchanged_with_reason"
+                        ),
+                    },
+                    {
+                        "path": ".decapod/managed/specs/OPERATIONS.md",
+                        "disposition": "updated",
+                    },
+                    {
+                        "path": ".decapod/managed/specs/SECURITY.md",
+                        "disposition": "unchanged_with_reason",
+                    },
+                ]
             }
         },
     }
@@ -266,13 +290,14 @@ class QualifyReleaseCandidateTests(unittest.TestCase):
             )
             self.assertEqual(
                 report["spec_reviews_verified"][".decapod/managed/specs/INTERFACES.md"],
-                "unchanged",
+                "unchanged_with_reason",
             )
 
             plan = qrc.build_command_plan(manifest, "antigravity-release", "code_01test")
             joined = "\n".join(plan["commands"])
             self.assertIn("decapod validate", joined)
             self.assertIn("decapod govern policy consume", joined)
+            self.assertIn("--disposition unchanged-with-reason", joined)
             self.assertNotIn("DECAPOD_VALIDATE_SKIP", joined)
             self.assertNotIn("--no-verify", joined)
 
