@@ -130,7 +130,11 @@ updates (`FINGERPRINT_ONLY_SPECS`, `#172`), inherit `main`'s prior workstream
    checkpointed commits (`Decapod-Checkpoint` trailers).
 3. `render-spec-update --apply` records a deterministic
    `### Release Qualification: dactyl-db vX.Y.Z` entry under
-   `## Release Qualification Ledger` strictly before generated `<!-- decapod:... -->`
+   `
+
+## Release Qualification Ledger` strictly before generated `<!-
+
+- decapod:... -->`
    blocks so `OPERATIONS.md` carries a material authored diff without touching
    generated attestations.
 4. After reconciling `reviewed_sources_digest` (preserving `reviewed_commands_digest`),
@@ -262,7 +266,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
+- Repository signal fingerprint: `5e22bbf873547b195347a0abf1459a5f0611a8f9eadee54e5471593d1c395c63`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
