@@ -49,6 +49,7 @@ pub(crate) struct SupabaseAdapter {
     context: StorageContext,
     rpc_headers: Option<reqwest::header::HeaderMap>,
     device_gateway: bool,
+    require_dpop_proof: bool,
     budget: ResourceBudget,
     proof_signer: Option<Arc<dyn RequestProofSigner>>,
     dpop_nonce: Option<String>,
@@ -312,7 +313,7 @@ fn prepare_control_request(
                 "{}/rest/v1/rpc/{function}",
                 origin.as_str().trim_end_matches('/')
             ),
-            false,
+            config.requires_request_proof(),
         )
     };
     let headers = match rpc_headers(config) {
@@ -593,11 +594,15 @@ impl SupabaseAdapter {
         })?;
         context.validate()?;
         let device_gateway = rpc.is_some_and(SupabaseRpcConfig::uses_device_gateway);
+        let require_dpop_proof = device_gateway
+            || rpc.is_some_and(SupabaseRpcConfig::requires_request_proof)
+            || crate::connector::is_first_party_cloud_origin(url.as_str());
         let rpc_headers = rpc.map(rpc_headers).transpose()?;
         let http_client = acquire_client(budget)?;
         Ok(Self {
             rpc_headers,
             device_gateway,
+            require_dpop_proof,
             endpoint: url.as_str().trim_end_matches('/').to_owned(),
             expected_origin: url,
             token,
@@ -722,12 +727,12 @@ impl SupabaseAdapter {
             &integrity,
         )
         .map_err(|err| self.record_preflight(err, operation_kind, attempt, metadata_out))?;
-        if self.device_gateway && dpop_header.is_none() {
+        if self.require_dpop_proof && dpop_header.is_none() {
             return Err(self.record_preflight(
                 DactylError::adapter_with_code(
                     AdapterErrorKind::Authentication,
                     "device_proof_required",
-                    "local preflight: device gateway requests require a DPoP proof signer",
+                    "local preflight: protected route requires a DPoP proof signer",
                 ),
                 operation_kind,
                 attempt,
