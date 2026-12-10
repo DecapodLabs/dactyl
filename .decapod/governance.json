@@ -263,6 +263,11 @@
       "id": "dactyl-026-release-inventory",
       "summary": "Refresh the accepted 0.26.0 release inventory",
       "input_digest": "sha256:5eb01741e471d02e9f3f0e5b70b685ae12f6ef4a62775cf6d027e1edc099e933"
+    },
+    {
+      "id": "dactyl-026-projection-.manifest.json",
+      "summary": "Refresh the spec projection against the reconciled inventory",
+      "input_digest": "sha256:6f22de827c8faa37f9912915157189d7fa1cf6e02a4d12afcbde77c84797ec86"
     }
   ],
   "intents": {
