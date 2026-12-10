@@ -380,6 +380,25 @@ impl CloudConnector {
         self.config.uses_device_gateway()
     }
 
+    /// Require a fresh payload-bound `AuthScheme::DPoP` request proof on every
+    /// protected data, control, reconciliation, account, and logout request
+    /// emitted through this connector (`#167`).
+    ///
+    /// Automatically active for [`crate::FIRST_PARTY_CLOUD_ORIGIN`]
+    /// (`https://api.decapodlabs.ai`); callers may also enable this explicitly
+    /// on staging, private, or loopback origins.
+    pub fn with_strict_request_proof(mut self) -> Self {
+        self.config = self.config.with_strict_request_proof();
+        self
+    }
+
+    /// Whether protected requests through this connector fail closed at local
+    /// preflight when no DPoP signer is configured or the signer returns
+    /// [`crate::RequestProof::bearer`].
+    pub fn requires_request_proof(&self) -> bool {
+        self.config.requires_request_proof()
+    }
+
     pub fn from_runtime(origin: &str) -> Result<Self, DactylError> {
         // This setting is Dactyl-owned and machine-local, never project config.
         match std::env::var("DACTYL_CLOUD_PUBLISHABLE_KEY") {
@@ -708,8 +727,35 @@ impl CloudConnector {
         }
     }
 
+    fn protected_auth_policy(&self) -> RequestAuthPolicy<'_> {
+        RequestAuthPolicy {
+            proof_signer: self.proof_signer.as_ref(),
+            managed_bearer_proof: false,
+            require_dpop_proof: self.requires_request_proof(),
+            require_human_bearer: false,
+        }
+    }
+
     fn account_auth_policy(&self, operation: AccountOperation) -> RequestAuthPolicy<'_> {
         let require_human_bearer = operation.requires_human_bearer();
+        if self.requires_request_proof() {
+            return match operation {
+                AccountOperation::DeviceRefresh | AccountOperation::DeviceRevoke => {
+                    RequestAuthPolicy {
+                        proof_signer: self.proof_signer.as_ref(),
+                        managed_bearer_proof: false,
+                        require_dpop_proof: true,
+                        require_human_bearer: false,
+                    }
+                }
+                _ => RequestAuthPolicy {
+                    proof_signer: self.proof_signer.as_ref(),
+                    managed_bearer_proof: true,
+                    require_dpop_proof: true,
+                    require_human_bearer,
+                },
+            };
+        }
         if !self.config.uses_device_gateway() {
             return RequestAuthPolicy {
                 proof_signer: self.proof_signer.as_ref(),
@@ -943,7 +989,7 @@ impl CloudConnector {
             Some(body),
             Some(bearer),
             None,
-            RequestAuthPolicy::optional(self.proof_signer.as_ref()),
+            self.protected_auth_policy(),
             dpop_nonce,
             Some(attempt),
             Some(OperationKind::Read),
@@ -986,7 +1032,7 @@ impl CloudConnector {
                 Some(body),
                 Some(bearer),
                 None,
-                RequestAuthPolicy::optional(self.proof_signer.as_ref()),
+                self.protected_auth_policy(),
                 dpop_nonce,
                 Some(attempt),
                 Some(OperationKind::Read),
@@ -1566,7 +1612,7 @@ impl CloudConnector {
             None,
             Some(bearer),
             None,
-            RequestAuthPolicy::optional(self.proof_signer.as_ref()),
+            self.protected_auth_policy(),
             self.dpop_nonce.as_deref(),
             None,
             Some(OperationKind::Write),
@@ -1590,7 +1636,7 @@ impl CloudConnector {
             None,
             Some(bearer),
             None,
-            RequestAuthPolicy::optional(self.proof_signer.as_ref()),
+            self.protected_auth_policy(),
             self.dpop_nonce.as_deref(),
             None,
             Some(OperationKind::Write),
