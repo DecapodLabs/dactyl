@@ -114,6 +114,42 @@ Maintainers review and merge its version/changelog PR; only a run reporting
 publication steps skipped is not evidence that a crate was published. Verify
 both the GitHub release and crates.io version before upgrading consumers.
 
+### Governed Release Please Qualification Protocol (issue #173)
+Metadata-only Release Please PRs (`Cargo.toml`, `Cargo.lock`, `CHANGELOG.md`)
+cannot pass Decapod validation on their own because they lack authored living-spec
+updates (`FINGERPRINT_ONLY_SPECS`, `#172`), inherit `main`'s prior workstream
+`change_id` (`#181`), carry stale `spec_reviews` from the previous feature PR
+(`SPEC_REVIEW_DISPOSITION_MISMATCH`, `#188`), and leave `origin/main` with a stale
+`reviewed_sources_digest`. Operators and agents qualify generated release PRs via
+`tools/release/qualify_release_candidate.py` (`docs/release-qualification.md`):
+1. `inspect` validates that `origin/main..candidate` changes only `Cargo.toml`,
+   `Cargo.lock`, and `CHANGELOG.md`, enforces strict advancing semver parity across
+   all three files, and records exact SHA-256 provenance digests.
+2. `plan-commands` emits the non-bypassing Decapod sequence to port the three
+   generated files byte-for-byte into a fresh isolated worktree using 1-file
+   checkpointed commits (`Decapod-Checkpoint` trailers).
+3. `render-spec-update --apply` records a deterministic
+   `### Release Qualification: dactyl-db vX.Y.Z` entry under
+   `## Release Qualification Ledger` strictly before generated `<!-- decapod:... -->`
+   blocks so `OPERATIONS.md` carries a material authored diff without touching
+   generated attestations.
+4. After reconciling `reviewed_sources_digest` (preserving `reviewed_commands_digest`),
+   running `decapod rpc --op specs.refresh`, and recording honest 4-spec reviews
+   (`OPERATIONS.md` `updated`; `ARCHITECTURE.md`, `INTERFACES.md`, `SECURITY.md`
+   `unchanged`), `verify-preservation` fails closed on byte mutation, disallowed
+   paths, command-contract drift, inherited `change_id`, review-disposition mismatch,
+   fingerprint-only specs, or multi-file commits before `decapod validate` runs.
+5. When `Cargo.toml`/`Cargo.lock` advance the `repo.pr-readiness.v1` source
+   inventory, independent maintainer approval is consumed via
+   `decapod govern policy consume` rather than bypassing validation. Normal
+   `.github/workflows/release.yml` automation retains crate publication authority.
+
+## Release Qualification Ledger
+
+### Release Qualification: dactyl-db v0.26.0 (baseline)
+
+- **Accepted baseline**: `origin/main` (`v0.26.0`, crates.io SHA-256 `bf43a70ee9500fc9e34e8883fbf161bb525bbb9b07539a60f3a8fa71de8615ac`), with `.decapod/config.toml` `reviewed_sources_digest = "sha256:c33a3cbacaf53121bc90ca4bd374ae7b50fcaf3c8d147bde98dc1a52ffffa291"` and `tools/proof/Containerfile` pinned to `decapod v0.183.0-debian`.
+
 When a release-worthy compatibility change was merged without a recognized
 release unit, a meaningful conventional `fix!` preparation commit can carry the
 documented `Release-As: 0.14.0` footer to request the next release PR. It leaves
@@ -123,7 +159,7 @@ This path follows the [release-please version override contract](https://github.
 Merged-PR body commit overrides are unsupported for plain merges.
 
 **CI/CD Notes**:
-- `tools/proof/Containerfile` and the accepted validation entrypoints pin the independent published Decapod controller to `0.143.0`. Full `decapod validate` runs the unchanged reviewed Rust proof through `tools/proof/check.py`, including locked and lock-free consumer checks on Rust 1.85; preparation only fetches dependencies.
+- `tools/proof/Containerfile` and the accepted validation entrypoints pin the independent published Decapod controller to `0.183.0` (`ghcr.io/decapodlabs/decapod:v0.183.0-debian@sha256:7609c9e8c4f374abe2564c57edbdabf47fcc0502d319e578b835982a47eb8ed5`). Full `decapod validate` runs the unchanged reviewed Rust proof through `tools/proof/check.py`, including locked and lock-free consumer checks on Rust 1.85; preparation only fetches dependencies.
 - The `Pages` workflow (`.github/workflows/pages.yml`) splits artifact preparation into a `build` job (`actions/checkout@v4`, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3` for `docs`) and deployment into a downstream `deploy` job (`needs: build`, `actions/deploy-pages@v4`), eliminating the same-job `No artifacts named "github-pages" were found` failure (`#45328247416`). Live github.io hosting still requires the repository Pages source to be GitHub Actions. The connector report is also readable from the tree at `docs/whitepapers/dactyl-sqlite-connector.md` alongside `docs/trust-and-egress-inventory.md`.
 
 ## Local SQLite operations
