@@ -167,6 +167,11 @@
       "id": "chk-00-init-gov",
       "summary": "chore(governance): initialize #189 plan, claim, and trajectory",
       "input_digest": "sha256:af3d20f0a6fa26d6b28221e78bf36c3a92389ec70082ccff8a68d2e946fa5d1b"
+    },
+    {
+      "id": "chk-21-final-gov",
+      "summary": "chore(governance): record #189 spec reviews and verification trajectory",
+      "input_digest": "sha256:c47f5fa56342dea153701c361715fae9f3e782595bf4dd4e2a8e96eaf12e20b6"
     }
   ],
   "intents": {
@@ -207,6 +212,40 @@
         "tools/proof/check.py (Apple Container unlabelled Linux ARM64 + negative SELinux Podman executor classification check)"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "No architectural boundary or storage engine changes in #189; only internal recovery xattr predicate extraction, test/proof executor-incompatibility classification, and decapod 0.183.0 controller pin refresh.",
+          "reviewed_code_fingerprint": "14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde",
+          "reviewed_diff_fingerprint": "4f4dc02363a1cc4f7bfb7ffce5f3aa58d8ec1478ba7887e2f8156251195bbbd5",
+          "spec_material_hash": "5086a33e477c9388f19dcf7633deceead6946607a0241886212a484728a599ec"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "No public Rust API, trait, error code, or wire contract changes in #189; recovery_metadata_unsupported remains unchanged.",
+          "reviewed_code_fingerprint": "14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde",
+          "reviewed_diff_fingerprint": "4f4dc02363a1cc4f7bfb7ffce5f3aa58d8ec1478ba7887e2f8156251195bbbd5",
+          "spec_material_hash": "17e30b84a667deceb1704c5b7c6971a510bd59308a733a075e22da8cac53b382"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Updated OPERATIONS.md with disposable Linux recovery filesystem requirements, SELinux/virtiofs incompatibility triage, v0.183.0-debian Containerfile pin, and v0.26.0 reviewed_sources_digest reconciliation.",
+          "reviewed_code_fingerprint": "14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde",
+          "reviewed_diff_fingerprint": "4f4dc02363a1cc4f7bfb7ffce5f3aa58d8ec1478ba7887e2f8156251195bbbd5",
+          "spec_material_hash": "610dfb424ba68ce8f839806e473bddec6b75882dfcaceaacb35929ba0f3f57ff"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md documenting preserved fail-closed MAC/ACL recovery_metadata_unsupported refusal, removal of silent OPNOTSUPP ACL test skips, and unit verification of the attribute refusal predicate.",
+          "reviewed_code_fingerprint": "14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde",
+          "reviewed_diff_fingerprint": "4f4dc02363a1cc4f7bfb7ffce5f3aa58d8ec1478ba7887e2f8156251195bbbd5",
+          "spec_material_hash": "63d8bd5a20be93d276597e7d705d1eb4d8c3e9e066b6a6a07ff540abaab28aee"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Distinguish SQLite recovery fixture incompatibility on SELinux executors (#189)",
@@ -215,15 +254,28 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796922251Z"
+      "updated_at": "1796923867Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:03b73dbeff2e17665ee4803cdb434de5cb0b145fd365feb64201f5d21a070634",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:2207cc4210e81b67849ece493fc6f003ec81ad2e36fd8e259bdf0706777c55e4",
+      "checks": [
+        {
+          "name": "apple-container-linux-recovery-24-and-maintenance-5",
+          "status": "passed"
+        },
+        {
+          "name": "host-fmt-clippy-maintenance-trust",
+          "status": "passed"
+        },
+        {
+          "name": "selinux-podman-executor-incompatibility-classification",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -244,10 +296,17 @@
             "intent_id": "intent:change_01M9GE9EPDHG16DM262Y38NJA5",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9GE9EVXQ0HP7M3NPJH8EQFQ",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9GE9EPDHG16DM262Y38NJA5",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9GE9EVXQ0HP7M3NPJH8EQFQ": {
@@ -275,6 +334,33 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/adapter/sqlite/recovery.rs",
+                  "src/adapter/sqlite/recovery/tests.rs",
+                  "tests/sqlite_maintenance.rs",
+                  "tools/proof/check.py",
+                  "tools/proof/Containerfile",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "Apple Container Linux ARM64 probed all 9 storage semantics true and passed 24/24 adapter::sqlite::recovery::tests and 5/5 tests/sqlite_maintenance.rs; SELinux Podman Fedora 44 classified 16/16 lib recovery and 2/2 maintenance failures as executor_incompatible with 0 product_failed_tests and non-zero exit 101"
+                ],
+                "proof_refs": [
+                  "host-fmt-clippy-maintenance-trust",
+                  "apple-container-linux-recovery-24-and-maintenance-5",
+                  "selinux-podman-executor-incompatibility-classification"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -282,7 +368,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Apple Container Linux ARM64 probed all 9 storage semantics true and passed 24/24 adapter::sqlite::recovery::tests and 5/5 tests/sqlite_maintenance.rs; SELinux Podman Fedora 44 classified 16/16 lib recovery and 2/2 maintenance failures as executor_incompatible with 0 product_failed_tests and non-zero exit 101"
+      ],
       "inspected_files": [
         ".decapod/config.toml",
         ".github/workflows/decapod-validate.yml",
@@ -295,10 +383,22 @@
         "tools/proof/check.py"
       ],
       "intent_id": "intent:change_01M9GE9EPDHG16DM262Y38NJA5",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "src/adapter/sqlite/recovery.rs",
+        "src/adapter/sqlite/recovery/tests.rs",
+        "tests/sqlite_maintenance.rs",
+        "tools/proof/Containerfile",
+        "tools/proof/check.py"
+      ],
       "next_transitions": [
         "Implement storage-semantics probe, executor-incompatibility classification, negative custody tests, and Containerfile/config alignment",
-        "Refine plan and declare falsifiable checks"
+        "Refine plan and declare falsifiable checks",
+        "Verify checkpoints and run full exact-candidate decapod validate on unlabelled Linux ARM64 executor"
       ],
       "repo_scope": [
         "root"
