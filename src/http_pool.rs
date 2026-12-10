@@ -1584,6 +1584,17 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "device_not_enrolled" => Some("device_not_enrolled"),
         "authorization_denied" => Some("authorization_denied"),
         "mfa_step_up_required" => Some("mfa_step_up_required"),
+        "mfa_verification_failed" => Some("mfa_verification_failed"),
+        "mfa_verification_rejected" => Some("mfa_verification_rejected"),
+        "invalid_mfa_code" => Some("invalid_mfa_code"),
+        "mfa_challenge_expired" => Some("mfa_challenge_expired"),
+        "mfa_factor_not_found" => Some("mfa_factor_not_found"),
+        "mfa_factor_name_conflict" => Some("mfa_factor_name_conflict"),
+        "mfa_verified_factor_exists" => Some("mfa_verified_factor_exists"),
+        "mfa_totp_enroll_disabled" => Some("mfa_totp_enroll_disabled"),
+        "mfa_totp_verify_disabled" => Some("mfa_totp_verify_disabled"),
+        "too_many_enrolled_mfa_factors" => Some("too_many_enrolled_mfa_factors"),
+        "insufficient_aal" => Some("insufficient_aal"),
         "aal2_step_up_required" => Some("aal2_step_up_required"),
         "aal2_required" => Some("aal2_required"),
         "stepup_required" => Some("stepup_required"),
@@ -1591,7 +1602,10 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "approval_required" => Some("approval_required"),
         "provider_disabled" => Some("provider_disabled"),
         "repo_access_denied" => Some("repo_access_denied"),
+        "repository_not_activated" => Some("repository_not_activated"),
         "repository_not_authorized" => Some("repository_not_authorized"),
+        "workspace_custody_denied" => Some("workspace_custody_denied"),
+        "proof_acceptance_exclusive_conflict" => Some("proof_acceptance_exclusive_conflict"),
         "repo_binding_mismatch" => Some("repo_binding_mismatch"),
         "org_binding_mismatch" => Some("org_binding_mismatch"),
         "grant_required" => Some("grant_required"),
@@ -1815,10 +1829,15 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "device_session_revoked"
         | "challenge_consumed"
         | "challenge_expired"
+        | "mfa_verification_failed"
+        | "mfa_verification_rejected"
+        | "invalid_mfa_code"
+        | "mfa_challenge_expired"
         | "refresh_reuse_detected"
         | "device_not_enrolled" => Some(AdapterErrorKind::Authentication),
         "authorization_denied"
         | "mfa_step_up_required"
+        | "insufficient_aal"
         | "aal2_step_up_required"
         | "aal2_required"
         | "stepup_required"
@@ -1826,9 +1845,11 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "approval_required"
         | "provider_disabled"
         | "repo_access_denied"
+        | "repository_not_activated"
         | "repository_not_authorized"
         | "repository_access_denied"
         | "repository_not_approved"
+        | "workspace_custody_denied"
         | "repo_binding_mismatch"
         | "org_binding_mismatch"
         | "grant_required"
@@ -1906,6 +1927,9 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "generation_mismatch"
         | "organization_already_enrolled"
         | "policy_template_conflict"
+        | "mfa_factor_name_conflict"
+        | "mfa_verified_factor_exists"
+        | "proof_acceptance_exclusive_conflict"
         | "quote_stale"
         | "billing_amendment_pending"
         | "billing_portal_conflict"
@@ -1946,6 +1970,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "receipt_payload_too_large"
         | "quota_exceeded"
         | "overage_cap_exhausted"
+        | "too_many_enrolled_mfa_factors"
         | "result_limit_exceeded" => Some(AdapterErrorKind::Quota),
         "rate_limited" => Some(AdapterErrorKind::RateLimited),
         "provenance_origin_mismatch"
@@ -1968,10 +1993,13 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "unsupported_action_receipts"
         | "capability_unsupported"
         | "unsupported_request_proof"
+        | "mfa_totp_enroll_disabled"
+        | "mfa_totp_verify_disabled"
         | "legacy_endpoint_retired" => Some(AdapterErrorKind::Capability),
         "not_found"
         | "project_not_found"
         | "repository_not_found"
+        | "mfa_factor_not_found"
         | "target_not_found"
         | "attempt_not_found"
         | "member_not_found"
@@ -2255,7 +2283,49 @@ fn json_str_field(
 }
 
 #[cfg(feature = "supabase")]
-fn parse_header_provenance(headers: &HeaderMap) -> Result<RawProvenance, DactylError> {
+fn raw_json_error_code(body: Option<&serde_json::Value>) -> Option<&str> {
+    let envelope = body?;
+    envelope
+        .get("error")
+        .and_then(|v| v.get("code"))
+        .and_then(|v| v.as_str())
+        .or_else(|| envelope.get("error_code").and_then(|v| v.as_str()))
+        .or_else(|| envelope.get("code").and_then(|v| v.as_str()))
+        .or_else(|| envelope.get("error").and_then(|v| v.as_str()))
+}
+
+#[cfg(feature = "supabase")]
+fn raw_json_operation_id(body: Option<&serde_json::Value>) -> Result<Option<String>, DactylError> {
+    let Some(envelope) = body else {
+        return Ok(None);
+    };
+    let top = envelope.get("operation_id").and_then(|v| v.as_str());
+    let nested = envelope
+        .get("error")
+        .and_then(|v| v.get("operation_id"))
+        .and_then(|v| v.as_str());
+    let chosen = match (top, nested) {
+        (Some(a), Some(b)) if a != b => {
+            return Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Protocol,
+                "provenance_conflict",
+                "JSON top-level and error operation_id fields disagree",
+            ));
+        }
+        (Some(a), _) | (None, Some(a)) => Some(a),
+        (None, None) => None,
+    };
+    if let Some(op_id) = chosen {
+        validate_provenance_token(op_id, "invalid JSON operation identifier")?;
+        return Ok(Some(op_id.to_owned()));
+    }
+    Ok(None)
+}
+
+#[cfg(feature = "supabase")]
+fn parse_header_provenance(
+    headers: &HeaderMap,
+) -> Result<(RawProvenance, Option<String>, Option<String>), DactylError> {
     let mut raw = RawProvenance::default();
     if let Some(ver) = single_header_ascii(headers, "decapod-cloud-provenance-version")? {
         raw.any_present = true;
@@ -2290,7 +2360,30 @@ fn parse_header_provenance(headers: &HeaderMap) -> Result<RawProvenance, DactylE
             *target = Some(val);
         }
     }
-    Ok(raw)
+    let header_operation_id = single_header_ascii(headers, "decapod-cloud-operation-id")?;
+    if let Some(ref op_id) = header_operation_id {
+        validate_provenance_token(op_id, "invalid provenance operation identifier")?;
+        if let Some(ref att_id) = raw.attempt_id {
+            if att_id != op_id {
+                return Err(DactylError::adapter_with_code(
+                    AdapterErrorKind::Protocol,
+                    "provenance_conflict",
+                    "HTTP attempt_id and operation_id headers disagree",
+                ));
+            }
+        }
+    }
+    let header_error_code = single_header_ascii(headers, "decapod-cloud-error-code")?;
+    if let (Some(ref err_code), Some(ref reason_code)) = (&header_error_code, &raw.reason_code) {
+        if err_code != reason_code {
+            return Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Protocol,
+                "provenance_conflict",
+                "HTTP error-code and reason-code headers disagree",
+            ));
+        }
+    }
+    Ok((raw, header_operation_id, header_error_code))
 }
 
 #[cfg(feature = "supabase")]
@@ -2318,7 +2411,9 @@ fn parse_json_provenance(body: Option<&serde_json::Value>) -> Result<RawProvenan
         raw.version = Some(parsed);
     }
     raw.request_id = json_str_field(obj, "request_id")?;
-    raw.attempt_id = json_str_field(obj, "attempt_id")?;
+    let json_attempt_id = json_str_field(obj, "attempt_id")?;
+    let json_op_id = json_str_field(obj, "operation_id")?;
+    raw.attempt_id = merge_field(json_attempt_id, json_op_id)?;
     raw.request_digest = json_str_field(obj, "request_digest")?;
     raw.operation_kind = json_str_field(obj, "operation_kind")?;
     raw.decision = json_str_field(obj, "decision")?;
@@ -2400,8 +2495,8 @@ pub(crate) fn bind_response_provenance(
         ));
     }
 
-    let hdr_raw = match parse_header_provenance(headers) {
-        Ok(raw) => raw,
+    let (hdr_raw, header_operation_id, header_error_code) = match parse_header_provenance(headers) {
+        Ok(tuple) => tuple,
         Err(err) => {
             metadata_out.set_provenance(provenance_fault(
                 ctx,
@@ -2424,15 +2519,96 @@ pub(crate) fn bind_response_provenance(
             return Err(err);
         }
     };
+    let json_operation_id = match raw_json_operation_id(body_json) {
+        Ok(op_id) => op_id,
+        Err(err) => {
+            metadata_out.set_provenance(provenance_fault(
+                ctx,
+                metadata_out,
+                err.adapter_code().unwrap_or("provenance_conflict"),
+                true,
+            ));
+            return Err(err);
+        }
+    };
+    let agreed_operation_id = match merge_field(header_operation_id, json_operation_id) {
+        Ok(op_id) => op_id,
+        Err(err) => {
+            metadata_out.set_provenance(provenance_fault(
+                ctx,
+                metadata_out,
+                err.adapter_code().unwrap_or("provenance_conflict"),
+                true,
+            ));
+            return Err(err);
+        }
+    };
+    if let Some(ref op_id) = agreed_operation_id {
+        if let Some(attempt) = ctx.attempt {
+            if attempt.attempt_id() != op_id {
+                metadata_out.set_provenance(provenance_fault(
+                    ctx,
+                    metadata_out,
+                    "provenance_attempt_mismatch",
+                    true,
+                ));
+                return Err(DactylError::adapter_with_code(
+                    AdapterErrorKind::Protocol,
+                    "provenance_attempt_mismatch",
+                    "response operation_id did not match request attempt_id",
+                ));
+            }
+        }
+        metadata_out.set_operation_id(op_id.clone());
+    }
+
+    let raw_body_error_code = if !(200..300).contains(&ctx.http_status) {
+        raw_json_error_code(body_json)
+    } else {
+        None
+    };
+    if let Some(ref hdr_code) = header_error_code {
+        if allowlisted_cloud_code(hdr_code).is_none() {
+            metadata_out.set_provenance(provenance_fault(
+                ctx,
+                metadata_out,
+                "invalid_provenance",
+                true,
+            ));
+            return Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Protocol,
+                "invalid_provenance",
+                "unknown HTTP decapod-cloud-error-code header",
+            ));
+        }
+        if let Some(body_code) = raw_body_error_code {
+            if body_code != hdr_code.as_str() {
+                metadata_out.set_provenance(provenance_fault(
+                    ctx,
+                    metadata_out,
+                    "provenance_conflict",
+                    true,
+                ));
+                return Err(DactylError::adapter_with_code(
+                    AdapterErrorKind::Protocol,
+                    "provenance_conflict",
+                    "HTTP header and JSON error denial codes disagree",
+                ));
+            }
+        }
+    }
 
     if !hdr_raw.any_present && !json_raw.any_present {
+        let effective_reason = fallback_error_code.map(str::to_owned).or_else(|| {
+            header_error_code.and_then(|c| allowlisted_cloud_code(&c).map(str::to_owned))
+        });
         metadata_out.set_provenance(EffectProvenance::unsupported(
             ctx.observation_source,
             ctx.expected_kind,
             ctx.attempt,
             ctx.resolved_digest,
             hdr_raw.request_id,
-            fallback_error_code.map(str::to_owned),
+            effective_reason,
             ctx.expected_auth,
             true,
             tls_authenticated,
@@ -2484,16 +2660,24 @@ pub(crate) fn bind_response_provenance(
     }
 
     let merged = (|| -> Result<RawProvenance, DactylError> {
+        let attempt_id = merge_field(
+            merge_field(hdr_raw.attempt_id, json_raw.attempt_id)?,
+            agreed_operation_id.clone(),
+        )?;
+        let reason_code = merge_field(
+            merge_field(hdr_raw.reason_code, json_raw.reason_code)?,
+            header_error_code.clone(),
+        )?;
         Ok(RawProvenance {
             version: Some(version),
             request_id: merge_field(hdr_raw.request_id, json_raw.request_id)?,
-            attempt_id: merge_field(hdr_raw.attempt_id, json_raw.attempt_id)?,
+            attempt_id,
             request_digest: merge_field(hdr_raw.request_digest, json_raw.request_digest)?,
             operation_kind: merge_field(hdr_raw.operation_kind, json_raw.operation_kind)?,
             decision: merge_field(hdr_raw.decision, json_raw.decision)?,
             effect_status: merge_field(hdr_raw.effect_status, json_raw.effect_status)?,
             decision_ref: merge_field(hdr_raw.decision_ref, json_raw.decision_ref)?,
-            reason_code: merge_field(hdr_raw.reason_code, json_raw.reason_code)?,
+            reason_code,
             auth_scheme: merge_field(hdr_raw.auth_scheme, json_raw.auth_scheme)?,
             origin: merge_field(hdr_raw.origin, json_raw.origin)?,
             scope_ref: merge_field(hdr_raw.scope_ref, json_raw.scope_ref)?,
@@ -2512,6 +2696,21 @@ pub(crate) fn bind_response_provenance(
             return Err(err);
         }
     };
+    if let (Some(ref prov_reason), Some(body_code)) = (&raw.reason_code, raw_body_error_code) {
+        if body_code != prov_reason.as_str() {
+            metadata_out.set_provenance(provenance_fault(
+                ctx,
+                metadata_out,
+                "provenance_conflict",
+                true,
+            ));
+            return Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Protocol,
+                "provenance_conflict",
+                "HTTP header and JSON error denial codes disagree",
+            ));
+        }
+    }
 
     let validated_result = validate_merged_provenance(raw, ctx, tls_authenticated);
     match validated_result {
