@@ -45,13 +45,15 @@ pub use crate::cleanup_receipt::{
     CLEANUP_RECEIPT_SCHEMA_VERSION,
 };
 pub use crate::connector::{
-    AccountOperation, AuthScheme, AuthenticationSecrets, AuthenticationStart, CloudRecoveryFacts,
-    CloudResponseMetadata, DecisionOutcome, EffectProvenance, EffectStatus, ExecutionPhase,
-    LogicalConnector, LogicalTarget, ObservationSource, OperationAttempt,
+    canonical_signup_url, AccountOperation, AuthScheme, AuthenticationSecrets, AuthenticationStart,
+    CloudEnrollmentDiagnostic, CloudRecoveryFacts, CloudResponseMetadata, DecisionOutcome,
+    EffectProvenance, EffectStatus, ExecutionPhase, LogicalConnector, LogicalTarget, MfaChallenge,
+    MfaFactorSummary, MfaTotpEnrollment, ObservationSource, OperationAttempt,
     ReconciliationObservation, RecoveryActionCategory, RequestProof, RequestProofInput,
     RequestProofIntegrity, RequestProofSigner, ScmCredential, ScmProvider, UserSession,
-    DEFAULT_CLOUD_ORIGIN, FIRST_PARTY_AUTH_PATH, FIRST_PARTY_CLOUD_ORIGIN,
-    FIRST_PARTY_REPO_PATH_PREFIX, MAX_RETRY_AFTER_SECONDS, PROVENANCE_CONTRACT_VERSION,
+    CLOUD_SIGNUP_URL, DEFAULT_CLOUD_ORIGIN, FIRST_PARTY_AUTH_PATH, FIRST_PARTY_CLOUD_ORIGIN,
+    FIRST_PARTY_REPO_PATH_PREFIX, FIRST_PARTY_WEBAPP_ORIGIN, MAX_RETRY_AFTER_SECONDS,
+    PROVENANCE_CONTRACT_VERSION,
 };
 pub use crate::contract::{
     AccessMode, AtomicResult, BackupResult, GeneratedKey, IntegrityReport, OpenOptions, Operation,
