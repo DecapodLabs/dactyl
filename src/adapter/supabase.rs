@@ -20,9 +20,9 @@ use crate::budget::{
     DecodedResultTracker, ResourceBudget,
 };
 use crate::connector::{
-    validate_dpop_nonce, AuthScheme, CloudResponseMetadata, EffectProvenance, ExecutionPhase,
-    ObservationSource, OperationAttempt, RecoveryActionCategory, RequestProofIntegrity,
-    RequestProofSigner,
+    is_unactivated_repository_code, validate_dpop_nonce, AuthScheme, CloudResponseMetadata,
+    EffectProvenance, ExecutionPhase, ObservationSource, OperationAttempt, RecoveryActionCategory,
+    RequestProofIntegrity, RequestProofSigner,
 };
 use crate::contract::{
     AccessMode, AtomicResult, GeneratedKey, OpenOptions, Operation, OperationKind, OperationResult,
@@ -1144,6 +1144,26 @@ fn handle_supabase_response<T: for<'de> Deserialize<'de>>(
                 maybe_uncertain(prov_err, ctx.mutates)
             };
             return (Err(err), Some(metadata));
+        }
+        if error.adapter_code().is_none() {
+            if let Some(safe_code) = metadata
+                .provenance()
+                .and_then(|p| p.reason_code())
+                .and_then(allowlisted_cloud_code)
+            {
+                let fallback_kind = error.adapter_kind().unwrap_or(AdapterErrorKind::Query);
+                let kind = cloud_error_kind_for_code(status, safe_code).unwrap_or(fallback_kind);
+                let message = if kind != AdapterErrorKind::Authentication
+                    && is_unactivated_repository_code(safe_code)
+                {
+                    format!(
+                        "Supabase service rejected request ({safe_code}): complete repository enrollment at https://decapodlabs.ai/signup/"
+                    )
+                } else {
+                    format!("Supabase service rejected request ({safe_code})")
+                };
+                error = DactylError::adapter_with_code(kind, safe_code, message);
+            }
         }
 
         extract_error_recovery(envelope.as_ref(), origin_matches, &mut metadata);
@@ -2489,11 +2509,16 @@ fn remote_error(status: u16, body: &[u8], rpc: bool) -> DactylError {
     // strings.
     if let Some(safe_code) = code.and_then(allowlisted_cloud_code) {
         let kind = cloud_error_kind_for_code(status, safe_code).unwrap_or(fallback_kind);
-        return DactylError::adapter_with_code(
-            kind,
-            safe_code,
-            format!("Supabase service rejected request ({safe_code})"),
-        );
+        let message = if kind != AdapterErrorKind::Authentication
+            && is_unactivated_repository_code(safe_code)
+        {
+            format!(
+                "Supabase service rejected request ({safe_code}): complete repository enrollment at https://decapodlabs.ai/signup/"
+            )
+        } else {
+            format!("Supabase service rejected request ({safe_code})")
+        };
+        return DactylError::adapter_with_code(kind, safe_code, message);
     }
     DactylError::adapter(
         fallback_kind,
