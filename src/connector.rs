@@ -41,6 +41,27 @@ pub const DEFAULT_CLOUD_ORIGIN: &str = "https://goyxpcmxetztjlrrcwew.supabase.co
 /// [`LogicalConnector::first_party_cloud`] once the custom origin is live.
 pub const FIRST_PARTY_CLOUD_ORIGIN: &str = "https://api.decapodlabs.ai";
 
+/// Returns `true` when `origin` targets [`FIRST_PARTY_CLOUD_ORIGIN`]
+/// (`https://api.decapodlabs.ai`, case-insensitive host, optional default `:443`).
+pub(crate) fn is_first_party_cloud_origin(origin: &str) -> bool {
+    let Some((scheme, rest)) = origin.trim().split_once("://") else {
+        return false;
+    };
+    if !scheme.eq_ignore_ascii_case("https") {
+        return false;
+    }
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or("");
+    if authority.contains('@') {
+        return false;
+    }
+    let host = match authority.split_once(':') {
+        Some((host, "443")) => host,
+        Some(_) => return false,
+        None => authority,
+    };
+    host.eq_ignore_ascii_case("api.decapodlabs.ai")
+}
+
 /// Canonical first-party application authentication route path on the custom
 /// origin (`#138`). Existing onboarding calls remain on
 /// `/functions/v1/decapod-onboarding/*` until backend routing is deployed and
@@ -1478,6 +1499,33 @@ impl LogicalConnector {
             ConnectorKind::Local { .. } => false,
             #[cfg(feature = "supabase")]
             ConnectorKind::Cloud(connector) => connector.uses_device_gateway(),
+        }
+    }
+
+    /// Require a fresh payload-bound `AuthScheme::DPoP` request proof on every
+    /// protected data, control, reconciliation, account, and logout request
+    /// emitted through this Cloud connector (no-op on local SQLite connectors;
+    /// automatically active for [`FIRST_PARTY_CLOUD_ORIGIN`]).
+    pub fn with_strict_request_proof(mut self) -> Self {
+        match &mut self.inner {
+            ConnectorKind::Local { .. } => {}
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => {
+                **connector = (**connector).clone().with_strict_request_proof();
+            }
+        }
+        self
+    }
+
+    /// Whether protected requests on this connector require a fresh
+    /// payload-bound `DPoP` request proof and fail closed before network I/O
+    /// when no signer is attached or the signer returns [`RequestProof::bearer`].
+    /// Always `false` for local SQLite connectors.
+    pub fn requires_request_proof(&self) -> bool {
+        match &self.inner {
+            ConnectorKind::Local { .. } => false,
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => connector.requires_request_proof(),
         }
     }
 
