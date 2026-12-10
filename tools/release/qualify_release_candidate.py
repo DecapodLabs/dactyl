@@ -403,6 +403,11 @@ def extract_spec_reviews(gov: dict[str, Any]) -> dict[str, str]:
 
 
 def extract_change_id(gov: dict[str, Any]) -> str | None:
+    change = gov.get("change")
+    if isinstance(change, dict):
+        value = change.get("id") or change.get("change_id")
+        if isinstance(value, str) and value.strip():
+            return value.strip()
     for key in ("change_id", "id"):
         value = gov.get(key)
         if isinstance(value, str) and value.strip():
@@ -690,13 +695,19 @@ def verify_preservation(
         )
 
     reviews = extract_spec_reviews(qual_gov)
+    unchanged_dispositions = {"unchanged", "unchanged_with_reason", "unchanged-with-reason"}
     for spec_path in CANONICAL_REVIEW_SPECS:
         base_spec = (git_show_bytes(repo, base_sha, spec_path) or b"").decode("utf-8", "strict")
         qual_spec = (git_show_bytes(repo, qualified_sha, spec_path) or b"").decode("utf-8", "strict")
         has_authored_diff = strip_generated_blocks(base_spec) != strip_generated_blocks(qual_spec)
         recorded = reviews.get(spec_path)
-        expected_status = "updated" if has_authored_diff else "unchanged"
-        if recorded != expected_status:
+        if has_authored_diff:
+            matches = recorded == "updated"
+            expected_status = "updated"
+        else:
+            matches = recorded in unchanged_dispositions
+            expected_status = "unchanged_with_reason"
+        if not matches:
             raise QualificationError(
                 "SPEC_REVIEW_DISPOSITION_MISMATCH",
                 f"{spec_path} recorded review disposition {recorded!r} does not match actual authored diff ({expected_status!r})",
@@ -769,12 +780,12 @@ def build_command_plan(manifest: dict[str, Any], agent_id: str, task_id: str) ->
         "decapod rpc --op agent.init  # inspect inventory_digest and update [proof.required_profile].reviewed_sources_digest in .decapod/config.toml (1-file checkpointed commit)",
         f"python3 tools/release/qualify_release_candidate.py render-spec-update --manifest <manifest.json> --operations-spec {OPERATIONS_SPEC_PATH} --apply  # then 1-file checkpointed commit",
         "decapod rpc --op specs.refresh --params '{}'  # commit each refreshed file 1-by-1 with Decapod-Checkpoint trailers",
-        "decapod govern plan review-spec --spec .decapod/managed/specs/OPERATIONS.md --status updated --reason 'Recorded v"
+        "decapod govern plan review-spec --path .decapod/managed/specs/OPERATIONS.md --disposition updated --reason 'Recorded v"
         + target
         + " release qualification provenance and proof boundary.'",
-        "decapod govern plan review-spec --spec .decapod/managed/specs/ARCHITECTURE.md --status unchanged --reason 'Metadata-only release bump; crate architecture unchanged.'",
-        "decapod govern plan review-spec --spec .decapod/managed/specs/INTERFACES.md --status unchanged --reason 'Metadata-only release bump; public Rust API and wire contracts unchanged.'",
-        "decapod govern plan review-spec --spec .decapod/managed/specs/SECURITY.md --status unchanged --reason 'Metadata-only release bump; security boundaries unchanged.'",
+        "decapod govern plan review-spec --path .decapod/managed/specs/ARCHITECTURE.md --disposition unchanged-with-reason --reason 'Metadata-only release bump; crate architecture unchanged.'",
+        "decapod govern plan review-spec --path .decapod/managed/specs/INTERFACES.md --disposition unchanged-with-reason --reason 'Metadata-only release bump; public Rust API and wire contracts unchanged.'",
+        "decapod govern plan review-spec --path .decapod/managed/specs/SECURITY.md --disposition unchanged-with-reason --reason 'Metadata-only release bump; security boundaries unchanged.'",
         "decapod govern artifacts checkpoint --id chk-release-governance --summary 'chore(governance): record release qualification spec reviews' && git add .decapod/governance.json && git commit -m 'chore(governance): record release qualification spec reviews'",
         "python3 tools/release/qualify_release_candidate.py verify-preservation --repo . --manifest <manifest.json> --qualified-ref HEAD",
         "decapod govern artifacts verify-checkpoints --base-branch origin/main",
