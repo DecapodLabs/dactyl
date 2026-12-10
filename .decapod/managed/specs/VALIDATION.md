@@ -405,15 +405,15 @@ Generated capability obligations: `public-api` is declared for this project. The
 ## Codebase Contract Snapshot
 
 - CI workflows (4): `.github/workflows/decapod-validate.yml`, `.github/workflows/pages.yml`, `.github/workflows/release.yml`, `.github/workflows/rust-contract.yml`
-- Integration test targets (36): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/bounded_service_transitions_183.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cleanup_receipts_and_runners_164.rs`, `tests/cloud_connector.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/forge_observation_164.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, `tests/native_service.rs`, `tests/nested_host_fanout_135.rs`, (+20 more)
+- Integration test targets (37): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/bounded_service_transitions_183.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cleanup_receipts_and_runners_164.rs`, `tests/cloud_connector.rs`, `tests/cloud_origin_enrollment_165.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/forge_observation_164.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, `tests/native_service.rs`, (+21 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
+- Repository signal fingerprint: `631c2632154564c5d6333ea3721475f341beae99f4554aba919d77e43ff17199`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (40 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
