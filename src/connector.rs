@@ -29,17 +29,20 @@ pub const PROVENANCE_CONTRACT_VERSION: u16 = 1;
 /// malformed hints are rejected as `None`.
 pub const MAX_RETRY_AFTER_SECONDS: u64 = 3600;
 
-/// Public Decapod Cloud deployment origin.
-pub const DEFAULT_CLOUD_ORIGIN: &str = "https://goyxpcmxetztjlrrcwew.supabase.co";
-
-/// Staged first-party Decapod Cloud custom HTTPS origin (`#138`).
-///
-/// [`DEFAULT_CLOUD_ORIGIN`] remains on the Supabase-provisioned hostname until
-/// custom-domain TLS activation, OAuth callback cutover, and server-advertised
-/// `project_origin` discovery are independently proven. Callers may opt in
-/// explicitly via [`LogicalTarget::first_party_cloud`] or
-/// [`LogicalConnector::first_party_cloud`] once the custom origin is live.
+/// Canonical first-party Decapod Cloud custom HTTPS origin (`#138`, `#165`).
 pub const FIRST_PARTY_CLOUD_ORIGIN: &str = "https://api.decapodlabs.ai";
+
+/// Public Decapod Cloud deployment origin (`#165`).
+///
+/// Bound to [`FIRST_PARTY_CLOUD_ORIGIN`] (`https://api.decapodlabs.ai`); fresh
+/// Cloud repositories never fall back to legacy hostnames.
+pub const DEFAULT_CLOUD_ORIGIN: &str = FIRST_PARTY_CLOUD_ORIGIN;
+
+/// Canonical first-party Decapod Cloud web application origin (`#165`).
+pub const FIRST_PARTY_WEBAPP_ORIGIN: &str = "https://decapodlabs.ai";
+
+/// Canonical first-party Decapod Cloud signup and repository activation URL (`#165`).
+pub const CLOUD_SIGNUP_URL: &str = "https://decapodlabs.ai/signup/";
 
 /// Canonical first-party application authentication route path on the custom
 /// origin (`#138`). Existing onboarding calls remain on
@@ -51,7 +54,29 @@ pub const FIRST_PARTY_AUTH_PATH: &str = "/auth";
 /// the custom origin (`#138`).
 pub const FIRST_PARTY_REPO_PATH_PREFIX: &str = "/decapod";
 
-#[cfg(feature = "supabase")]
+/// Build the canonical first-party Decapod Cloud signup/activation URL (`#165`).
+///
+/// When `repository` is a valid `<org>/<repo>` slug whose segments satisfy
+/// canonical identifier validation (no traversal, slashes, query, fragment,
+/// whitespace, or percent-encoding), appends `?repo=<org>%2F<repo>`. Otherwise
+/// returns [`CLOUD_SIGNUP_URL`] (`https://decapodlabs.ai/signup/`).
+pub fn canonical_signup_url(repository: Option<&str>) -> String {
+    let Some(slug) = repository.map(str::trim).filter(|s| !s.is_empty()) else {
+        return CLOUD_SIGNUP_URL.to_owned();
+    };
+    let mut parts = slug.split('/');
+    let (Some(org), Some(repo), None) = (parts.next(), parts.next(), parts.next()) else {
+        return CLOUD_SIGNUP_URL.to_owned();
+    };
+    if validate_canonical_path_segment(org, "invalid repository organization segment").is_ok()
+        && validate_canonical_path_segment(repo, "invalid repository name segment").is_ok()
+    {
+        format!("{CLOUD_SIGNUP_URL}?repo={org}%2F{repo}")
+    } else {
+        CLOUD_SIGNUP_URL.to_owned()
+    }
+}
+
 pub(crate) fn validate_canonical_path_segment(
     segment: &str,
     message: &'static str,
@@ -66,6 +91,300 @@ pub(crate) fn validate_canonical_path_segment(
         return Err(DactylError::adapter(AdapterErrorKind::Protocol, message));
     }
     Ok(())
+}
+
+/// Whether a stable Cloud denial code represents an unactivated or unenrolled
+/// repository/account state that points to [`CLOUD_SIGNUP_URL`] rather than
+/// forcing redundant re-authentication or treating transient outages as signup.
+pub(crate) fn is_unactivated_repository_code(code: &str) -> bool {
+    matches!(
+        code,
+        "signup_required"
+            | "account_setup_required"
+            | "repository_not_activated"
+            | "repository_not_authorized"
+            | "repository_not_approved"
+            | "repository_verification_required"
+            | "unverified_repository"
+            | "organization_verification_required"
+            | "code_host_link_required"
+            | "identity_link_required"
+            | "entitlement_required"
+            | "entitlement_denied"
+            | "payment_required"
+            | "unpaid_subscription"
+            | "paid_seat_required"
+            | "seat_required"
+            | "seat_unassigned"
+            | "organization_seat_required"
+            | "admin_approval_required"
+            | "pending_fulfillment"
+            | "billing_binding_required"
+            | "repository_not_found"
+            | "project_not_found"
+    )
+}
+
+/// Structured enrollment/activation diagnostic produced when a caller holds a
+/// valid origin-scoped human session for Decapod Cloud (`https://api.decapodlabs.ai`)
+/// but the target repository is not yet activated (`#165`).
+///
+/// Always points to the canonical first-party signup route
+/// (`https://decapodlabs.ai/signup/`) and sets `requires_reauthentication` to
+/// `false` so callers preserve their active human session rather than forcing
+/// redundant login. Correlation identifiers are redacted in [`std::fmt::Debug`].
+#[derive(Clone, PartialEq, Eq)]
+pub struct CloudEnrollmentDiagnostic {
+    code: String,
+    signup_url: String,
+    requires_reauthentication: bool,
+    operation_id: Option<String>,
+    request_id: Option<String>,
+}
+
+impl std::fmt::Debug for CloudEnrollmentDiagnostic {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("CloudEnrollmentDiagnostic")
+            .field("code", &self.code)
+            .field("signup_url", &self.signup_url)
+            .field("requires_reauthentication", &self.requires_reauthentication)
+            .field("has_operation_id", &self.operation_id.is_some())
+            .field("has_request_id", &self.request_id.is_some())
+            .finish()
+    }
+}
+
+impl CloudEnrollmentDiagnostic {
+    pub(crate) fn new(
+        code: String,
+        signup_url: String,
+        operation_id: Option<String>,
+        request_id: Option<String>,
+    ) -> Self {
+        Self {
+            code,
+            signup_url,
+            requires_reauthentication: false,
+            operation_id,
+            request_id,
+        }
+    }
+
+    /// Stable allowlisted Cloud activation/enrollment denial code.
+    pub fn code(&self) -> &str {
+        &self.code
+    }
+
+    /// Canonical first-party signup/activation URL (`https://decapodlabs.ai/signup/`
+    /// or `https://decapodlabs.ai/signup/?repo=<org>%2F<repo>`).
+    pub fn signup_url(&self) -> &str {
+        &self.signup_url
+    }
+
+    /// Always `false`: the caller already holds a valid origin-scoped session
+    /// and must not be forced into redundant re-authentication.
+    pub fn requires_reauthentication(&self) -> bool {
+        self.requires_reauthentication
+    }
+
+    /// Retained operation/attempt identifier for read-only reconciliation, when available.
+    pub fn operation_id(&self) -> Option<&str> {
+        self.operation_id.as_deref()
+    }
+
+    /// Bounded server request identifier, when available.
+    pub fn request_id(&self) -> Option<&str> {
+        self.request_id.as_deref()
+    }
+}
+
+/// Summary of an enrolled MFA factor returned by the managed Auth service
+/// (`DecapodLabs/decapod#2042`, `#165`). Factor identifiers are redacted in
+/// [`std::fmt::Debug`].
+#[derive(Clone, PartialEq, Eq)]
+pub struct MfaFactorSummary {
+    id: String,
+    factor_type: String,
+    status: String,
+    friendly_name: Option<String>,
+}
+
+impl std::fmt::Debug for MfaFactorSummary {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MfaFactorSummary")
+            .field("id", &"[redacted]")
+            .field("factor_type", &self.factor_type)
+            .field("status", &self.status)
+            .field("has_friendly_name", &self.friendly_name.is_some())
+            .finish()
+    }
+}
+
+impl MfaFactorSummary {
+    #[cfg(feature = "supabase")]
+    pub(crate) fn new(
+        id: String,
+        factor_type: String,
+        status: String,
+        friendly_name: Option<String>,
+    ) -> Self {
+        Self {
+            id,
+            factor_type,
+            status,
+            friendly_name,
+        }
+    }
+
+    pub fn factor_id(&self) -> &str {
+        &self.id
+    }
+
+    pub fn factor_type(&self) -> &str {
+        &self.factor_type
+    }
+
+    pub fn status(&self) -> &str {
+        &self.status
+    }
+
+    pub fn friendly_name(&self) -> Option<&str> {
+        self.friendly_name.as_deref()
+    }
+}
+
+/// Newly enrolled TOTP MFA factor material returned by the managed Auth service
+/// (`DecapodLabs/decapod#2042`, `#165`).
+///
+/// The TOTP setup key (`secret`), `otpauth://` URI (`uri`), QR payload, and
+/// factor identifier are strictly redacted in [`std::fmt::Debug`] so MFA
+/// secrets never enter terminal transcripts, logs, or connector diagnostics.
+#[derive(Clone, PartialEq, Eq)]
+pub struct MfaTotpEnrollment {
+    id: String,
+    factor_type: String,
+    friendly_name: Option<String>,
+    secret: String,
+    uri: String,
+    qr_code: Option<String>,
+}
+
+impl std::fmt::Debug for MfaTotpEnrollment {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MfaTotpEnrollment")
+            .field("id", &"[redacted]")
+            .field("factor_type", &self.factor_type)
+            .field("has_friendly_name", &self.friendly_name.is_some())
+            .field("secret", &"[redacted]")
+            .field("uri", &"[redacted]")
+            .field("has_qr_code", &self.qr_code.is_some())
+            .finish()
+    }
+}
+
+impl MfaTotpEnrollment {
+    #[cfg(feature = "supabase")]
+    pub(crate) fn new(
+        id: String,
+        factor_type: String,
+        friendly_name: Option<String>,
+        secret: String,
+        uri: String,
+        qr_code: Option<String>,
+    ) -> Self {
+        Self {
+            id,
+            factor_type,
+            friendly_name,
+            secret,
+            uri,
+            qr_code,
+        }
+    }
+
+    pub fn factor_id(&self) -> &str {
+        &self.id
+    }
+
+    pub fn factor_type(&self) -> &str {
+        &self.factor_type
+    }
+
+    pub fn friendly_name(&self) -> Option<&str> {
+        self.friendly_name.as_deref()
+    }
+
+    /// TOTP setup key for private first-party enrollment UI only. Never log or print.
+    pub fn secret(&self) -> &str {
+        &self.secret
+    }
+
+    /// `otpauth://` provisioning URI for private first-party enrollment UI only. Never log or print.
+    pub fn uri(&self) -> &str {
+        &self.uri
+    }
+
+    /// Optional QR payload for private first-party enrollment UI only. Never log or print.
+    pub fn qr_code(&self) -> Option<&str> {
+        self.qr_code.as_deref()
+    }
+}
+
+/// One-time MFA challenge issued for an enrolled factor (`DecapodLabs/decapod#2042`, `#165`).
+///
+/// Challenge and factor identifiers are redacted in [`std::fmt::Debug`]. On a
+/// rejected or expired verification code, callers must explicitly request a
+/// fresh challenge rather than reusing or blindly replaying a consumed one.
+#[derive(Clone, PartialEq, Eq)]
+pub struct MfaChallenge {
+    id: String,
+    factor_id: String,
+    factor_type: Option<String>,
+    expires_at: Option<u64>,
+}
+
+impl std::fmt::Debug for MfaChallenge {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("MfaChallenge")
+            .field("id", &"[redacted]")
+            .field("factor_id", &"[redacted]")
+            .field("factor_type", &self.factor_type)
+            .field("expires_at", &self.expires_at)
+            .finish()
+    }
+}
+
+impl MfaChallenge {
+    #[cfg(feature = "supabase")]
+    pub(crate) fn new(
+        id: String,
+        factor_id: String,
+        factor_type: Option<String>,
+        expires_at: Option<u64>,
+    ) -> Self {
+        Self {
+            id,
+            factor_id,
+            factor_type,
+            expires_at,
+        }
+    }
+
+    pub fn challenge_id(&self) -> &str {
+        &self.id
+    }
+
+    pub fn factor_id(&self) -> &str {
+        &self.factor_id
+    }
+
+    pub fn factor_type(&self) -> Option<&str> {
+        self.factor_type.as_deref()
+    }
+
+    pub fn expires_at(&self) -> Option<u64> {
+        self.expires_at
+    }
 }
 
 pub(crate) fn validate_provenance_token(
@@ -849,6 +1168,7 @@ pub struct CloudResponseMetadata {
     cloud_headers: Vec<(String, String)>,
     provenance: Option<EffectProvenance>,
     recovery: Option<CloudRecoveryFacts>,
+    operation_id: Option<String>,
 }
 
 impl std::fmt::Debug for CloudResponseMetadata {
@@ -861,6 +1181,7 @@ impl std::fmt::Debug for CloudResponseMetadata {
             .field("cloud_header_count", &self.cloud_headers.len())
             .field("provenance", &self.provenance)
             .field("recovery", &self.recovery)
+            .field("has_operation_id", &self.operation_id.is_some())
             .finish()
     }
 }
@@ -915,6 +1236,20 @@ impl CloudResponseMetadata {
         self.recovery.as_ref()
     }
 
+    /// Retained operation/attempt identifier from validated provenance,
+    /// `Decapod-Cloud-Operation-Id` / `Decapod-Cloud-Attempt-Id` headers, JSON
+    /// `operation_id`, or `error.recovery.attempt_ref`, for read-only
+    /// reconciliation (`#165`).
+    pub fn operation_id(&self) -> Option<&str> {
+        self.provenance
+            .as_ref()
+            .and_then(|p| p.attempt_id())
+            .or(self.operation_id.as_deref())
+            .or_else(|| self.cloud_header("decapod-cloud-operation-id"))
+            .or_else(|| self.cloud_header("decapod-cloud-attempt-id"))
+            .or_else(|| self.recovery.as_ref().and_then(|r| r.attempt_ref()))
+    }
+
     #[cfg(feature = "supabase")]
     pub(crate) fn set_dpop_nonce(&mut self, nonce: String) {
         self.dpop_nonce = Some(nonce);
@@ -947,6 +1282,11 @@ impl CloudResponseMetadata {
     #[cfg(feature = "supabase")]
     pub(crate) fn set_recovery(&mut self, recovery: CloudRecoveryFacts) {
         self.recovery = Some(recovery);
+    }
+
+    #[cfg(feature = "supabase")]
+    pub(crate) fn set_operation_id(&mut self, operation_id: String) {
+        self.operation_id = Some(operation_id);
     }
 }
 
@@ -1252,8 +1592,10 @@ impl LogicalTarget {
         }
     }
 
-    /// Select the built-in cloud deployment origin without reading ambient
-    /// process environment variables.
+    /// Select the built-in first-party cloud deployment origin
+    /// ([`DEFAULT_CLOUD_ORIGIN`] = `https://api.decapodlabs.ai`) without
+    /// reading ambient process environment variables or falling back to legacy
+    /// hostnames (`#165`).
     pub fn cloud() -> Self {
         Self {
             inner: TargetKind::Cloud {
@@ -1262,9 +1604,9 @@ impl LogicalTarget {
         }
     }
 
-    /// Select the staged first-party custom HTTPS cloud origin
-    /// ([`FIRST_PARTY_CLOUD_ORIGIN`]) without altering [`DEFAULT_CLOUD_ORIGIN`]
-    /// or reading ambient process environment variables.
+    /// Select the first-party custom HTTPS cloud origin
+    /// ([`FIRST_PARTY_CLOUD_ORIGIN`]) without reading ambient process
+    /// environment variables.
     pub fn first_party_cloud() -> Self {
         Self::cloud_with_origin(FIRST_PARTY_CLOUD_ORIGIN)
     }
@@ -1534,6 +1876,25 @@ impl LogicalConnector {
             }
             #[cfg(feature = "supabase")]
             ConnectorKind::Cloud(connector) => connector.canonical_repository_url(org, repo),
+        }
+    }
+
+    /// Build the canonical first-party signup/activation URL
+    /// (`https://decapodlabs.ai/signup/?repo=<org>%2F<repo>`) for an
+    /// unactivated Cloud repository (`#165`).
+    ///
+    /// Rejects path traversal, slashes, query strings, fragments, and
+    /// non-identifier characters in `org` or `repo`. Fails closed on local
+    /// SQLite connectors with `AdapterErrorKind::Capability`
+    /// (`cloud_connector_required`).
+    pub fn canonical_signup_url(&self, org: &str, repo: &str) -> Result<String, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (org, repo);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => connector.canonical_signup_url(org, repo),
         }
     }
 
@@ -2448,6 +2809,233 @@ impl LogicalConnector {
                         metadata_out,
                     )
                     .await
+            }
+        }
+    }
+
+    /// List enrolled MFA factors for the authenticated human session
+    /// (`DecapodLabs/decapod#2042`, `#165`). Fails closed on local SQLite.
+    pub fn list_mfa_factors(&self, bearer: &str) -> Result<Vec<MfaFactorSummary>, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = bearer;
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => connector.list_mfa_factors(bearer),
+        }
+    }
+
+    /// Asynchronously list enrolled MFA factors for the authenticated human session.
+    pub async fn list_mfa_factors_async(
+        &self,
+        bearer: &str,
+    ) -> Result<Vec<MfaFactorSummary>, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = bearer;
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => connector.list_mfa_factors_async(bearer).await,
+        }
+    }
+
+    /// Enroll a new TOTP MFA factor for the authenticated human session
+    /// (`DecapodLabs/decapod#2042`, `#165`). Keeps setup secrets out of
+    /// connector diagnostics. Fails closed on local SQLite.
+    pub fn enroll_mfa_totp(
+        &self,
+        bearer: &str,
+        friendly_name: Option<&str>,
+    ) -> Result<MfaTotpEnrollment, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (bearer, friendly_name);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => connector.enroll_mfa_totp(bearer, friendly_name),
+        }
+    }
+
+    /// Asynchronously enroll a new TOTP MFA factor for the authenticated human session.
+    pub async fn enroll_mfa_totp_async(
+        &self,
+        bearer: &str,
+        friendly_name: Option<&str>,
+    ) -> Result<MfaTotpEnrollment, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (bearer, friendly_name);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => {
+                connector.enroll_mfa_totp_async(bearer, friendly_name).await
+            }
+        }
+    }
+
+    /// Issue a fresh one-time MFA challenge for `factor_id`
+    /// (`DecapodLabs/decapod#2042`, `#165`). Never auto-retried; fails closed
+    /// on local SQLite.
+    pub fn challenge_mfa_factor(
+        &self,
+        factor_id: &str,
+        bearer: &str,
+    ) -> Result<MfaChallenge, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (factor_id, bearer);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => connector.challenge_mfa_factor(factor_id, bearer),
+        }
+    }
+
+    /// Asynchronously issue a fresh one-time MFA challenge for `factor_id`.
+    pub async fn challenge_mfa_factor_async(
+        &self,
+        factor_id: &str,
+        bearer: &str,
+    ) -> Result<MfaChallenge, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (factor_id, bearer);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => {
+                connector
+                    .challenge_mfa_factor_async(factor_id, bearer)
+                    .await
+            }
+        }
+    }
+
+    /// Verify a one-time MFA code against an active challenge, returning the
+    /// refreshed AAL2 [`UserSession`] (`DecapodLabs/decapod#2042`, `#165`).
+    /// Never echoes the code or auto-replays rejected/expired attempts.
+    pub fn verify_mfa_challenge(
+        &self,
+        factor_id: &str,
+        challenge_id: &str,
+        code: &str,
+        bearer: &str,
+    ) -> Result<UserSession, DactylError> {
+        let mut metadata = CloudResponseMetadata::default();
+        self.verify_mfa_challenge_with_metadata(
+            factor_id,
+            challenge_id,
+            code,
+            bearer,
+            &mut metadata,
+        )
+    }
+
+    /// Verify a one-time MFA code while capturing bounded response metadata
+    /// for reconciliation on ambiguous transport faults.
+    pub fn verify_mfa_challenge_with_metadata(
+        &self,
+        factor_id: &str,
+        challenge_id: &str,
+        code: &str,
+        bearer: &str,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<UserSession, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (factor_id, challenge_id, code, bearer, metadata_out);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => connector.verify_mfa_challenge_with_metadata(
+                factor_id,
+                challenge_id,
+                code,
+                bearer,
+                metadata_out,
+            ),
+        }
+    }
+
+    /// Asynchronously verify a one-time MFA code against an active challenge.
+    pub async fn verify_mfa_challenge_async(
+        &self,
+        factor_id: &str,
+        challenge_id: &str,
+        code: &str,
+        bearer: &str,
+    ) -> Result<UserSession, DactylError> {
+        let mut metadata = CloudResponseMetadata::default();
+        self.verify_mfa_challenge_with_metadata_async(
+            factor_id,
+            challenge_id,
+            code,
+            bearer,
+            &mut metadata,
+        )
+        .await
+    }
+
+    /// Asynchronously verify a one-time MFA code while capturing bounded
+    /// response metadata for reconciliation.
+    pub async fn verify_mfa_challenge_with_metadata_async(
+        &self,
+        factor_id: &str,
+        challenge_id: &str,
+        code: &str,
+        bearer: &str,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<UserSession, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (factor_id, challenge_id, code, bearer, metadata_out);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => {
+                connector
+                    .verify_mfa_challenge_with_metadata_async(
+                        factor_id,
+                        challenge_id,
+                        code,
+                        bearer,
+                        metadata_out,
+                    )
+                    .await
+            }
+        }
+    }
+
+    /// Unenroll a superseded or abandoned MFA factor (`DecapodLabs/decapod#2042`, `#165`).
+    pub fn unenroll_mfa_factor(&self, factor_id: &str, bearer: &str) -> Result<(), DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (factor_id, bearer);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => connector.unenroll_mfa_factor(factor_id, bearer),
+        }
+    }
+
+    /// Asynchronously unenroll a superseded or abandoned MFA factor.
+    pub async fn unenroll_mfa_factor_async(
+        &self,
+        factor_id: &str,
+        bearer: &str,
+    ) -> Result<(), DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (factor_id, bearer);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => {
+                connector.unenroll_mfa_factor_async(factor_id, bearer).await
             }
         }
     }
