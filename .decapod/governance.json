@@ -268,6 +268,11 @@
       "id": "dactyl-026-projection-.manifest.json",
       "summary": "Refresh the spec projection against the reconciled inventory",
       "input_digest": "sha256:6f22de827c8faa37f9912915157189d7fa1cf6e02a4d12afcbde77c84797ec86"
+    },
+    {
+      "id": "dactyl-026-inventory-review",
+      "summary": "Bind the reviews to the reconciled accepted source inventory",
+      "input_digest": "sha256:0fbcef4e283b364b956575aec53457d083bd0b2b6f9cf0905b3ac8e6884005cf"
     }
   ],
   "intents": {
@@ -313,33 +318,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Record the shared status-aware error boundary and the exact public error code.",
+          "reason": "Record the shared status-aware error boundary and exact public error code.",
           "reviewed_code_fingerprint": "d912a81f19f4f085b5cbd98aa68053fa7168fb5a77c62198917b85e1199f19ec",
-          "reviewed_diff_fingerprint": "7e0655888212ed5028f884c4084a99ff2175c16a97b531634b6622846decbb64",
+          "reviewed_diff_fingerprint": "8f01acb6ca85a29c9b72062100f3feb5faca1d5291622593e0c2a5ad0df1bd4e",
           "spec_material_hash": "711133eaded018700e0a3c1d6ec5f3511e8376e3f7b4051ec004680a5741d4f1"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Record the shared status-aware error boundary and the exact public error code.",
+          "reason": "Record the shared status-aware error boundary and exact public error code.",
           "reviewed_code_fingerprint": "d912a81f19f4f085b5cbd98aa68053fa7168fb5a77c62198917b85e1199f19ec",
-          "reviewed_diff_fingerprint": "7e0655888212ed5028f884c4084a99ff2175c16a97b531634b6622846decbb64",
+          "reviewed_diff_fingerprint": "8f01acb6ca85a29c9b72062100f3feb5faca1d5291622593e0c2a5ad0df1bd4e",
           "spec_material_hash": "c6bcba7ad93f6ecd9715358d340dcae1c668ed3c0c637c6c891427415506351c"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "The transport change preserves authentication, payload custody, retry behavior and deployment authority.",
+          "reason": "The existing transport security and operations contracts apply to the same accepted proof sources.",
           "reviewed_code_fingerprint": "d912a81f19f4f085b5cbd98aa68053fa7168fb5a77c62198917b85e1199f19ec",
-          "reviewed_diff_fingerprint": "7e0655888212ed5028f884c4084a99ff2175c16a97b531634b6622846decbb64",
+          "reviewed_diff_fingerprint": "8f01acb6ca85a29c9b72062100f3feb5faca1d5291622593e0c2a5ad0df1bd4e",
           "spec_material_hash": "01abedc0acdfa910e504799e7dcc10b6fed344bd8a808dfc8a30bd62f22a6ceb"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "The transport change preserves authentication, payload custody, retry behavior and deployment authority.",
+          "reason": "The existing transport security and operations contracts apply to the same accepted proof sources.",
           "reviewed_code_fingerprint": "d912a81f19f4f085b5cbd98aa68053fa7168fb5a77c62198917b85e1199f19ec",
-          "reviewed_diff_fingerprint": "7e0655888212ed5028f884c4084a99ff2175c16a97b531634b6622846decbb64",
+          "reviewed_diff_fingerprint": "8f01acb6ca85a29c9b72062100f3feb5faca1d5291622593e0c2a5ad0df1bd4e",
           "spec_material_hash": "a3e67a7704407835bd53e8c17485ef14396561753fe92f1348a725c8957afb0a"
         }
       ],
@@ -351,7 +356,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796816491Z"
+      "updated_at": "1796866547Z"
     },
     "trajectory": {
       "active_boundaries": [
