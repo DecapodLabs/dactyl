@@ -1,5 +1,18 @@
 # Interfaces
 
+## First-party default origin, enrollment diagnostic, operation-ID retention, and MFA transport surfaces (issue #165)
+
+- **Default origin & signup exports (`src/connector.rs`, `src/lib.rs`)**: `DEFAULT_CLOUD_ORIGIN` is now `"https://api.decapodlabs.ai"` (`FIRST_PARTY_CLOUD_ORIGIN`). Unconditionally exports `FIRST_PARTY_WEBAPP_ORIGIN` (`"https://decapodlabs.ai"`), `CLOUD_SIGNUP_URL` (`"https://decapodlabs.ai/signup/"`), `canonical_signup_url(repository: Option<&str>) -> String`, and `CloudEnrollmentDiagnostic` (`code()`, `signup_url()`, `requires_reauthentication()`, `operation_id()`, `request_id()`, with correlation IDs redacted in `Debug`). Both `CloudConnector` and `LogicalConnector` expose `canonical_signup_url(&self, org: &str, repo: &str) -> Result<String, DactylError>` (failing closed with `cloud_connector_required` on local SQLite and `Protocol` on invalid segments).
+- **Disposition & metadata extensions (`src/error.rs`, `src/connector.rs`)**: Adds `CloudResponseMetadata::operation_id(&self) -> Option<&str>`, `OperationalDisposition::operation_id(&self) -> Option<&str>`, `OperationalDisposition::enrollment_diagnostic(&self, repository: Option<&str>) -> Option<CloudEnrollmentDiagnostic>`, and `DactylError::enrollment_diagnostic(&self, repository: Option<&str>) -> Option<CloudEnrollmentDiagnostic>`.
+- **MFA factor transport & redacted types (`src/connector.rs`, `src/cloud.rs`, `src/lib.rs`)**: Unconditionally exports `MfaFactorSummary`, `MfaTotpEnrollment`, and `MfaChallenge` (redacting `id`, `factor_id`, `secret`, `uri`, and `qr_code` in `Debug`). Adds sync/async `list_mfa_factors*`, `enroll_mfa_totp*`, `challenge_mfa_factor*`, `verify_mfa_challenge*` (including `*_with_metadata*`), and `unenroll_mfa_factor*` on `CloudConnector` and `LogicalConnector` (local SQLite fails closed with `AdapterErrorKind::Capability` / `cloud_connector_required`).
+- **Allowlisted `#165` / `#2042` Cloud & MFA wire codes (`src/http_pool.rs`)**:
+  - `AdapterErrorKind::Authentication`: `mfa_verification_failed`, `mfa_verification_rejected`, `invalid_mfa_code`, `mfa_challenge_expired`.
+  - `AdapterErrorKind::Authorization`: `insufficient_aal`, `repository_not_activated`, `workspace_custody_denied`.
+  - `AdapterErrorKind::Conflict`: `mfa_factor_name_conflict`, `mfa_verified_factor_exists`, `proof_acceptance_exclusive_conflict`.
+  - `AdapterErrorKind::NotFound`: `mfa_factor_not_found`.
+  - `AdapterErrorKind::Capability`: `mfa_totp_enroll_disabled`, `mfa_totp_verify_disabled`.
+  - `AdapterErrorKind::Quota`: `too_many_enrolled_mfa_factors`.
+
 ## Relation, adjacency, and opaque resource-reference transport contract (issues #166, #168, #177)
 
 - **Zero public API expansion (`src/lib.rs`, `src/contract.rs`, `docs/relation-and-reference-transport.md`)**: Preserves existing `StorageContext`, `Operation::{read, write, schema}`, `Connection::{read, visit_rows, atomic, atomic_with_attempt, inspect_snapshot, append_action_receipt, reconcile_action_receipt, stream_action_receipts}`, `ResourceBudget`, `OperationalDisposition`, and `CloudConnector` signatures across all 8 Cargo feature combinations and Rust `1.85` MSRV without adding `graph.*` or `evidence.*` surfaces.
@@ -416,8 +429,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
+- Repository signal fingerprint: `631c2632154564c5d6333ea3721475f341beae99f4554aba919d77e43ff17199`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (40 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
