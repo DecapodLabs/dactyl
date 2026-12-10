@@ -258,6 +258,11 @@
       "id": "dactyl-occupation-review",
       "summary": "docs(governance): bind resource conflict evidence and reviews",
       "input_digest": "sha256:fdbe28a81cdc2cc803ef95a3ae719e22d5a3daf750508408475b417d0bd647e1"
+    },
+    {
+      "id": "dactyl-026-release-inventory",
+      "summary": "Refresh the accepted 0.26.0 release inventory",
+      "input_digest": "sha256:5eb01741e471d02e9f3f0e5b70b685ae12f6ef4a62775cf6d027e1edc099e933"
     }
   ],
   "intents": {
