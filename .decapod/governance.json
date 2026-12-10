@@ -163,7 +163,7 @@
     "dpop-retry-no-bearer-downgrade": {
       "statement": "DPoP-authenticated requests never downgrade to plain Bearer during bounded read retries or 401 DPoP-Nonce challenge retries, and remote device_proof_required, unsupported_request_proof, and invalid_request_binding codes survive redaction with exact typed error classifications while credentialless bootstrap/discovery/auth flows and local SQLite remain unaffected.",
       "falsifier": "A DPoP read or nonce retry sends an unsigned Bearer request when the signer switches to RequestProof::bearer(), remote device_proof_required is dropped by the allowlist, or bootstrap discovery/login or local SQLite requires a DPoP signer.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "tests/first_party_dpop_167.rs"
       ]
@@ -171,7 +171,7 @@
     "first-party-dpop-fail-closed": {
       "statement": "Protected requests targeting FIRST_PARTY_CLOUD_ORIGIN (https://api.decapodlabs.ai) or explicit strict_request_proof configurations fail closed at local preflight with device_proof_required (MutationOutcome::NotAttempted, zero HTTP traffic) when no RequestProofSigner is configured or the signer returns RequestProof::bearer(), across data RPC, raw Supabase HTTP, control RPC, operation reconciliation, action receipts, authenticated account operations, and logout.",
       "falsifier": "Any protected request on FIRST_PARTY_CLOUD_ORIGIN or strict_request_proof dispatches HTTP traffic without a DPoP proof header or downgrades to plain Authorization: Bearer.",
-      "status": "open",
+      "status": "supported",
       "proof_refs": [
         "tests/first_party_dpop_167.rs"
       ]
@@ -182,6 +182,11 @@
       "id": "chk-00-gov-init",
       "summary": "chore(governance): initialize #167 plan, claims, and trajectory",
       "input_digest": "sha256:b707356e86162efb9bf4a22544f94f6059f41d20e06b435c9e8d6b04e7314068"
+    },
+    {
+      "id": "chk-final-gov",
+      "summary": "chore(governance): record supported claims, trajectory evidence, and spec reviews for #167",
+      "input_digest": "sha256:e3adeb38fd1e9ca29a4057ae95c2429bc4fd5b10b211a1c40f198479d08f45e2"
     }
   ],
   "intents": {
@@ -222,6 +227,40 @@
         "cargo test --test first_party_dpop_167"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with first-party strict request-proof routing, retry anti-downgrade guard, and remote device_proof_required allowlist for #167.",
+          "reviewed_code_fingerprint": "5825858d477b7d022ac7da063d13085b98234a408bbd06979c4280f9bacc19cc",
+          "reviewed_diff_fingerprint": "0b13f5c12af033f64c8cb67189408eb57a2d609b923169e40ab165cccbcb3ec8",
+          "spec_material_hash": "cdadc4f9931d6871a85234fdcca240ec4db28c0e526f4214b5515cf8c213d245"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with additive with_strict_request_proof / requires_request_proof APIs and remote device_proof_required allowlist for #167.",
+          "reviewed_code_fingerprint": "5825858d477b7d022ac7da063d13085b98234a408bbd06979c4280f9bacc19cc",
+          "reviewed_diff_fingerprint": "0b13f5c12af033f64c8cb67189408eb57a2d609b923169e40ab165cccbcb3ec8",
+          "spec_material_hash": "e48b3436b1f6a3e64329fb082371486799263ae67e29384ac94dccdd6f5ff4da"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Runtime operational runbooks, release-please procedures, capacity budgets, and local SQLite maintenance operations did not change for #167; only generated attestation refreshed.",
+          "reviewed_code_fingerprint": "5825858d477b7d022ac7da063d13085b98234a408bbd06979c4280f9bacc19cc",
+          "reviewed_diff_fingerprint": "0b13f5c12af033f64c8cb67189408eb57a2d609b923169e40ab165cccbcb3ec8",
+          "spec_material_hash": "610dfb424ba68ce8f839806e473bddec6b75882dfcaceaacb35929ba0f3f57ff"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md with fail-closed first-party DPoP preflight boundary, retry anti-downgrade invariant, and offline proof scope limits for #167.",
+          "reviewed_code_fingerprint": "5825858d477b7d022ac7da063d13085b98234a408bbd06979c4280f9bacc19cc",
+          "reviewed_diff_fingerprint": "0b13f5c12af033f64c8cb67189408eb57a2d609b923169e40ab165cccbcb3ec8",
+          "spec_material_hash": "9c2e1066f3ee0e9dfc3575333a0e01f3b356eff0b0afede590a523379a25a481"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Enforce fail-closed payload-bound DPoP proof on protected first-party requests (#167)",
@@ -230,14 +269,31 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796925842Z"
+      "updated_at": "1796925856Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:21b56dbf3db4c3a8fe5e6d4d2d36fafac4f7654e75e618c1c51c473233aa814d",
-      "checks": [],
+      "artifact_hash": "sha256:d8f0476df4034d2bcac2764c77da0864c11a814cb772ced003185d44ace7c56c",
+      "checks": [
+        {
+          "name": "cargo-clippy-all-targets-all-features",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt-check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-first-party-dpop-167",
+          "status": "passed"
+        },
+        {
+          "name": "tools-proof-rust-contract",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -259,10 +315,17 @@
             "intent_id": "intent:change_01M9GJ0PDHR7JV2KDGAXG3R9RV",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01M9GJ0PE6TMC3HB2MD777VX76",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01M9GJ0PDHR7JV2KDGAXG3R9RV",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01M9GJ0PE6TMC3HB2MD777VX76": {
@@ -289,6 +352,33 @@
                 "validation_findings": [
                   "Issue #168 Dactyl crate work was already merged in PR #187 (v0.26.0); pivoted to #167 to close remaining fail-closed first-party DPoP preflight, retry no-downgrade, and remote device_proof_required allowlist gaps. Live hosted Propodus enforcement and released Decapod CLI/RPC consumer execution remain outside offline unit/loopback fixture proof."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/connector.rs",
+                  "src/supabase_rpc.rs",
+                  "src/adapter/supabase.rs",
+                  "src/cloud.rs",
+                  "src/http_pool.rs",
+                  "tests/first_party_dpop_167.rs",
+                  ".decapod/managed/specs/SECURITY.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  "Full containerized native-Linux tools/proof/check.py (18 checks including all 8 feature combinations, fmt, clippy, MSRV 1.85.0, clean-consumer, registry-control-0.17.0, package) plus tests/first_party_dpop_167.rs."
+                ],
+                "proof_refs": [
+                  "cargo-fmt-check",
+                  "cargo-clippy-all-targets-all-features",
+                  "cargo-test-first-party-dpop-167",
+                  "tools-proof-rust-contract"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -296,7 +386,9 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
+      "evidence": [
+        "Full containerized native-Linux tools/proof/check.py (18 checks including all 8 feature combinations, fmt, clippy, MSRV 1.85.0, clean-consumer, registry-control-0.17.0, package) plus tests/first_party_dpop_167.rs."
+      ],
       "inspected_files": [
         "docs/relation-and-reference-transport.md",
         "src/adapter/supabase.rs",
@@ -306,7 +398,17 @@
         "src/supabase_rpc.rs"
       ],
       "intent_id": "intent:change_01M9GJ0PDHR7JV2KDGAXG3R9RV",
-      "modified_files": [],
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
+        "src/adapter/supabase.rs",
+        "src/cloud.rs",
+        "src/connector.rs",
+        "src/http_pool.rs",
+        "src/supabase_rpc.rs",
+        "tests/first_party_dpop_167.rs"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
