@@ -10,6 +10,7 @@ pub struct SupabaseRpcConfig {
     publishable_key: String,
     schema: String,
     device_gateway: bool,
+    strict_request_proof: bool,
 }
 impl SupabaseRpcConfig {
     /// Select version 1 and the default `dactyl_api` API schema.
@@ -19,6 +20,7 @@ impl SupabaseRpcConfig {
             publishable_key: publishable_key.into(),
             schema: "dactyl_api".into(),
             device_gateway: false,
+            strict_request_proof: false,
         }
     }
     pub fn with_schema(mut self, schema: impl Into<String>) -> Self {
@@ -34,6 +36,24 @@ impl SupabaseRpcConfig {
     }
     pub fn uses_device_gateway(&self) -> bool {
         self.device_gateway
+    }
+    /// Require a fresh payload-bound `AuthScheme::DPoP` request proof on every
+    /// protected data, control, reconciliation, account, and logout request
+    /// emitted through this configuration (`#167`).
+    ///
+    /// Automatically active for [`crate::FIRST_PARTY_CLOUD_ORIGIN`]
+    /// (`https://api.decapodlabs.ai`); callers may also opt in explicitly on
+    /// staging, private, or loopback test origins.
+    pub fn with_strict_request_proof(mut self) -> Self {
+        self.strict_request_proof = true;
+        self
+    }
+    /// Whether protected requests through this configuration require a fresh
+    /// payload-bound `DPoP` proof and fail closed before network I/O when no
+    /// signer is configured or the signer returns [`crate::RequestProof::bearer`].
+    pub fn requires_request_proof(&self) -> bool {
+        self.strict_request_proof
+            || crate::connector::is_first_party_cloud_origin(&self.project_origin)
     }
     pub fn project_origin(&self) -> &str {
         &self.project_origin
@@ -57,6 +77,7 @@ impl std::fmt::Debug for SupabaseRpcConfig {
             .field("schema", &"[redacted]")
             .field("contract_version", &SUPABASE_RPC_CONTRACT_VERSION)
             .field("device_gateway", &self.device_gateway)
+            .field("strict_request_proof", &self.requires_request_proof())
             .finish()
     }
 }
