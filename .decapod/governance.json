@@ -1,8 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "957b6546195c31d0cd71805584b8a2ae908044b8",
-    "release": "v0.26.0",
+    "accepted_commit": "2f9c22969821623ad7bedae9a32c67242af12dc4",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -126,6 +125,18 @@
         "question": "Which project capability should replace this template claim first?",
         "status": "open"
       },
+      "claim:sqlite-recovery-executor-incompatibility-189": {
+        "falsifier": "Any security.*/trusted.*/POSIX-ACL custody refusal is weakened or bypassed; positive or negative recovery tests silently skip or pass on an incompatible executor; SELinux or stripped-setgid/no-ACL executor incompatibility is not distinguished from product failures; exercised storage semantics are omitted; or full decapod validate / rust-contract fails on an unlabelled Linux executor.",
+        "proof_refs": [
+          "src/adapter/sqlite/recovery.rs",
+          "src/adapter/sqlite/recovery/tests.rs",
+          "tests/sqlite_maintenance.rs",
+          "tools/proof/Containerfile",
+          "tools/proof/check.py"
+        ],
+        "statement": "SQLite dump-reload recovery preserves fail-closed recovery_metadata_unsupported refusal for security.*/trusted.*/unsupported-ACL custody while the Rust recovery harness and tools/proof/check.py explicitly probe and record exercised storage semantics, distinguish executor incompatibility from product failures without silently skipping positive or negative recovery gates, and qualify the full Rust contract on an unlabelled Linux executor.",
+        "status": "open"
+      },
       "plan:38abcbf09e4ca4ad": "Actual hosted qualification remains external to this client-harness PR: no authorized disposable hosted fixture supplied; keep issues 70 and 85 open. Private fixture path requested asynchronously.",
       "plan:fa14b63e5def878c": "Actual hosted execution requires independently provisioned disposable principals and operator authorization",
       "trajectory:0f28ad308b4829ca": "Hosted proof image still installed .136.2, reverting .138.3 entrypoint headers; update independently released controller pin, preserve all14 required checks, rerun exact candidate",
@@ -144,55 +155,69 @@
     }
   },
   "change": {
-    "id": "change_01M9GE9EPDHG16DM262Y38NJA5",
-    "base_commit": "957b6546195c31d0cd71805584b8a2ae908044b8",
+    "id": "pr-165-cloud-origin",
+    "base_commit": "2f9c22969821623ad7bedae9a32c67242af12dc4",
     "target_base": "origin/main"
   },
   "claims": {
-    "sqlite-recovery-executor-incompatibility-189": {
-      "statement": "SQLite dump-reload recovery preserves fail-closed recovery_metadata_unsupported refusal for security.*/trusted.*/unsupported-ACL custody while the Rust recovery harness and tools/proof/check.py explicitly probe and record exercised storage semantics, distinguish executor incompatibility from product failures without silently skipping positive or negative recovery gates, and qualify the full Rust contract on an unlabelled Linux executor.",
-      "falsifier": "Any security.*/trusted.*/POSIX-ACL custody refusal is weakened or bypassed; positive or negative recovery tests silently skip or pass on an incompatible executor; SELinux or stripped-setgid/no-ACL executor incompatibility is not distinguished from product failures; exercised storage semantics are omitted; or full decapod validate / rust-contract fails on an unlabelled Linux executor.",
-      "status": "open",
-      "proof_refs": [
-        "src/adapter/sqlite/recovery.rs",
-        "src/adapter/sqlite/recovery/tests.rs",
-        "tests/sqlite_maintenance.rs",
-        "tools/proof/Containerfile",
-        "tools/proof/check.py"
-      ]
+    "claim-165-first-party-default-origin": {
+      "statement": "DEFAULT_CLOUD_ORIGIN equals https://api.decapodlabs.ai and CloudConnector::discover_with_metadata binds strictly to the selected origin without falling back to legacy hostnames or local SQLite.",
+      "falsifier": "Discovery accepts legacy goyxpcmxetztjlrrcwew.supabase.co on https://api.decapodlabs.ai, follows redirects, or falls back to local SQLite.",
+      "status": "open"
+    },
+    "claim-165-header-json-agreement-and-op-id": {
+      "statement": "Hosted workspace task reads and custody controls preserve typed denials when equivalent HTTP headers and JSON error/provenance agree, fail closed with AdapterErrorKind::Protocol (provenance_conflict) when either disagrees, and retain operation_id/attempt_id for read-only reconciliation.",
+      "falsifier": "Conflicting header and JSON denial codes or operation IDs succeed or silently pick one side, or operation_id is lost on denial/reconciliation.",
+      "status": "open"
+    },
+    "claim-165-mfa-contract-and-redaction": {
+      "statement": "CloudConnector and LogicalConnector expose TOTP MFA factor listing, enrollment, challenge, verify, and unenroll supporting rejected/expired codes, fresh explicit retry challenges, and uncertain post-send verification reconciliation while keeping all TOTP secrets, URIs, QR payloads, OTP codes, and bearer/refresh tokens out of Debug and error diagnostics.",
+      "falsifier": "Any MFA secret, otpauth URI, QR payload, OTP code, or bearer token appears in Debug/Display/error diagnostics, or rejected/expired verification auto-replays.",
+      "status": "open"
+    },
+    "claim-165-unactivated-repo-enrollment-diagnostic": {
+      "statement": "When a caller holds a valid origin-scoped human session for https://api.decapodlabs.ai on an unactivated repository, OperationalDisposition::enrollment_diagnostic returns a structured CloudEnrollmentDiagnostic pointing to https://decapodlabs.ai/signup/ with requires_reauthentication=false, while never emitting enrollment diagnostics for 401 auth errors or transient 429/503 unavailability.",
+      "falsifier": "An unactivated repository forces re-authentication, omits https://decapodlabs.ai/signup/, or a 503/429/401 failure is misclassified as an enrollment diagnostic.",
+      "status": "open"
+    },
+    "claim-165-zero-sqlite-roundtrip": {
+      "statement": "Cloud-backed state reads, writes, custody controls, and stale/foreign/revoked session or unsupported backend rejections complete with zero SQLite files created under the workspace directory.",
+      "falsifier": "Any .sqlite/.db file is created in the workspace during Cloud discovery, enrollment refusal, MFA step-up, auth rejection, or Cloud state read/write round-trips.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
       "id": "chk-00-init-gov",
-      "summary": "chore(governance): initialize #189 plan, claim, and trajectory",
-      "input_digest": "sha256:af3d20f0a6fa26d6b28221e78bf36c3a92389ec70082ccff8a68d2e946fa5d1b"
-    },
-    {
-      "id": "chk-21-final-gov",
-      "summary": "chore(governance): record #189 spec reviews and verification trajectory",
-      "input_digest": "sha256:c47f5fa56342dea153701c361715fae9f3e782595bf4dd4e2a8e96eaf12e20b6"
+      "summary": "chore(governance): initialize #165 plan, trajectory, and claims over origin/main",
+      "input_digest": "sha256:adc165024ae3a9911d62a84700c6bac00210555ba410226f096aee8ff037da5e"
     }
   ],
   "intents": {
-    "intent:change_01M9GE9EPDHG16DM262Y38NJA5": {
+    "intent:run-165-bugs_01m9ggrjq0mzehfx": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
-        "Current claimed task and isolated work branch"
+        "Keep Dactyl a thin transport carrier; never fall back to local SQLite; never leak secrets/TOTP keys/codes/tokens; preserve #183 bounded service transition semantics."
       ],
       "constraints": [
-        "root"
+        "src/connector.rs",
+        "src/error.rs",
+        "src/http_pool.rs",
+        "src/cloud.rs",
+        "src/adapter/supabase.rs",
+        "src/lib.rs",
+        "tests/"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9GE9EPDHG16DM262Y38NJA5",
+      "id": "intent:run-165-bugs_01m9ggrjq0mzehfx",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Distinguish SQLite recovery fixture incompatibility on SELinux executors (#189)",
-      "refined_intent": "Distinguish SQLite recovery fixture incompatibility on SELinux executors (#189)",
+      "raw_intent": "Resolve DecapodLabs/dactyl#165: verify first-party Cloud origin discovery, unactivated-repository enrollment diagnostics pointing to https://decapodlabs.ai/signup/, hosted workspace header/JSON denial agreement and operation_id retention, MFA enrollment/challenge/rejected-code/fresh-retry contract without secret leakage, and zero-SQLite Cloud state round-trips.",
+      "refined_intent": "Cut over DEFAULT_CLOUD_ORIGIN to https://api.decapodlabs.ai, add CLOUD_SIGNUP_URL/canonical_signup_url/CloudEnrollmentDiagnostic, enforce header-vs-JSON denial & operation_id agreement/fail-closed checks, add redacted MFA TOTP factor transport methods and error codes, update Living Specs, and prove end-to-end with unit/integration tests and full decapod validate.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -205,161 +230,88 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Preserve SQLite recovery fail-closed refusal for security-labeled and unsupported ACL/MAC custody, distinguish executor filesystem incompatibility (kernel security labels, stripped setgid, missing POSIX ACL or RENAME_NOREPLACE support) from product failures in both the Rust recovery test harness and reviewed tools/proof/check.py, record exercised storage semantics explicitly, and qualify the full Rust contract on an independently maintained unlabelled Linux executor.",
+      "intent": "Resolve DecapodLabs/dactyl#165: bind DEFAULT_CLOUD_ORIGIN to first-party https://api.decapodlabs.ai without legacy fallback; add canonical https://decapodlabs.ai/signup/ URL and structured CloudEnrollmentDiagnostic for unactivated repositories without forcing re-authentication or converting transient service unavailability into enrollment; enforce header-vs-JSON denial and operation-ID agreement failing closed on disagreement while retaining operation_id for read-only reconciliation; add secret-redacted MFA TOTP enrollment, challenge, verify, rejection, fresh explicit retry, and unenroll transport for DecapodLabs/decapod#2042; and verify hosted workspace custody/read round-trips with zero SQLite fallback.",
       "phases": [],
       "proof_hooks": [
         "decapod validate",
-        "tools/proof/check.py (Apple Container unlabelled Linux ARM64 + negative SELinux Podman executor classification check)"
+        "cargo test --all-features --test cloud_origin_enrollment_165"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architectural boundary or storage engine changes in #189; only internal recovery xattr predicate extraction, test/proof executor-incompatibility classification, and decapod 0.183.0 controller pin refresh.",
-          "reviewed_code_fingerprint": "14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde",
-          "reviewed_diff_fingerprint": "4f4dc02363a1cc4f7bfb7ffce5f3aa58d8ec1478ba7887e2f8156251195bbbd5",
-          "spec_material_hash": "5086a33e477c9388f19dcf7633deceead6946607a0241886212a484728a599ec"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public Rust API, trait, error code, or wire contract changes in #189; recovery_metadata_unsupported remains unchanged.",
-          "reviewed_code_fingerprint": "14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde",
-          "reviewed_diff_fingerprint": "4f4dc02363a1cc4f7bfb7ffce5f3aa58d8ec1478ba7887e2f8156251195bbbd5",
-          "spec_material_hash": "17e30b84a667deceb1704c5b7c6971a510bd59308a733a075e22da8cac53b382"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Updated OPERATIONS.md with disposable Linux recovery filesystem requirements, SELinux/virtiofs incompatibility triage, v0.183.0-debian Containerfile pin, and v0.26.0 reviewed_sources_digest reconciliation.",
-          "reviewed_code_fingerprint": "14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde",
-          "reviewed_diff_fingerprint": "4f4dc02363a1cc4f7bfb7ffce5f3aa58d8ec1478ba7887e2f8156251195bbbd5",
-          "spec_material_hash": "610dfb424ba68ce8f839806e473bddec6b75882dfcaceaacb35929ba0f3f57ff"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Updated SECURITY.md documenting preserved fail-closed MAC/ACL recovery_metadata_unsupported refusal, removal of silent OPNOTSUPP ACL test skips, and unit verification of the attribute refusal predicate.",
-          "reviewed_code_fingerprint": "14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde",
-          "reviewed_diff_fingerprint": "4f4dc02363a1cc4f7bfb7ffce5f3aa58d8ec1478ba7887e2f8156251195bbbd5",
-          "spec_material_hash": "63d8bd5a20be93d276597e7d705d1eb4d8c3e9e066b6a6a07ff540abaab28aee"
-        }
-      ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Distinguish SQLite recovery fixture incompatibility on SELinux executors (#189)",
+      "title": "Verify first-party Cloud origin discovery, enrollment diagnostics, MFA contract, and zero-SQLite state round-trips (#165)",
       "todo_ids": [
-        "bugs_01m9ge0c5t8rt56r"
+        "bugs_01m9ggrjq0mzehfx"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796923867Z"
+      "updated_at": "1796926179Z"
     },
     "trajectory": {
       "active_boundaries": [
-        "Current claimed task and isolated work branch"
+        "Keep Dactyl a thin transport carrier; never fall back to local SQLite; never leak secrets/TOTP keys/codes/tokens; preserve #183 bounded service transition semantics."
       ],
-      "artifact_hash": "sha256:2207cc4210e81b67849ece493fc6f003ec81ad2e36fd8e259bdf0706777c55e4",
-      "checks": [
-        {
-          "name": "apple-container-linux-recovery-24-and-maintenance-5",
-          "status": "passed"
-        },
-        {
-          "name": "host-fmt-clippy-maintenance-trust",
-          "status": "passed"
-        },
-        {
-          "name": "selinux-podman-executor-incompatibility-classification",
-          "status": "passed"
-        }
-      ],
-      "current_phase": "verification",
+      "artifact_hash": "sha256:6ac977e0a3f3ff355cdd06b0126b10feebe79941a1b107f4b8436a7e1973a2c9",
+      "checks": [],
+      "current_phase": "implementation",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9GE9EPDHG16DM262Y38NJA5",
+            "intent_id": "intent:run-165-bugs_01m9ggrjq0mzehfx",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9GE9EPDHG16DM262Y38NJA5",
+            "intent_id": "intent:run-165-bugs_01m9ggrjq0mzehfx",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9GE9EVXQ0HP7M3NPJH8EQFQ",
+            "detail": "trajectory:run-165-bugs_01m9ggrjq0mzehfx",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9GE9EPDHG16DM262Y38NJA5",
+            "intent_id": "intent:run-165-bugs_01m9ggrjq0mzehfx",
             "kind": "trajectory_step_recorded",
             "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01M9GE9EVXQ0HP7M3NPJH8EQFQ",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01M9GE9EPDHG16DM262Y38NJA5",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9GE9EVXQ0HP7M3NPJH8EQFQ": {
+          "run-165-bugs_01m9ggrjq0mzehfx": {
             "evidence_only": true,
-            "id": "branch_01M9GE9EVXQ0HP7M3NPJH8EQFQ",
-            "intent_id": "intent:change_01M9GE9EPDHG16DM262Y38NJA5",
+            "id": "run-165-bugs_01m9ggrjq0mzehfx",
+            "intent_id": "intent:run-165-bugs_01m9ggrjq0mzehfx",
             "steps": [
               {
                 "action": "implementation",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/adapter/sqlite/recovery.rs",
-                  "src/adapter/sqlite/recovery/tests.rs",
-                  "tests/sqlite_maintenance.rs",
-                  "tools/proof/check.py",
-                  "tools/proof/Containerfile",
-                  ".decapod/config.toml",
-                  ".github/workflows/decapod-validate.yml",
-                  ".github/workflows/rust-contract.yml",
-                  "tests/trust_and_egress.rs"
+                  "src/connector.rs",
+                  "src/cloud.rs",
+                  "src/http_pool.rs",
+                  "src/error.rs",
+                  "src/adapter/supabase.rs",
+                  "src/lib.rs",
+                  "tests/cloud_connector.rs",
+                  "tests/logical_connector.rs",
+                  "tests/effect_provenance.rs",
+                  "tests/bounded_service_transitions_183.rs",
+                  ".decapod/config.toml"
                 ],
                 "proof_refs": [],
                 "scope": [
-                  "root"
+                  "src/adapter/supabase.rs",
+                  "src/cloud.rs",
+                  "src/connector.rs",
+                  "src/error.rs",
+                  "src/http_pool.rs",
+                  "src/lib.rs",
+                  "tests/"
                 ],
                 "sequence": 4,
-                "validation_findings": []
-              },
-              {
-                "action": "verification",
-                "custody_event_id": "event:5",
-                "observations": [
-                  "src/adapter/sqlite/recovery.rs",
-                  "src/adapter/sqlite/recovery/tests.rs",
-                  "tests/sqlite_maintenance.rs",
-                  "tools/proof/check.py",
-                  "tools/proof/Containerfile",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  ".decapod/managed/specs/VALIDATION.md",
-                  "Apple Container Linux ARM64 probed all 9 storage semantics true and passed 24/24 adapter::sqlite::recovery::tests and 5/5 tests/sqlite_maintenance.rs; SELinux Podman Fedora 44 classified 16/16 lib recovery and 2/2 maintenance failures as executor_incompatible with 0 product_failed_tests and non-zero exit 101"
-                ],
-                "proof_refs": [
-                  "host-fmt-clippy-maintenance-trust",
-                  "apple-container-linux-recovery-24-and-maintenance-5",
-                  "selinux-podman-executor-incompatibility-classification"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
                 "validation_findings": []
               }
             ]
@@ -367,46 +319,35 @@
         }
       },
       "declared_commands": [],
-      "destination": "pull request",
-      "evidence": [
-        "Apple Container Linux ARM64 probed all 9 storage semantics true and passed 24/24 adapter::sqlite::recovery::tests and 5/5 tests/sqlite_maintenance.rs; SELinux Podman Fedora 44 classified 16/16 lib recovery and 2/2 maintenance failures as executor_incompatible with 0 product_failed_tests and non-zero exit 101"
-      ],
+      "evidence": [],
       "inspected_files": [
         ".decapod/config.toml",
-        ".github/workflows/decapod-validate.yml",
-        ".github/workflows/rust-contract.yml",
-        "src/adapter/sqlite/recovery.rs",
-        "src/adapter/sqlite/recovery/tests.rs",
-        "tests/sqlite_maintenance.rs",
-        "tests/trust_and_egress.rs",
-        "tools/proof/Containerfile",
-        "tools/proof/check.py"
+        "src/adapter/supabase.rs",
+        "src/cloud.rs",
+        "src/connector.rs",
+        "src/error.rs",
+        "src/http_pool.rs",
+        "src/lib.rs",
+        "tests/bounded_service_transitions_183.rs",
+        "tests/cloud_connector.rs",
+        "tests/effect_provenance.rs",
+        "tests/logical_connector.rs"
       ],
-      "intent_id": "intent:change_01M9GE9EPDHG16DM262Y38NJA5",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "src/adapter/sqlite/recovery.rs",
-        "src/adapter/sqlite/recovery/tests.rs",
-        "tests/sqlite_maintenance.rs",
-        "tools/proof/Containerfile",
-        "tools/proof/check.py"
-      ],
-      "next_transitions": [
-        "Implement storage-semantics probe, executor-incompatibility classification, negative custody tests, and Containerfile/config alignment",
-        "Refine plan and declare falsifiable checks",
-        "Verify checkpoints and run full exact-candidate decapod validate on unlabelled Linux ARM64 executor"
-      ],
+      "intent_id": "intent:run-165-bugs_01m9ggrjq0mzehfx",
+      "modified_files": [],
       "repo_scope": [
-        "root"
+        "src/adapter/supabase.rs",
+        "src/cloud.rs",
+        "src/connector.rs",
+        "src/error.rs",
+        "src/http_pool.rs",
+        "src/lib.rs",
+        "tests/"
       ],
-      "run_id": "branch_01M9GE9EVXQ0HP7M3NPJH8EQFQ",
+      "run_id": "run-165-bugs_01m9ggrjq0mzehfx",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bugs_01m9ge0c5t8rt56r",
+      "task_id": "bugs_01m9ggrjq0mzehfx",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
