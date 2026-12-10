@@ -15,11 +15,12 @@ use crate::action_receipt::{
 };
 use crate::budget::{mark_remote_uncertain, ReadRetryPolicy};
 use crate::connector::{
-    validate_canonical_path_segment, validate_dpop_nonce, validate_opaque_credential,
-    AccountOperation, AuthScheme, AuthenticationSecrets, AuthenticationStart,
-    CloudResponseMetadata, EffectProvenance, EffectStatus, ExecutionPhase, ObservationSource,
-    OperationAttempt, ReconciliationObservation, RecoveryActionCategory, RequestProofIntegrity,
-    RequestProofSigner, ScmCredential, UserSession, DEFAULT_CLOUD_ORIGIN, FIRST_PARTY_AUTH_PATH,
+    is_unactivated_repository_code, validate_canonical_path_segment, validate_dpop_nonce,
+    validate_opaque_credential, AccountOperation, AuthScheme, AuthenticationSecrets,
+    AuthenticationStart, CloudResponseMetadata, EffectProvenance, EffectStatus, ExecutionPhase,
+    MfaChallenge, MfaFactorSummary, MfaTotpEnrollment, ObservationSource, OperationAttempt,
+    ReconciliationObservation, RecoveryActionCategory, RequestProofIntegrity, RequestProofSigner,
+    ScmCredential, UserSession, CLOUD_SIGNUP_URL, DEFAULT_CLOUD_ORIGIN, FIRST_PARTY_AUTH_PATH,
     FIRST_PARTY_REPO_PATH_PREFIX,
 };
 use crate::http_pool::{
@@ -423,6 +424,16 @@ impl CloudConnector {
             "{}{FIRST_PARTY_REPO_PATH_PREFIX}/{org}/{repo}",
             origin.as_str().trim_end_matches('/')
         ))
+    }
+
+    /// Build the canonical first-party signup/activation URL
+    /// (`https://decapodlabs.ai/signup/?repo=<org>%2F<repo>`) for an
+    /// unactivated Cloud repository (`#165`).
+    pub fn canonical_signup_url(&self, org: &str, repo: &str) -> Result<String, DactylError> {
+        let _ = validate_origin(self.origin())?;
+        validate_canonical_path_segment(org, "invalid repository organization segment")?;
+        validate_canonical_path_segment(repo, "invalid repository name segment")?;
+        Ok(format!("{CLOUD_SIGNUP_URL}?repo={org}%2F{repo}"))
     }
 
     pub fn route(&self, bearer: Option<String>) -> DatastoreRoute {
@@ -1603,6 +1614,361 @@ impl CloudConnector {
         Ok(())
     }
 
+    /// List enrolled MFA factors for the authenticated human session
+    /// (`DecapodLabs/decapod#2042`, `#165`). Rejects `dpc_at_` device tokens
+    /// locally before dispatch.
+    pub fn list_mfa_factors(&self, bearer: &str) -> Result<Vec<MfaFactorSummary>, DactylError> {
+        let mut metadata = CloudResponseMetadata::default();
+        let response: UserFactorsResponse = request(
+            &self.http_client,
+            self.http_budget,
+            self.origin(),
+            Some(self.config.publishable_key()),
+            "GET",
+            "/auth/v1/user",
+            None,
+            Some(bearer),
+            None,
+            RequestAuthPolicy::human_bearer(),
+            None,
+            None,
+            Some(OperationKind::Read),
+            ObservationSource::DirectResponse,
+            false,
+            true,
+            &mut metadata,
+        )?;
+        finalize_mfa_factor_list(response)
+    }
+
+    /// Asynchronously list enrolled MFA factors for the authenticated human session.
+    pub async fn list_mfa_factors_async(
+        &self,
+        bearer: &str,
+    ) -> Result<Vec<MfaFactorSummary>, DactylError> {
+        let mut metadata = CloudResponseMetadata::default();
+        let response: UserFactorsResponse = request_async(
+            &self.http_client,
+            self.http_budget,
+            self.origin(),
+            Some(self.config.publishable_key()),
+            "GET",
+            "/auth/v1/user",
+            None,
+            Some(bearer),
+            None,
+            RequestAuthPolicy::human_bearer(),
+            None,
+            None,
+            Some(OperationKind::Read),
+            ObservationSource::DirectResponse,
+            false,
+            true,
+            &mut metadata,
+        )
+        .await?;
+        finalize_mfa_factor_list(response)
+    }
+
+    /// Enroll a new TOTP MFA factor for the authenticated human session
+    /// (`DecapodLabs/decapod#2042`, `#165`). Keeps TOTP setup secrets, URIs,
+    /// and QR payloads out of connector diagnostics.
+    pub fn enroll_mfa_totp(
+        &self,
+        bearer: &str,
+        friendly_name: Option<&str>,
+    ) -> Result<MfaTotpEnrollment, DactylError> {
+        let body = mfa_enroll_totp_body(friendly_name)?;
+        let mut metadata = CloudResponseMetadata::default();
+        let response: MfaEnrollResponse = request(
+            &self.http_client,
+            self.http_budget,
+            self.origin(),
+            Some(self.config.publishable_key()),
+            "POST",
+            "/auth/v1/factors",
+            Some(body),
+            Some(bearer),
+            None,
+            RequestAuthPolicy::human_bearer(),
+            None,
+            None,
+            Some(OperationKind::Write),
+            ObservationSource::DirectResponse,
+            true,
+            false,
+            &mut metadata,
+        )?;
+        finalize_mfa_totp_enrollment(response)
+    }
+
+    /// Asynchronously enroll a new TOTP MFA factor for the authenticated human session.
+    pub async fn enroll_mfa_totp_async(
+        &self,
+        bearer: &str,
+        friendly_name: Option<&str>,
+    ) -> Result<MfaTotpEnrollment, DactylError> {
+        let body = mfa_enroll_totp_body(friendly_name)?;
+        let mut metadata = CloudResponseMetadata::default();
+        let response: MfaEnrollResponse = request_async(
+            &self.http_client,
+            self.http_budget,
+            self.origin(),
+            Some(self.config.publishable_key()),
+            "POST",
+            "/auth/v1/factors",
+            Some(body),
+            Some(bearer),
+            None,
+            RequestAuthPolicy::human_bearer(),
+            None,
+            None,
+            Some(OperationKind::Write),
+            ObservationSource::DirectResponse,
+            true,
+            false,
+            &mut metadata,
+        )
+        .await?;
+        finalize_mfa_totp_enrollment(response)
+    }
+
+    /// Issue a fresh one-time MFA challenge for `factor_id`
+    /// (`DecapodLabs/decapod#2042`, `#165`). Never auto-retried; callers
+    /// request a fresh challenge on explicit retry after a rejected or expired code.
+    pub fn challenge_mfa_factor(
+        &self,
+        factor_id: &str,
+        bearer: &str,
+    ) -> Result<MfaChallenge, DactylError> {
+        validate_canonical_path_segment(factor_id, "invalid MFA factor identifier")?;
+        let mut metadata = CloudResponseMetadata::default();
+        let response: MfaChallengeResponse = request(
+            &self.http_client,
+            self.http_budget,
+            self.origin(),
+            Some(self.config.publishable_key()),
+            "POST",
+            &format!("/auth/v1/factors/{factor_id}/challenge"),
+            Some(serde_json::json!({})),
+            Some(bearer),
+            None,
+            RequestAuthPolicy::human_bearer(),
+            None,
+            None,
+            Some(OperationKind::Write),
+            ObservationSource::DirectResponse,
+            true,
+            false,
+            &mut metadata,
+        )?;
+        finalize_mfa_challenge(factor_id, response)
+    }
+
+    /// Asynchronously issue a fresh one-time MFA challenge for `factor_id`.
+    pub async fn challenge_mfa_factor_async(
+        &self,
+        factor_id: &str,
+        bearer: &str,
+    ) -> Result<MfaChallenge, DactylError> {
+        validate_canonical_path_segment(factor_id, "invalid MFA factor identifier")?;
+        let mut metadata = CloudResponseMetadata::default();
+        let response: MfaChallengeResponse = request_async(
+            &self.http_client,
+            self.http_budget,
+            self.origin(),
+            Some(self.config.publishable_key()),
+            "POST",
+            &format!("/auth/v1/factors/{factor_id}/challenge"),
+            Some(serde_json::json!({})),
+            Some(bearer),
+            None,
+            RequestAuthPolicy::human_bearer(),
+            None,
+            None,
+            Some(OperationKind::Write),
+            ObservationSource::DirectResponse,
+            true,
+            false,
+            &mut metadata,
+        )
+        .await?;
+        finalize_mfa_challenge(factor_id, response)
+    }
+
+    /// Verify a one-time MFA code against an active challenge, returning the
+    /// refreshed AAL2 [`UserSession`] (`DecapodLabs/decapod#2042`, `#165`).
+    /// Never echoes the verification code or auto-replays rejected/expired attempts.
+    pub fn verify_mfa_challenge(
+        &self,
+        factor_id: &str,
+        challenge_id: &str,
+        code: &str,
+        bearer: &str,
+    ) -> Result<UserSession, DactylError> {
+        let mut metadata = CloudResponseMetadata::default();
+        self.verify_mfa_challenge_with_metadata(
+            factor_id,
+            challenge_id,
+            code,
+            bearer,
+            &mut metadata,
+        )
+    }
+
+    /// Verify a one-time MFA code while capturing bounded response metadata for
+    /// reconciliation on ambiguous transport faults.
+    pub fn verify_mfa_challenge_with_metadata(
+        &self,
+        factor_id: &str,
+        challenge_id: &str,
+        code: &str,
+        bearer: &str,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<UserSession, DactylError> {
+        validate_canonical_path_segment(factor_id, "invalid MFA factor identifier")?;
+        validate_canonical_path_segment(challenge_id, "invalid MFA challenge identifier")?;
+        validate_mfa_totp_code(code)?;
+        let response: TokenResponse = request(
+            &self.http_client,
+            self.http_budget,
+            self.origin(),
+            Some(self.config.publishable_key()),
+            "POST",
+            &format!("/auth/v1/factors/{factor_id}/verify"),
+            Some(serde_json::json!({
+                "challenge_id": challenge_id,
+                "code": code,
+            })),
+            Some(bearer),
+            None,
+            RequestAuthPolicy::human_bearer(),
+            None,
+            None,
+            Some(OperationKind::Write),
+            ObservationSource::DirectResponse,
+            true,
+            false,
+            metadata_out,
+        )?;
+        finalize_token_response(response)
+    }
+
+    /// Asynchronously verify a one-time MFA code against an active challenge.
+    pub async fn verify_mfa_challenge_async(
+        &self,
+        factor_id: &str,
+        challenge_id: &str,
+        code: &str,
+        bearer: &str,
+    ) -> Result<UserSession, DactylError> {
+        let mut metadata = CloudResponseMetadata::default();
+        self.verify_mfa_challenge_with_metadata_async(
+            factor_id,
+            challenge_id,
+            code,
+            bearer,
+            &mut metadata,
+        )
+        .await
+    }
+
+    /// Asynchronously verify a one-time MFA code while capturing bounded
+    /// response metadata for reconciliation.
+    pub async fn verify_mfa_challenge_with_metadata_async(
+        &self,
+        factor_id: &str,
+        challenge_id: &str,
+        code: &str,
+        bearer: &str,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<UserSession, DactylError> {
+        validate_canonical_path_segment(factor_id, "invalid MFA factor identifier")?;
+        validate_canonical_path_segment(challenge_id, "invalid MFA challenge identifier")?;
+        validate_mfa_totp_code(code)?;
+        let response: TokenResponse = request_async(
+            &self.http_client,
+            self.http_budget,
+            self.origin(),
+            Some(self.config.publishable_key()),
+            "POST",
+            &format!("/auth/v1/factors/{factor_id}/verify"),
+            Some(serde_json::json!({
+                "challenge_id": challenge_id,
+                "code": code,
+            })),
+            Some(bearer),
+            None,
+            RequestAuthPolicy::human_bearer(),
+            None,
+            None,
+            Some(OperationKind::Write),
+            ObservationSource::DirectResponse,
+            true,
+            false,
+            metadata_out,
+        )
+        .await?;
+        finalize_token_response(response)
+    }
+
+    /// Unenroll a superseded or abandoned MFA factor (`DecapodLabs/decapod#2042`, `#165`).
+    pub fn unenroll_mfa_factor(&self, factor_id: &str, bearer: &str) -> Result<(), DactylError> {
+        validate_canonical_path_segment(factor_id, "invalid MFA factor identifier")?;
+        let mut metadata = CloudResponseMetadata::default();
+        let _: serde_json::Value = request(
+            &self.http_client,
+            self.http_budget,
+            self.origin(),
+            Some(self.config.publishable_key()),
+            "DELETE",
+            &format!("/auth/v1/factors/{factor_id}"),
+            None,
+            Some(bearer),
+            None,
+            RequestAuthPolicy::human_bearer(),
+            None,
+            None,
+            Some(OperationKind::Write),
+            ObservationSource::DirectResponse,
+            true,
+            false,
+            &mut metadata,
+        )?;
+        Ok(())
+    }
+
+    /// Asynchronously unenroll a superseded or abandoned MFA factor.
+    pub async fn unenroll_mfa_factor_async(
+        &self,
+        factor_id: &str,
+        bearer: &str,
+    ) -> Result<(), DactylError> {
+        validate_canonical_path_segment(factor_id, "invalid MFA factor identifier")?;
+        let mut metadata = CloudResponseMetadata::default();
+        let _: serde_json::Value = request_async(
+            &self.http_client,
+            self.http_budget,
+            self.origin(),
+            Some(self.config.publishable_key()),
+            "DELETE",
+            &format!("/auth/v1/factors/{factor_id}"),
+            None,
+            Some(bearer),
+            None,
+            RequestAuthPolicy::human_bearer(),
+            None,
+            None,
+            Some(OperationKind::Write),
+            ObservationSource::DirectResponse,
+            true,
+            false,
+            &mut metadata,
+        )
+        .await?;
+        Ok(())
+    }
+
     fn token_request(
         &self,
         grant: &str,
@@ -1866,6 +2232,175 @@ struct TokenResponse {
     expires_in: u64,
     #[serde(default)]
     provider_token: Option<String>,
+}
+
+const MAX_MFA_FACTORS: usize = 64;
+const MAX_MFA_QR_BYTES: usize = 14 * 1024;
+
+#[derive(Deserialize)]
+struct UserFactorsResponse {
+    #[serde(default)]
+    factors: Vec<WireMfaFactor>,
+}
+
+#[derive(Deserialize)]
+struct WireMfaFactor {
+    id: String,
+    #[serde(default, alias = "type")]
+    factor_type: String,
+    status: String,
+    #[serde(default)]
+    friendly_name: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct MfaEnrollResponse {
+    id: String,
+    #[serde(default, alias = "type")]
+    factor_type: String,
+    #[serde(default)]
+    friendly_name: Option<String>,
+    totp: WireMfaTotpMaterial,
+}
+
+#[derive(Deserialize)]
+struct WireMfaTotpMaterial {
+    secret: String,
+    uri: String,
+    #[serde(default)]
+    qr_code: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct MfaChallengeResponse {
+    id: String,
+    #[serde(default, rename = "type", alias = "factor_type")]
+    factor_type: Option<String>,
+    #[serde(default)]
+    expires_at: Option<u64>,
+}
+
+fn validate_mfa_totp_code(code: &str) -> Result<(), DactylError> {
+    if !(6..=12).contains(&code.len()) || !code.bytes().all(|b| b.is_ascii_digit()) {
+        return Err(DactylError::adapter_with_code(
+            AdapterErrorKind::Authentication,
+            "invalid_mfa_code",
+            "local preflight: invalid MFA verification code",
+        ));
+    }
+    Ok(())
+}
+
+fn mfa_enroll_totp_body(friendly_name: Option<&str>) -> Result<serde_json::Value, DactylError> {
+    let mut body = serde_json::json!({ "factor_type": "totp" });
+    if let Some(name) = friendly_name {
+        let trimmed = name.trim();
+        if trimmed.is_empty()
+            || trimmed.len() > 128
+            || !trimmed.bytes().all(|b| (0x20..=0x7E).contains(&b))
+        {
+            return Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Protocol,
+                "invalid_request",
+                "local preflight: invalid MFA factor friendly name",
+            ));
+        }
+        body["friendly_name"] = serde_json::Value::String(trimmed.to_owned());
+    }
+    Ok(body)
+}
+
+fn finalize_mfa_factor_list(
+    response: UserFactorsResponse,
+) -> Result<Vec<MfaFactorSummary>, DactylError> {
+    if response.factors.len() > MAX_MFA_FACTORS {
+        return Err(protocol("MFA factor list exceeded bound"));
+    }
+    let mut out = Vec::with_capacity(response.factors.len());
+    for factor in response.factors {
+        validate_canonical_path_segment(&factor.id, "invalid MFA factor identifier")?;
+        if factor.factor_type.is_empty()
+            || factor.factor_type.len() > 32
+            || !factor
+                .factor_type
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+        {
+            return Err(protocol("invalid MFA factor type"));
+        }
+        if !matches!(factor.status.as_str(), "verified" | "unverified") {
+            return Err(protocol("invalid MFA factor status"));
+        }
+        out.push(MfaFactorSummary::new(
+            factor.id,
+            factor.factor_type,
+            factor.status,
+            factor.friendly_name,
+        ));
+    }
+    Ok(out)
+}
+
+fn finalize_mfa_totp_enrollment(
+    response: MfaEnrollResponse,
+) -> Result<MfaTotpEnrollment, DactylError> {
+    validate_canonical_path_segment(&response.id, "invalid MFA factor identifier")?;
+    let factor_type = if response.factor_type.is_empty() {
+        "totp".to_owned()
+    } else if response.factor_type == "totp" {
+        response.factor_type
+    } else {
+        return Err(protocol("unexpected MFA enrollment factor type"));
+    };
+    if response.totp.secret.is_empty()
+        || response.totp.secret.len() > 256
+        || !response.totp.secret.bytes().all(|b| b.is_ascii_graphic())
+    {
+        return Err(protocol("invalid MFA enrollment secret"));
+    }
+    if response.totp.uri.is_empty()
+        || response.totp.uri.len() > 2048
+        || !response.totp.uri.starts_with("otpauth://")
+        || !response.totp.uri.bytes().all(|b| b.is_ascii_graphic())
+    {
+        return Err(protocol("invalid MFA enrollment provisioning URI"));
+    }
+    if let Some(ref qr) = response.totp.qr_code {
+        if qr.is_empty() || qr.len() > MAX_MFA_QR_BYTES {
+            return Err(protocol("invalid MFA enrollment QR payload"));
+        }
+    }
+    Ok(MfaTotpEnrollment::new(
+        response.id,
+        factor_type,
+        response.friendly_name,
+        response.totp.secret,
+        response.totp.uri,
+        response.totp.qr_code,
+    ))
+}
+
+fn finalize_mfa_challenge(
+    factor_id: &str,
+    response: MfaChallengeResponse,
+) -> Result<MfaChallenge, DactylError> {
+    validate_canonical_path_segment(&response.id, "invalid MFA challenge identifier")?;
+    if let Some(ref kind) = response.factor_type {
+        if kind.is_empty()
+            || kind.len() > 32
+            || !kind
+                .bytes()
+                .all(|b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'_' || b == b'-')
+        {
+            return Err(protocol("invalid MFA challenge factor type"));
+        }
+    }
+    Ok(MfaChallenge::new(
+        response.id,
+        factor_id.to_owned(),
+        response.factor_type,
+        response.expires_at,
+    ))
 }
 
 fn authentication_start_body(
@@ -2456,9 +2991,22 @@ fn handle_cloud_response<T: for<'de> Deserialize<'de>>(
                 return (Err(mark_remote_uncertain(err)), Some(metadata));
             }
         }
-        let kind = error_kind_for_cloud_status_and_code(status_u16, code);
-        let err = if let Some(code) = code {
-            DactylError::adapter_with_code(kind, code, "cloud request was rejected")
+        let effective_code = code.or_else(|| {
+            metadata
+                .provenance()
+                .and_then(|p| p.reason_code())
+                .and_then(allowlisted_cloud_code)
+        });
+        let kind = error_kind_for_cloud_status_and_code(status_u16, effective_code);
+        let err = if let Some(code) = effective_code {
+            let message = if kind != AdapterErrorKind::Authentication
+                && is_unactivated_repository_code(code)
+            {
+                "cloud repository is not activated; complete enrollment at https://decapodlabs.ai/signup/"
+            } else {
+                "cloud request was rejected"
+            };
+            DactylError::adapter_with_code(kind, code, message)
         } else {
             DactylError::adapter(kind, "cloud authentication request was rejected")
         };
