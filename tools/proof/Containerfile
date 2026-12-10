@@ -1,5 +1,5 @@
 # Match the controller to the release-bound repository entrypoints.
-FROM ghcr.io/decapodlabs/decapod:v0.182.1-debian@sha256:e09258c96ff94a65e04dd6f20524dd81ad119c55e146a164fd6922922916e778 AS decapod-release
+FROM ghcr.io/decapodlabs/decapod:v0.183.0-debian@sha256:7609c9e8c4f374abe2564c57edbdabf47fcc0502d319e578b835982a47eb8ed5 AS decapod-release
 FROM rust:1.96.1-bookworm
 RUN apt-get update && apt-get install -y --no-install-recommends libsqlite3-0 python3 pkg-config
 COPY --from=decapod-release /usr/local/bin/decapod /opt/decapod/bin/decapod
