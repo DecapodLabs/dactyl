@@ -1,5 +1,12 @@
 # Security
 
+## First-party origin cutover, header/JSON denial agreement, MFA secret redaction, and zero-SQLite invariants (issue #165)
+
+- **Origin pinning & zero legacy/SQLite fallback (`src/connector.rs`, `src/cloud.rs`, `tests/cloud_origin_enrollment_165.rs`)**: `DEFAULT_CLOUD_ORIGIN` binds directly to `https://api.decapodlabs.ai`. `CloudConnector::discover_with_metadata*` rejects legacy `goyxpcmxetztjlrrcwew.supabase.co` `project_origin` advertisements, refuses HTTP `3xx` redirects, and never creates or falls back to local SQLite files across discovery failures, unactivated repositories, stale/foreign/revoked sessions, or unsupported backends.
+- **Fail-closed header-vs-JSON agreement (`src/http_pool.rs`)**: Any disagreement between `Decapod-Cloud-Error-Code` / `Decapod-Cloud-Reason-Code` headers, JSON `provenance.reason_code`, and non-2xx JSON error envelope codes — or between `Decapod-Cloud-Attempt-Id` / `Decapod-Cloud-Operation-Id` headers and JSON `operation_id` / `provenance.attempt_id` — fails closed with `AdapterErrorKind::Protocol` (`provenance_conflict`) rather than silently trusting one side, while preserving the caller's `operation_id` for read-only reconciliation.
+- **MFA secret custody & anti-replay (`src/connector.rs`, `src/cloud.rs`)**: `MfaTotpEnrollment`, `MfaChallenge`, and `MfaFactorSummary` redact factor IDs, challenge IDs, TOTP setup keys (`secret`), `otpauth://` URIs, and QR payloads in `Debug`. `verify_mfa_challenge*` validates 6–12 ASCII digits locally without echoing invalid codes, rejects `dpc_at_` device tokens locally before dispatch (`RequestAuthPolicy::human_bearer()`), never auto-replays rejected/expired verifications, and marks post-send transport drops `MutationOutcome::Uncertain` (`OperationalAction::Reconcile`) so callers reconcile via `list_mfa_factors*` before retrying with a fresh explicit `challenge_mfa_factor*`.
+- **Non-escalation of transient outages (`src/error.rs`)**: `OperationalDisposition::enrollment_diagnostic` strictly excludes `TransientUnavailable`, `StaleStateRequiresFreshRead`, `UncertainOutcome`, and `AdapterErrorKind::Authentication`, preventing temporary `429`/`503` service transitions or revoked/expired sessions from triggering redundant enrollment or re-authentication loops.
+
 ## Preserved SQLite recovery MAC/ACL refusal and non-skippable negative custody gate (issue #189)
 
 - **Unchanged fail-closed extended-metadata guard (`src/adapter/sqlite/recovery.rs`)**: `is_unsupported_extended_attribute` and `reject_extended_metadata` unconditionally refuse `security.*` (`security.selinux`, `security.capability`, `security.ima`, `security.apparmor`), `trusted.*`, file `system.posix_acl_access`, directory `system.posix_acl_default`, other `system.*` attributes, and `ERANGE` xattr lists with `AdapterErrorKind::Capability` / `"recovery_metadata_unsupported"`. Unrelated `user.*` attributes and unchanged parent directory `system.posix_acl_access` remain permitted.
@@ -241,8 +248,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
+- Repository signal fingerprint: `631c2632154564c5d6333ea3721475f341beae99f4554aba919d77e43ff17199`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (40 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
