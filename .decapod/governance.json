@@ -163,27 +163,44 @@
     "claim-165-first-party-default-origin": {
       "statement": "DEFAULT_CLOUD_ORIGIN equals https://api.decapodlabs.ai and CloudConnector::discover_with_metadata binds strictly to the selected origin without falling back to legacy hostnames or local SQLite.",
       "falsifier": "Discovery accepts legacy goyxpcmxetztjlrrcwew.supabase.co on https://api.decapodlabs.ai, follows redirects, or falls back to local SQLite.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_origin_enrollment_165.rs::cloud_165_suite::first_party_discovery_binds_cleanly_without_legacy_hostname_fallback_or_sqlite",
+        "tests/logical_connector.rs::cloud_and_multi_workspace::staged_first_party_custom_origin_cutover_contract"
+      ]
     },
     "claim-165-header-json-agreement-and-op-id": {
       "statement": "Hosted workspace task reads and custody controls preserve typed denials when equivalent HTTP headers and JSON error/provenance agree, fail closed with AdapterErrorKind::Protocol (provenance_conflict) when either disagrees, and retain operation_id/attempt_id for read-only reconciliation.",
       "falsifier": "Conflicting header and JSON denial codes or operation IDs succeed or silently pick one side, or operation_id is lost on denial/reconciliation.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_origin_enrollment_165.rs::cloud_165_suite::hosted_workspace_task_read_and_custody_control_enforce_header_json_agreement_and_retain_operation_id"
+      ]
     },
     "claim-165-mfa-contract-and-redaction": {
       "statement": "CloudConnector and LogicalConnector expose TOTP MFA factor listing, enrollment, challenge, verify, and unenroll supporting rejected/expired codes, fresh explicit retry challenges, and uncertain post-send verification reconciliation while keeping all TOTP secrets, URIs, QR payloads, OTP codes, and bearer/refresh tokens out of Debug and error diagnostics.",
       "falsifier": "Any MFA secret, otpauth URI, QR payload, OTP code, or bearer token appears in Debug/Display/error diagnostics, or rejected/expired verification auto-replays.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_origin_enrollment_165.rs::cloud_165_suite::mfa_enrollment_challenge_rejected_code_fresh_retry_unenroll_and_redaction_contract"
+      ]
     },
     "claim-165-unactivated-repo-enrollment-diagnostic": {
       "statement": "When a caller holds a valid origin-scoped human session for https://api.decapodlabs.ai on an unactivated repository, OperationalDisposition::enrollment_diagnostic returns a structured CloudEnrollmentDiagnostic pointing to https://decapodlabs.ai/signup/ with requires_reauthentication=false, while never emitting enrollment diagnostics for 401 auth errors or transient 429/503 unavailability.",
       "falsifier": "An unactivated repository forces re-authentication, omits https://decapodlabs.ai/signup/, or a 503/429/401 failure is misclassified as an enrollment diagnostic.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_origin_enrollment_165.rs::cloud_165_suite::unactivated_repository_with_valid_human_session_returns_signup_diagnostic_without_reauth"
+      ]
     },
     "claim-165-zero-sqlite-roundtrip": {
       "statement": "Cloud-backed state reads, writes, custody controls, and stale/foreign/revoked session or unsupported backend rejections complete with zero SQLite files created under the workspace directory.",
       "falsifier": "Any .sqlite/.db file is created in the workspace during Cloud discovery, enrollment refusal, MFA step-up, auth rejection, or Cloud state read/write round-trips.",
-      "status": "open"
+      "status": "supported",
+      "proof_refs": [
+        "tests/cloud_origin_enrollment_165.rs::cloud_165_suite::cloud_state_write_read_claim_complete_roundtrip_and_revoked_session_leave_zero_sqlite",
+        "tests/cloud_origin_enrollment_165.rs::unsupported_cloud_backend_fails_closed_with_zero_sqlite_fallback"
+      ]
     }
   },
   "checkpoints": [
@@ -191,6 +208,11 @@
       "id": "chk-00-init-gov",
       "summary": "chore(governance): initialize #165 plan, trajectory, and claims over origin/main",
       "input_digest": "sha256:adc165024ae3a9911d62a84700c6bac00210555ba410226f096aee8ff037da5e"
+    },
+    {
+      "id": "chk-final-gov",
+      "summary": "chore(governance): record #165 spec reviews, trajectory evidence, and supported claims",
+      "input_digest": "sha256:fe0e753c08e16e657c412b85089262c86d3f4230e0ec34f84abd8f4cfec518c6"
     }
   ],
   "intents": {
@@ -237,6 +259,40 @@
         "cargo test --all-features --test cloud_origin_enrollment_165"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Updated ARCHITECTURE.md with #165 first-party api.decapodlabs.ai default origin cutover, canonical signup routing, header/JSON denial & operation_id agreement checks, and human-bearer MFA transport.",
+          "reviewed_code_fingerprint": "631c2632154564c5d6333ea3721475f341beae99f4554aba919d77e43ff17199",
+          "reviewed_diff_fingerprint": "f326c7010a3865ad286fe96b63ca862d0ee9a7daaf6040cc3cd5c3beba865797",
+          "spec_material_hash": "3d104580512670aab7524f4630def27f074db75dc14787088a581a6fdeae8dd6"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Updated INTERFACES.md with DEFAULT_CLOUD_ORIGIN=https://api.decapodlabs.ai, FIRST_PARTY_WEBAPP_ORIGIN, CLOUD_SIGNUP_URL, canonical_signup_url, CloudEnrollmentDiagnostic, operation_id accessors, MFA factor types/methods, and allowlisted MFA/workspace error codes.",
+          "reviewed_code_fingerprint": "631c2632154564c5d6333ea3721475f341beae99f4554aba919d77e43ff17199",
+          "reviewed_diff_fingerprint": "f326c7010a3865ad286fe96b63ca862d0ee9a7daaf6040cc3cd5c3beba865797",
+          "spec_material_hash": "033bac3ad98309b1d30762a0fced042b1acd8edb3c1e5615a260bf7e9dc862e3"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No SQLite maintenance runbook, registry consumer handoff, SLO, or deployment orchestration changes in #165; only fingerprint attestation refreshed.",
+          "reviewed_code_fingerprint": "631c2632154564c5d6333ea3721475f341beae99f4554aba919d77e43ff17199",
+          "reviewed_diff_fingerprint": "f326c7010a3865ad286fe96b63ca862d0ee9a7daaf6040cc3cd5c3beba865797",
+          "spec_material_hash": "610dfb424ba68ce8f839806e473bddec6b75882dfcaceaacb35929ba0f3f57ff"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Updated SECURITY.md with #165 first-party origin pinning, zero legacy/SQLite fallback, fail-closed header-vs-JSON denial/operation_id agreement, MFA secret/OTP redaction and anti-replay invariants, and non-escalation of transient outages.",
+          "reviewed_code_fingerprint": "631c2632154564c5d6333ea3721475f341beae99f4554aba919d77e43ff17199",
+          "reviewed_diff_fingerprint": "f326c7010a3865ad286fe96b63ca862d0ee9a7daaf6040cc3cd5c3beba865797",
+          "spec_material_hash": "3cc0776e7a1374c4ed4bdb63e13d79cf3c9765a27a411838e0a6dc753ce21896"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Verify first-party Cloud origin discovery, enrollment diagnostics, MFA contract, and zero-SQLite state round-trips (#165)",
@@ -245,15 +301,32 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1796926179Z"
+      "updated_at": "1796926248Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Keep Dactyl a thin transport carrier; never fall back to local SQLite; never leak secrets/TOTP keys/codes/tokens; preserve #183 bounded service transition semantics."
       ],
-      "artifact_hash": "sha256:6ac977e0a3f3ff355cdd06b0126b10feebe79941a1b107f4b8436a7e1973a2c9",
-      "checks": [],
-      "current_phase": "implementation",
+      "artifact_hash": "sha256:9d5533ac5209842753b02dcd7c03d2de6ef9a58a8b8136886e8fc86173de179e",
+      "checks": [
+        {
+          "name": "cargo-clippy-feature-matrix",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-fmt-check",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-cloud-165",
+          "status": "passed"
+        },
+        {
+          "name": "cargo-test-no-default-features",
+          "status": "passed"
+        }
+      ],
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
@@ -274,10 +347,17 @@
             "intent_id": "intent:run-165-bugs_01m9ggrjq0mzehfx",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:run-165-bugs_01m9ggrjq0mzehfx",
+            "event_id": "event:5",
+            "intent_id": "intent:run-165-bugs_01m9ggrjq0mzehfx",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "run-165-bugs_01m9ggrjq0mzehfx": {
@@ -313,13 +393,53 @@
                 ],
                 "sequence": 4,
                 "validation_findings": []
+              },
+              {
+                "action": "verification",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/connector.rs",
+                  "src/error.rs",
+                  "src/http_pool.rs",
+                  "src/cloud.rs",
+                  "src/adapter/supabase.rs",
+                  "src/lib.rs",
+                  "tests/cloud_connector.rs",
+                  "tests/logical_connector.rs",
+                  "tests/transport_fault_reconciliation_143.rs",
+                  "tests/cloud_origin_enrollment_165.rs",
+                  "Live GET https://api.decapodlabs.ai/functions/v1/decapod-onboarding/config returned HTTP 200 with version=1, project_origin=https://api.decapodlabs.ai, schema=dactyl_api (2026-12-10)",
+                  "cargo clippy --all-targets -D warnings passed across all-features, no-default-features, sqlite, supabase, and neon",
+                  "tests/cloud_origin_enrollment_165.rs (2/2 no-default-features, 6/6 all-features) plus cloud_connector (22/22), logical_connector (9/9), effect_provenance, bounded_service_transitions_183 (7/7), operational_disposition_150 (8/8), supabase_rpc (12/12), control_rpc, wire_compatibility (5/5), and transport_fault_reconciliation_143 (4/4) all passed"
+                ],
+                "proof_refs": [
+                  "cargo-fmt-check",
+                  "cargo-clippy-feature-matrix",
+                  "cargo-test-cloud-165",
+                  "cargo-test-no-default-features"
+                ],
+                "scope": [
+                  "src/adapter/supabase.rs",
+                  "src/cloud.rs",
+                  "src/connector.rs",
+                  "src/error.rs",
+                  "src/http_pool.rs",
+                  "src/lib.rs",
+                  "tests/"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
         }
       },
       "declared_commands": [],
-      "evidence": [],
+      "evidence": [
+        "Live GET https://api.decapodlabs.ai/functions/v1/decapod-onboarding/config returned HTTP 200 with version=1, project_origin=https://api.decapodlabs.ai, schema=dactyl_api (2026-12-10)",
+        "cargo clippy --all-targets -D warnings passed across all-features, no-default-features, sqlite, supabase, and neon",
+        "tests/cloud_origin_enrollment_165.rs (2/2 no-default-features, 6/6 all-features) plus cloud_connector (22/22), logical_connector (9/9), effect_provenance, bounded_service_transitions_183 (7/7), operational_disposition_150 (8/8), supabase_rpc (12/12), control_rpc, wire_compatibility (5/5), and transport_fault_reconciliation_143 (4/4) all passed"
+      ],
       "inspected_files": [
         ".decapod/config.toml",
         "src/adapter/supabase.rs",
@@ -334,7 +454,18 @@
         "tests/logical_connector.rs"
       ],
       "intent_id": "intent:run-165-bugs_01m9ggrjq0mzehfx",
-      "modified_files": [],
+      "modified_files": [
+        "src/adapter/supabase.rs",
+        "src/cloud.rs",
+        "src/connector.rs",
+        "src/error.rs",
+        "src/http_pool.rs",
+        "src/lib.rs",
+        "tests/cloud_connector.rs",
+        "tests/cloud_origin_enrollment_165.rs",
+        "tests/logical_connector.rs",
+        "tests/transport_fault_reconciliation_143.rs"
+      ],
       "repo_scope": [
         "src/adapter/supabase.rs",
         "src/cloud.rs",
