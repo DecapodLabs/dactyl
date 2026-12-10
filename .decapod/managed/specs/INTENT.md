@@ -1,5 +1,12 @@
 # Intent
 
+## First-party Cloud origin cutover, unactivated-repository enrollment diagnostics, MFA contract, and zero-SQLite round-trips (issue #165)
+
+- **First-party default Cloud origin cutover (`src/connector.rs`, `src/cloud.rs`)**: Live read-only probe of `GET https://api.decapodlabs.ai/functions/v1/decapod-onboarding/config` (`2026-12-10`, HTTP `200`) now advertises `"version":1,"project_origin":"https://api.decapodlabs.ai","schema":"dactyl_api"`, closing the prior `2026-11-26` origin-mismatch gap. `DEFAULT_CLOUD_ORIGIN` now binds directly to `FIRST_PARTY_CLOUD_ORIGIN` (`"https://api.decapodlabs.ai"`) so fresh `backend = "cloud"` repositories discover `https://api.decapodlabs.ai` consistently with zero fallback to legacy hostnames (`goyxpcmxetztjlrrcwew.supabase.co`) or local SQLite.
+- **Structured unactivated-repository enrollment diagnostics (`src/connector.rs`, `src/error.rs`, `src/cloud.rs`, `src/adapter/supabase.rs`)**: Exports canonical `FIRST_PARTY_WEBAPP_ORIGIN` (`"https://decapodlabs.ai"`), `CLOUD_SIGNUP_URL` (`"https://decapodlabs.ai/signup/"`), `canonical_signup_url`, and `CloudEnrollmentDiagnostic`. When a caller holds a valid origin-scoped human session for `https://api.decapodlabs.ai` on an unactivated repository, `OperationalDisposition::enrollment_diagnostic` and `DactylError::enrollment_diagnostic` return a structured diagnostic pointing to `https://decapodlabs.ai/signup/` (or `?repo=<org>%2F<repo>`) with `requires_reauthentication() == false` so callers preserve active identity/session rather than forcing redundant login, while temporary service unavailability (`429`/`503`/timeout/transport) and `401` authentication failures never convert into enrollment diagnostics.
+- **Hosted workspace denial agreement, fail-closed checks, and `operation_id` retention (`src/http_pool.rs`, `src/cloud.rs`, `src/adapter/supabase.rs`, `tests/cloud_origin_enrollment_165.rs`)**: Preserves typed denials when equivalent HTTP headers (`Decapod-Cloud-Reason-Code`, `Decapod-Cloud-Error-Code`, `Decapod-Cloud-Attempt-Id`, `Decapod-Cloud-Operation-Id`) and JSON error/provenance fields agree, fails closed with `AdapterErrorKind::Protocol` (`provenance_conflict`) when either disagrees, and retains `operation_id` across `CloudResponseMetadata::operation_id()` and `OperationalDisposition::operation_id()` for read-only reconciliation.
+- **MFA enrollment, challenge, rejected-code, fresh-retry, and unenroll transport (`DecapodLabs/decapod#2042`, `src/connector.rs`, `src/cloud.rs`)**: Adds secret-redacted `MfaFactorSummary`, `MfaTotpEnrollment`, `MfaChallenge`, and sync/async factor management methods (`list_mfa_factors*`, `enroll_mfa_totp*`, `challenge_mfa_factor*`, `verify_mfa_challenge*`, `unenroll_mfa_factor*`) plus allowlisted MFA error codes so callers handle first enrollment, rejected/expired codes, fresh explicit retry challenges, superseded factor removal, and uncertain verification reconciliation without exposing TOTP setup keys, URIs, QR payloads, OTP codes, or session tokens in connector diagnostics. Offline loopback tests (`tests/cloud_origin_enrollment_165.rs`) prove zero SQLite artifact creation across discovery, enrollment refusal, MFA step-up, state read/write round-trips, and stale/foreign/revoked session or unsupported-backend rejections; Dactyl remains a transport carrier rather than a governance authority or proof engine.
+
 ## SQLite recovery executor compatibility and custody semantics reporting (issue #189)
 
 - **Preserve fail-closed MAC/ACL custody refusal (`src/adapter/sqlite/recovery.rs`)**: `is_unsupported_extended_attribute` and `reject_extended_metadata` continue refusing `security.*` (including kernel-attached `security.selinux`), `trusted.*`, file `system.posix_acl_access`, directory `system.posix_acl_default`, other `system.*` attributes, and oversized (`ERANGE`) xattr lists with `AdapterErrorKind::Capability` / `"recovery_metadata_unsupported"`. Dactyl never weakens or bypasses extended-metadata refusal to accommodate SELinux-labeled container temporary mounts.
@@ -306,16 +313,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 75 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (25), `tests/` (39), `tools/` (3)
-- Core modules: 17 | Workflows: 4 | Integration targets: 36
+- Tracked significant codebase files: 76 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (25), `tests/` (40), `tools/` (3)
+- Core modules: 17 | Workflows: 4 | Integration targets: 37
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
+- Repository signal fingerprint: `631c2632154564c5d6333ea3721475f341beae99f4554aba919d77e43ff17199`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (40 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
