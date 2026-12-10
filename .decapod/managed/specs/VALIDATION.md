@@ -1,5 +1,11 @@
 # Validation
 
+## Governed Release Please candidate qualification proof (issue #173)
+
+- **Python qualification suite (`tools/release/test_qualify_release_candidate.py`)**: Exercises `tools/release/qualify_release_candidate.py` against temporary Git repositories reproducing `origin/main` (`v0.26.0`, including PR `#188`'s stale `INTERFACES.md: updated` hazard) and synthetic Release Please metadata PRs (`v0.27.0`). Verifies end-to-end `inspect` -> `render-spec-update --apply` -> 1-file checkpointed commits -> `verify-preservation` (`status = "ok"`), zero bypass flags in `plan-commands`, and explicit fail-closed refusals for `NON_METADATA_DIFF`, `MISSING_GENERATED_FILE`, `VERSION_MISMATCH`, `GENERATED_BYTES_MUTATED`, `DISALLOWED_QUALIFICATION_PATH`, `COMMANDS_CONTRACT_CHANGED`, `INHERITED_GOVERNANCE_IDENTITY`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `FINGERPRINT_ONLY_SPECS`, `GENERATED_MARKER_COLLISION`, and `MULTI_FILE_COMMIT`. Compatible with both Python `3.11+` (`tomllib`) and macOS system Python `3.9+`.
+- **Rust release-configuration contract (`tests/release_configuration.rs`)**: Runs unconditionally across all Cargo feature subsets and Rust `1.85.0` MSRV (`7/7` tests), verifying `Cargo.toml`/`Cargo.lock`/`CHANGELOG.md` version synchronization against `CARGO_PKG_VERSION`, `.github/workflows/release.yml` `release_created` publish gating, `.decapod/config.toml` proof-contract digests and `release.yml` `ci_only` declaration, `tools/proof/Containerfile` immutable `@sha256:` pinning, and fail-closed/zero-bypass invariants of `tools/release/qualify_release_candidate.py` and `docs/release-qualification.md`.
+- **Evidence boundary**: Offline local Git, Python, Rust feature-matrix, clippy, fmt, and `decapod validate` proofs pass; live GitHub Release creation, crates.io publication, and maintainer-signed `decapod govern policy consume` receipts for future version bumps remain explicitly external (`unavailable` offline).
+
 ## SQLite recovery executor semantics and incompatibility classification proof (issue #189)
 
 - **Unit & integration recovery harness (`src/adapter/sqlite/recovery.rs`, `src/adapter/sqlite/recovery/tests.rs`, `tests/sqlite_maintenance.rs`)**:
