@@ -5,6 +5,23 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.27.0](https://github.com/DecapodLabs/dactyl/compare/v0.26.0...v0.27.0) (2026-12-11)
+
+
+### Features
+
+* **auth:** detect FIRST_PARTY_CLOUD_ORIGIN and expose strict_request_proof on LogicalConnector ([#167](https://github.com/DecapodLabs/dactyl/issues/167)) ([775c807](https://github.com/DecapodLabs/dactyl/commit/775c807e0f28551c87bdd7cb638a8ecfae12244f))
+* **auth:** enforce fail-closed DPoP proof across first-party account, reconcile, and logout routes ([#167](https://github.com/DecapodLabs/dactyl/issues/167)) ([8dd5be6](https://github.com/DecapodLabs/dactyl/commit/8dd5be6e8b1f9abf4a0dbc8b0196c133fc783c00))
+* **auth:** enforce fail-closed payload-bound DPoP proof on protected first-party requests ([#167](https://github.com/DecapodLabs/dactyl/issues/167)) ([0a345e9](https://github.com/DecapodLabs/dactyl/commit/0a345e9b4d2bc40c4091fdbdda0fe53934a9a7ea))
+* **auth:** enforce strict_request_proof on SupabaseRpcConfig and auto-enable for first-party origin ([#167](https://github.com/DecapodLabs/dactyl/issues/167)) ([ad58e7c](https://github.com/DecapodLabs/dactyl/commit/ad58e7c4a877e9f7e146a418a5dce0b14ab67e08))
+* **auth:** fail closed at preflight on strict/first-party data and control RPC routes ([#167](https://github.com/DecapodLabs/dactyl/issues/167)) ([9a6927d](https://github.com/DecapodLabs/dactyl/commit/9a6927df45fbd1efffe494ab2b04ee02d9f63108))
+* **proof:** probe recovery storage semantics and classify executor incompatibility ([#189](https://github.com/DecapodLabs/dactyl/issues/189)) ([4dfb67e](https://github.com/DecapodLabs/dactyl/commit/4dfb67e5f6c82f04f89952418937e9f2da45e8e4))
+
+
+### Bug Fixes
+
+* **auth:** block Bearer downgrade on DPoP read retry and allowlist remote device_proof_required ([#167](https://github.com/DecapodLabs/dactyl/issues/167)) ([e9d76b7](https://github.com/DecapodLabs/dactyl/commit/e9d76b76f3f00d558e40c51de0eb9a66a24b71aa))
+
 ## [0.26.0](https://github.com/DecapodLabs/dactyl/compare/v0.25.0...v0.26.0) (2026-12-09)
 
 
