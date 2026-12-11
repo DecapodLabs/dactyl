@@ -1129,6 +1129,13 @@ fn re_sign_auth_for_retry(
         observed_nonce,
         integrity,
     )?;
+    if next_dpop.is_none() {
+        return Err(DactylError::adapter_with_code(
+            AdapterErrorKind::Authentication,
+            "device_proof_required",
+            "local preflight: DPoP retry cannot downgrade to Bearer",
+        ));
+    }
     if managed_bearer_proof {
         Ok((auth.0.clone(), next_dpop))
     } else {
@@ -1561,6 +1568,7 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "invalid_request_binding" => Some("invalid_request_binding"),
         "unsupported_request_proof" => Some("unsupported_request_proof"),
         "invalid_binding" => Some("invalid_binding"),
+        "device_proof_required" => Some("device_proof_required"),
         "dpop_proof_required" => Some("dpop_proof_required"),
         "missing_dpop_proof" => Some("missing_dpop_proof"),
         "dpop_replay" => Some("dpop_replay"),
@@ -1796,6 +1804,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "use_dpop_nonce"
         | "invalid_dpop_proof"
         | "invalid_binding"
+        | "device_proof_required"
         | "dpop_proof_required"
         | "missing_dpop_proof"
         | "dpop_replay"

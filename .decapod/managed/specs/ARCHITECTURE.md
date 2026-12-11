@@ -1,5 +1,10 @@
 # Architecture
 
+## First-party strict request-proof routing and retry invariant (issue #167)
+
+- **Origin-bound & opt-in strict proof policy (`src/connector.rs`, `src/supabase_rpc.rs`, `src/adapter/supabase.rs`, `src/cloud.rs`)**: `is_first_party_cloud_origin` (feature-independent, zero HTTP-crate dependency) checks exact `https://api.decapodlabs.ai` (`:443`) origin match. `SupabaseRpcConfig::requires_request_proof()` propagates through `CloudConnector::requires_request_proof()`, `LogicalConnector::requires_request_proof()`, `SupabaseAdapter::open` (`require_dpop_proof` covering both `SupabaseRpc` and raw `DatastoreRoute::supabase` routes on `FIRST_PARTY_CLOUD_ORIGIN`), `call_supabase_control_rpc_with_attempt`, `CloudConnector::account_auth_policy`, and `CloudConnector::protected_auth_policy` (`reconcile_operation*` and `revoke_session*`). Non-first-party origins keep legacy compatibility unless `.with_strict_request_proof()` is explicitly opted in, and unauthenticated discovery/bootstrap/OAuth token flows continue to use `RequestAuthPolicy::none()`.
+- **Retry anti-downgrade & wire qualification (`src/http_pool.rs`, `tests/first_party_dpop_167.rs`)**: `re_sign_auth_for_retry` fails closed with `AdapterErrorKind::Authentication` (`"device_proof_required"`) if a signer returns `RequestProof::bearer()` (`next_dpop.is_none()`) on a bounded transient read retry of a DPoP-authenticated request, while `with_dpop_nonce_retry*` preserves `401 use_dpop_nonce` without sending a Bearer retry. `allowlisted_cloud_code` and `cloud_error_kind_for_code` allowlist remote `"device_proof_required"` (`Authentication`). `tests/first_party_dpop_167.rs` verifies preflight zero-traffic rejection, independent wire-level `decapod_req` v1 (`target_sha256` including exact query bytes and `body_sha256`) validation, fresh `jti` on nonce retry, and credentialless bootstrap/local SQLite compatibility; live hosted Propodus and released Decapod CLI/RPC consumer verification remain external.
+
 ## Read-only SQLite snapshot coherence and portable `#166`/`#168` transport error boundary
 
 - **Deferred read snapshot in `SqliteAdapter::atomic` (`src/adapter/sqlite/mod.rs`)**: When an `atomic()` batch contains only `OperationKind::Read` operations (`!mutates`), `SqliteAdapter::atomic` opens a `BEGIN DEFERRED` transaction guarded by a stack-scoped `ReadSnapshotGuard` whose `Drop` always issues `ROLLBACK`. All read operations in the batch share one `DecodedResultTracker` (`ResourceBudget`) and one MVCC/WAL SQLite snapshot across both `AccessMode::ReadOnly` and `AccessMode::ReadWrite` connections, releasing the snapshot cleanly on success, budget refusal, read-only violation, or unwind without acquiring a write lock.
@@ -351,8 +356,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `14619938b327c43d01e9e138f876f113ce503defa1a2560b6e01eca04e0d9dde`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (39 files), `tools/` (3 files)
+- Repository signal fingerprint: `5825858d477b7d022ac7da063d13085b98234a408bbd06979c4280f9bacc19cc`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (40 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
