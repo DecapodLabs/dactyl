@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.28.0](https://github.com/DecapodLabs/dactyl/compare/v0.27.0...v0.28.0) (2026-12-13)
+
+
+### Features
+
+* **cloud:** add bounded revision-bound observation publication and readback transport ([#193](https://github.com/DecapodLabs/dactyl/issues/193)) ([e1b2e96](https://github.com/DecapodLabs/dactyl/commit/e1b2e96d7029dafe5cec293e0f0905958cf11cdf))
+* **observation:** add revision-bound observation transport, idempotent replay, and independent readback ([#193](https://github.com/DecapodLabs/dactyl/issues/193)) ([59f4ba1](https://github.com/DecapodLabs/dactyl/commit/59f4ba159537543924b2ec0397b8ec0f8405ae63))
+
 ## [0.27.0](https://github.com/DecapodLabs/dactyl/compare/v0.26.0...v0.27.0) (2026-12-11)
 
 
