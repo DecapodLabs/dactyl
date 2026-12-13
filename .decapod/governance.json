@@ -185,6 +185,14 @@
       "proof_refs": [
         "tests/observation_transport_193.rs"
       ]
+    },
+    {
+      "id": "dactyl-193-reconciled-0183",
+      "summary": "Reconcile reviewed_sources_digest for v0.27.0 base with 0.183.0 proof container (#193)",
+      "input_digest": "sha256:62e3f65c3a0b381e7352c515b5638961cb11c90311f6548b77287ceaea506cb3",
+      "proof_refs": [
+        "tests/observation_transport_193.rs"
+      ]
     }
   ],
   "intents": {
@@ -230,7 +238,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #193 zero-dependency preflight core, write-vs-readback separation, and bounded cursor readback.",
           "reviewed_code_fingerprint": "8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c",
-          "reviewed_diff_fingerprint": "b80174f2fa13a905187b34ab0cc04f2164cdb41f28bc44abd816e0286b2502b2",
+          "reviewed_diff_fingerprint": "26c524b74bbdf4981b1d7a6fe1f2ab98400491c9b030292abe720f13534790c6",
           "spec_material_hash": "688960980eca698846df460b0903ffd0a39cfc327427cdce4d43f05f336e2c96"
         },
         {
@@ -238,15 +246,15 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented #193 observation transport public API, CloudConnector methods, and allowlisted wire error codes.",
           "reviewed_code_fingerprint": "8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c",
-          "reviewed_diff_fingerprint": "b80174f2fa13a905187b34ab0cc04f2164cdb41f28bc44abd816e0286b2502b2",
+          "reviewed_diff_fingerprint": "26c524b74bbdf4981b1d7a6fe1f2ab98400491c9b030292abe720f13534790c6",
           "spec_material_hash": "6413443ed1209c1c9acafb5194ff50025559dfa05e2cb3b3089e98542c8659f1"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No new operational daemons or proof command changes; aligned with reviewed 0.183.0 proof container.",
+          "reason": "No new operational daemons or proof command changes; reviewed_sources_digest reconciled after v0.27.0 release.",
           "reviewed_code_fingerprint": "8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c",
-          "reviewed_diff_fingerprint": "b80174f2fa13a905187b34ab0cc04f2164cdb41f28bc44abd816e0286b2502b2",
+          "reviewed_diff_fingerprint": "26c524b74bbdf4981b1d7a6fe1f2ab98400491c9b030292abe720f13534790c6",
           "spec_material_hash": "610dfb424ba68ce8f839806e473bddec6b75882dfcaceaacb35929ba0f3f57ff"
         },
         {
@@ -254,7 +262,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No trust boundary widening; observation transport reuses existing DPoP and allowlisted error boundaries.",
           "reviewed_code_fingerprint": "8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c",
-          "reviewed_diff_fingerprint": "b80174f2fa13a905187b34ab0cc04f2164cdb41f28bc44abd816e0286b2502b2",
+          "reviewed_diff_fingerprint": "26c524b74bbdf4981b1d7a6fe1f2ab98400491c9b030292abe720f13534790c6",
           "spec_material_hash": "9c2e1066f3ee0e9dfc3575333a0e01f3b356eff0b0afede590a523379a25a481"
         }
       ],
@@ -266,7 +274,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797165259Z"
+      "updated_at": "1797165486Z"
     },
     "trajectory": {
       "active_boundaries": [
