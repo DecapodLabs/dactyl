@@ -30,6 +30,11 @@ use crate::http_pool::{
     request_integrity, AsyncBodyError, AuthHeaders, BoundedRetrySpec, HttpOutcome,
     ProvenanceCheckContext, SharedHttpClient,
 };
+use crate::observation::{
+    classify_observation_publish_error, ObservationPublishDisposition, ObservationPublishReceipt,
+    ObservationPublishStatus, ObservationReadQuery, ObservationReadback, ObservationUnitReadback,
+    ObservationUnitRequest,
+};
 use crate::{
     AdapterErrorKind, DactylError, DatastoreRoute, OperationKind, ResourceBudget, SupabaseRpcConfig,
 };
@@ -1394,6 +1399,244 @@ impl CloudConnector {
         page.require_profile(self.receipt_schema_version)?;
         page.validate_against_cursor(cursor)?;
         Ok(page)
+    }
+
+    /// Publish one bounded, versioned, revision-bound observation unit over the
+    /// authenticated control RPC transport (`DecapodLabs/dactyl#193`).
+    ///
+    /// Performs strict local preflight validation (scope, 40-hex commit/tree
+    /// identity, digest format, 256 KiB payload bound) before any network call,
+    /// carries `OperationAttempt` identity and DPoP/integrity proofs when
+    /// configured, never retries unsafe writes, validates the returned receipt
+    /// against the request subject/digest, and returns an explicit
+    /// [`ObservationPublishDisposition`].
+    #[allow(clippy::too_many_arguments)]
+    pub fn publish_observation_unit(
+        &self,
+        function: &str,
+        req: &ObservationUnitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<ObservationPublishDisposition, DactylError> {
+        let request_digest = req.request_digest()?;
+        let attempt =
+            OperationAttempt::new(&req.attempt_id)?.with_request_digest(&request_digest)?;
+        let body = req.to_control_body();
+        match self.control_request_internal(
+            function,
+            &body,
+            bearer,
+            dpop_nonce,
+            OperationKind::Write,
+            budget,
+            Some(&attempt),
+            ObservationSource::DirectResponse,
+            metadata_out,
+        ) {
+            Ok(raw) => Ok(finalize_observation_publish(
+                req,
+                &attempt,
+                &raw,
+                metadata_out,
+            )),
+            Err(err) => Ok(classify_observation_publish_error(
+                &err,
+                &attempt,
+                Some(metadata_out),
+            )),
+        }
+    }
+
+    /// Asynchronously publish one bounded, versioned, revision-bound observation
+    /// unit over the authenticated control RPC transport (`DecapodLabs/dactyl#193`).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn publish_observation_unit_async(
+        &self,
+        function: &str,
+        req: &ObservationUnitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<ObservationPublishDisposition, DactylError> {
+        let request_digest = req.request_digest()?;
+        let attempt =
+            OperationAttempt::new(&req.attempt_id)?.with_request_digest(&request_digest)?;
+        let body = req.to_control_body();
+        match self
+            .control_request_internal_async(
+                function,
+                &body,
+                bearer,
+                dpop_nonce,
+                OperationKind::Write,
+                budget,
+                Some(&attempt),
+                ObservationSource::DirectResponse,
+                metadata_out,
+            )
+            .await
+        {
+            Ok(raw) => Ok(finalize_observation_publish(
+                req,
+                &attempt,
+                &raw,
+                metadata_out,
+            )),
+            Err(err) => Ok(classify_observation_publish_error(
+                &err,
+                &attempt,
+                Some(metadata_out),
+            )),
+        }
+    }
+
+    /// Independently read back persisted revision-bound observations through a
+    /// strictly read-only control RPC (`DecapodLabs/dactyl#193`).
+    #[allow(clippy::too_many_arguments)]
+    pub fn read_observation(
+        &self,
+        function: &str,
+        query: &ObservationReadQuery,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<ObservationReadback, DactylError> {
+        query.validate()?;
+        let body = query.to_control_body();
+        let raw = self.control_request_internal(
+            function,
+            &body,
+            bearer,
+            dpop_nonce,
+            OperationKind::Read,
+            budget,
+            None,
+            ObservationSource::ServerReadback,
+            metadata_out,
+        )?;
+        ObservationReadback::from_control_response(query, raw)
+    }
+
+    /// Asynchronously read back persisted revision-bound observations through a
+    /// strictly read-only control RPC (`DecapodLabs/dactyl#193`).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn read_observation_async(
+        &self,
+        function: &str,
+        query: &ObservationReadQuery,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<ObservationReadback, DactylError> {
+        query.validate()?;
+        let body = query.to_control_body();
+        let raw = self
+            .control_request_internal_async(
+                function,
+                &body,
+                bearer,
+                dpop_nonce,
+                OperationKind::Read,
+                budget,
+                None,
+                ObservationSource::ServerReadback,
+                metadata_out,
+            )
+            .await?;
+        ObservationReadback::from_control_response(query, raw)
+    }
+
+    /// Independently reconcile whether a previously requested observation unit
+    /// persisted with exact matching subject identity and digest, without
+    /// repeating the write. Returns `Ok(Some(readback))` if verified present,
+    /// `Ok(None)` if explicitly absent (`404`), or `Err` on integrity mismatch,
+    /// denial, or transport failure.
+    #[allow(clippy::too_many_arguments)]
+    pub fn reconcile_observation_unit(
+        &self,
+        read_function: &str,
+        req: &ObservationUnitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<Option<ObservationUnitReadback>, DactylError> {
+        req.validate()?;
+        let query = ObservationReadQuery::Unit {
+            project_id: req.project_id.clone(),
+            organization_id: req.organization_id.clone(),
+            unit_kind: req.unit_kind.clone(),
+            commit_sha: req.commit_sha.clone(),
+            unit_key: req.unit_key.clone(),
+            expected_tree_sha: Some(req.tree_sha.clone()),
+        };
+        match self.read_observation(
+            read_function,
+            &query,
+            bearer,
+            dpop_nonce,
+            budget,
+            metadata_out,
+        ) {
+            Ok(ObservationReadback::Unit(unit)) => {
+                unit.verify_matches_request(req)?;
+                Ok(Some(unit))
+            }
+            Ok(ObservationReadback::Latest(_)) => Err(protocol(
+                "unexpected latest observation readback for unit reconciliation",
+            )),
+            Err(err) if is_observation_not_found(&err) => Ok(None),
+            Err(err) => Err(err),
+        }
+    }
+
+    /// Asynchronously reconcile whether a previously requested observation unit
+    /// persisted with exact matching subject identity and digest.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn reconcile_observation_unit_async(
+        &self,
+        read_function: &str,
+        req: &ObservationUnitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<Option<ObservationUnitReadback>, DactylError> {
+        req.validate()?;
+        let query = ObservationReadQuery::Unit {
+            project_id: req.project_id.clone(),
+            organization_id: req.organization_id.clone(),
+            unit_kind: req.unit_kind.clone(),
+            commit_sha: req.commit_sha.clone(),
+            unit_key: req.unit_key.clone(),
+            expected_tree_sha: Some(req.tree_sha.clone()),
+        };
+        match self
+            .read_observation_async(
+                read_function,
+                &query,
+                bearer,
+                dpop_nonce,
+                budget,
+                metadata_out,
+            )
+            .await
+        {
+            Ok(ObservationReadback::Unit(unit)) => {
+                unit.verify_matches_request(req)?;
+                Ok(Some(unit))
+            }
+            Ok(ObservationReadback::Latest(_)) => Err(protocol(
+                "unexpected latest observation readback for unit reconciliation",
+            )),
+            Err(err) if is_observation_not_found(&err) => Ok(None),
+            Err(err) => Err(err),
+        }
     }
 
     pub fn start_authentication(
@@ -3191,4 +3434,41 @@ async fn request_async<T: for<'de> Deserialize<'de> + Send + 'static>(
         .await;
     *metadata_out = captured_meta.unwrap_or_default();
     res
+}
+
+fn finalize_observation_publish(
+    req: &ObservationUnitRequest,
+    attempt: &OperationAttempt,
+    raw: &serde_json::Value,
+    metadata: &CloudResponseMetadata,
+) -> ObservationPublishDisposition {
+    match ObservationPublishReceipt::from_control_response(raw)
+        .and_then(|receipt| receipt.validate_against_request(req).map(|()| receipt))
+    {
+        Ok(receipt) => match receipt.publish_status {
+            ObservationPublishStatus::Published => {
+                ObservationPublishDisposition::Published(receipt)
+            }
+            ObservationPublishStatus::AcceptedReplay => {
+                ObservationPublishDisposition::AcceptedReplay(receipt)
+            }
+        },
+        Err(err) => {
+            let uncertain = mark_remote_uncertain(err);
+            classify_observation_publish_error(&uncertain, attempt, Some(metadata))
+        }
+    }
+}
+
+fn is_observation_not_found(err: &DactylError) -> bool {
+    matches!(
+        err,
+        DactylError::Adapter {
+            kind: AdapterErrorKind::NotFound,
+            ..
+        }
+    ) || matches!(
+        err.adapter_code(),
+        Some("projection_unit_not_found" | "not_found")
+    )
 }

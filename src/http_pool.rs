@@ -1749,6 +1749,14 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "reference_redacted" => Some("reference_redacted"),
         "reference_expired" => Some("reference_expired"),
         "reference_digest_mismatch" => Some("reference_digest_mismatch"),
+        "projection_conflict" => Some("projection_conflict"),
+        "projection_base_missing" => Some("projection_base_missing"),
+        "projection_generation_mismatch" => Some("projection_generation_mismatch"),
+        "projection_unit_not_found" => Some("projection_unit_not_found"),
+        "unauthorized_structural_payload" => Some("unauthorized_structural_payload"),
+        "commit_sha_mismatch" => Some("commit_sha_mismatch"),
+        "tree_sha_mismatch" => Some("tree_sha_mismatch"),
+        "contributor_seat_required" => Some("contributor_seat_required"),
         "receipt_schema_mismatch" => Some("receipt_schema_mismatch"),
         "receipt_numeric_version_unsupported" => Some("receipt_numeric_version_unsupported"),
         "receipt_numeric_payload_invalid" => Some("receipt_numeric_payload_invalid"),
@@ -1893,6 +1901,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "identity_link_required"
         | "owner_protected"
         | "cursor_scope_mismatch"
+        | "contributor_seat_required"
         | "reference_redacted" => Some(AdapterErrorKind::Authorization),
         "idempotency_conflict" => Some(AdapterErrorKind::IdempotencyConflict),
         "idempotency_in_progress" | "reconciliation_not_ready" => {
@@ -1913,6 +1922,9 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "snapshot_changed"
         | "snapshot_stale"
         | "generation_mismatch"
+        | "projection_conflict"
+        | "projection_base_missing"
+        | "projection_generation_mismatch"
         | "organization_already_enrolled"
         | "policy_template_conflict"
         | "quote_stale"
@@ -1967,7 +1979,11 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "invalid_context"
         | "malformed_context"
         | "invalid_request_binding" => Some(AdapterErrorKind::Protocol),
-        "invalid_request" | "method_not_allowed" => Some(AdapterErrorKind::InvalidOperation),
+        "invalid_request"
+        | "method_not_allowed"
+        | "unauthorized_structural_payload"
+        | "commit_sha_mismatch"
+        | "tree_sha_mismatch" => Some(AdapterErrorKind::InvalidOperation),
         "unsupported_operation"
         | "unsupported_query"
         | "unsupported_type"
@@ -1989,6 +2005,7 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "continuation_not_found"
         | "row_not_found"
         | "reference_not_found"
+        | "projection_unit_not_found"
         | "reference_expired" => Some(AdapterErrorKind::NotFound),
         "constraint_failed"
         | "unique_violation"

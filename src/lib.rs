@@ -19,6 +19,7 @@ mod forge_observation;
 #[cfg(any(feature = "neon", feature = "supabase"))]
 mod http_pool;
 mod inspection;
+mod observation;
 mod receipt_numeric_v2;
 mod rows;
 mod runner_cleanup;
@@ -70,6 +71,16 @@ pub use crate::forge_observation::{
     FORGE_OBSERVATION_RECEIPT_KIND, FORGE_OBSERVATION_SCHEMA_VERSION, MAX_FORGE_OBSERVATION_PAGES,
 };
 pub use crate::inspection::{ScanOutcome, SnapshotLimits, SnapshotReader};
+pub use crate::observation::{
+    classify_observation_publish_error, compute_observation_payload_digest,
+    ObservationLatestReadback, ObservationPublishDisposition, ObservationPublishReceipt,
+    ObservationPublishStatus, ObservationReadQuery, ObservationReadback,
+    ObservationRevisionSummary, ObservationUnitReadback, ObservationUnitRequest,
+    ObservationUnitSummary, MAX_OBSERVATION_COMPLETENESS_BYTES, MAX_OBSERVATION_PAYLOAD_BYTES,
+    MAX_OBSERVATION_REVISIONS_PAGE, MAX_OBSERVATION_SCOPE_BYTES, MAX_OBSERVATION_UNIT_KEY_BYTES,
+    MAX_OBSERVATION_UNIT_KIND_BYTES, MAX_OBSERVATION_VERSION_BYTES,
+    OBSERVATION_TRANSPORT_CONTRACT_VERSION,
+};
 pub use crate::receipt_numeric_v2::{
     decode_receipt_numeric_payload_v2, encode_receipt_numeric_payload_v2,
 };
