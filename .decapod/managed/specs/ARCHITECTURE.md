@@ -1,5 +1,10 @@
 # Architecture
 
+## Bounded revision-bound observation transport boundary (issue #193)
+
+- **Zero-dependency preflight & digest verification core (`src/observation.rs`)**: Reuses `src/action_receipt.rs::{write_canonical_json, sha256_prefixed}` so canonical payload digesting, request digesting, strict 40-hex `commit_sha`/`tree_sha`/`predecessor_sha` validation, embedded subject consistency (`commit_sha_mismatch`, `tree_sha_mismatch`), and 256 KiB payload / 4 KiB completeness bounds run identically across all Cargo feature sets including `--no-default-features` and `sqlite` (zero network/HTTP/crypto crate leakage).
+- **Truthful write-vs-readback separation (`src/cloud.rs`, `src/observation.rs`, `src/http_pool.rs`, `tests/observation_transport_193.rs`)**: `CloudConnector::publish_observation_unit*` executes as `OperationKind::Write` (`ObservationSource::DirectResponse`) with zero automatic retries and verifies every returned receipt's `project_id`, `schema_version`, `unit_kind`, `commit_sha`, `tree_sha`, `predecessor_sha`, `unit_key`, `content_digest`, and `payload_bytes` against the originating request—downgrading tampered or malformed receipts to `ObservationPublishDisposition::Unknown` (`outcome_integrity_failed` / `invalid_observation_receipt`). `CloudConnector::read_observation*` and `reconcile_observation_unit*` execute as `OperationKind::Read` (`ObservationSource::ServerReadback`) supporting bounded keyset revision pagination (`revisions_cursor`, `revisions_limit`) and independent digest/subject readback reconciliation after post-commit interruptions. Dactyl owns only generic bounded transport; routing authority, observation producers, and domain policy remain caller/service-owned.
+
 ## First-party strict request-proof routing and retry invariant (issue #167)
 
 - **Origin-bound & opt-in strict proof policy (`src/connector.rs`, `src/supabase_rpc.rs`, `src/adapter/supabase.rs`, `src/cloud.rs`)**: `is_first_party_cloud_origin` (feature-independent, zero HTTP-crate dependency) checks exact `https://api.decapodlabs.ai` (`:443`) origin match. `SupabaseRpcConfig::requires_request_proof()` propagates through `CloudConnector::requires_request_proof()`, `LogicalConnector::requires_request_proof()`, `SupabaseAdapter::open` (`require_dpop_proof` covering both `SupabaseRpc` and raw `DatastoreRoute::supabase` routes on `FIRST_PARTY_CLOUD_ORIGIN`), `call_supabase_control_rpc_with_attempt`, `CloudConnector::account_auth_policy`, and `CloudConnector::protected_auth_policy` (`reconcile_operation*` and `revoke_session*`). Non-first-party origins keep legacy compatibility unless `.with_strict_request_proof()` is explicitly opted in, and unauthenticated discovery/bootstrap/OAuth token flows continue to use `RequestAuthPolicy::none()`.
@@ -347,7 +352,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (17): `action_receipt`, `adapter`, `budget`, `cleanup_receipt`, `cloud`, `connector`, `contract`, `error`, `forge_observation`, `http_pool`, `inspection`, `lib`, `receipt_numeric_v2`, `rows`, `runner_cleanup`, `schema`, (+1 more)
+- Core modules (18): `action_receipt`, `adapter`, `budget`, `cleanup_receipt`, `cloud`, `connector`, `contract`, `error`, `forge_observation`, `http_pool`, `inspection`, `lib`, `observation`, `receipt_numeric_v2`, `rows`, `runner_cleanup`, (+2 more)
 - Plugin/extension modules (0): none detected
 - Build manifests (1): `Cargo.toml`
 <!-- decapod:codebase-contract:end -->
@@ -356,8 +361,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5825858d477b7d022ac7da063d13085b98234a408bbd06979c4280f9bacc19cc`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (40 files), `tools/` (3 files)
+- Repository signal fingerprint: `8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (41 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

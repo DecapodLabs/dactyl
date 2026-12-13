@@ -1,5 +1,11 @@
 # Interfaces
 
+## Bounded revision-bound observation publication and readback transport (issue #193)
+
+- **Unconditional observation transport exports (`src/observation.rs`, `src/lib.rs`)**: Exports `OBSERVATION_TRANSPORT_CONTRACT_VERSION` (`1`), `MAX_OBSERVATION_PAYLOAD_BYTES` (`262_144`), `MAX_OBSERVATION_COMPLETENESS_BYTES` (`4_096`), `MAX_OBSERVATION_UNIT_KEY_BYTES` (`256`), `MAX_OBSERVATION_UNIT_KIND_BYTES` (`64`), `MAX_OBSERVATION_VERSION_BYTES` (`128`), `MAX_OBSERVATION_SCOPE_BYTES` (`512`), `MAX_OBSERVATION_REVISIONS_PAGE` (`200`), `compute_observation_payload_digest`, `ObservationUnitRequest` (`validate`, `request_digest`, `to_control_body`), `ObservationPublishStatus::{Published, AcceptedReplay}`, `ObservationPublishReceipt` (`from_control_response`, `validate_against_request`), `ObservationPublishDisposition::{Published, AcceptedReplay, Conflict, Denied, Retryable, Unavailable, Unknown}` (`receipt`, `is_confirmed`, `requires_readback_reconciliation`, `kind_str`), `classify_observation_publish_error`, `ObservationReadQuery::{Latest, Unit}` (`validate`, `to_control_body`), `ObservationUnitSummary`, `ObservationRevisionSummary`, `ObservationLatestReadback`, `ObservationUnitReadback` (`verify_matches_request`, `verify_matches_receipt`), and `ObservationReadback` (`from_control_response`) across all Cargo feature combinations (`default`, `sqlite`, `neon`, `supabase`, Rust `1.85` MSRV preserved).
+- **`CloudConnector` observation methods (`src/cloud.rs`, `#[cfg(feature = "supabase")]`)**: Adds sync and async `publish_observation_unit*`, `read_observation*`, and `reconcile_observation_unit*` delegating to the existing control RPC transport (`control_request_internal*`) with caller-supplied RPC names, `OperationAttempt` attempt/digest binding, `DPoP` + `RequestProofIntegrity`, bounded `ResourceBudget`, zero automatic write retries, strict receipt-against-request digest/subject verification, and zero silent SQLite fallback (`tests/observation_transport_193.rs`).
+- **Allowlisted observation error codes (`src/http_pool.rs`)**: Preserves `projection_conflict`, `projection_base_missing`, and `projection_generation_mismatch` (`Conflict`), `projection_unit_not_found` (`NotFound`), `contributor_seat_required` (`Authorization`), and `unauthorized_structural_payload`, `commit_sha_mismatch`, and `tree_sha_mismatch` (`InvalidOperation`) across Cloud control RPC error envelopes.
+
 ## First-party strict request-proof profile and remote allowlist (issue #167)
 
 - **Additive strict request-proof configuration (`src/supabase_rpc.rs`, `src/cloud.rs`, `src/connector.rs`)**: `SupabaseRpcConfig`, `CloudConnector`, and `LogicalConnector` expose `.with_strict_request_proof(self) -> Self` and `.requires_request_proof(&self) -> bool` unconditionally across all Cargo feature combinations (`default`, `sqlite`, `neon`, `supabase`, Rust `1.85` MSRV preserved). `requires_request_proof()` is automatically `true` whenever the configured origin matches `FIRST_PARTY_CLOUD_ORIGIN` (`https://api.decapodlabs.ai`) and always `false` for local SQLite connectors (`LogicalConnector::local`).
@@ -421,8 +427,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `5825858d477b7d022ac7da063d13085b98234a408bbd06979c4280f9bacc19cc`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (25 files), `tests/` (40 files), `tools/` (3 files)
+- Repository signal fingerprint: `8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (41 files), `tools/` (3 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
