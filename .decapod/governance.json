@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "70b09940d2a155d689927ca8782cda145bdd5eae",
-    "release": "v0.27.0",
+    "accepted_commit": "101dd91bf708c461f18eab396457254c153184e7",
+    "release": "v0.28.0",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -157,46 +157,35 @@
     }
   },
   "change": {
-    "id": "change_01M9QNEEFY7Z0521M4EKXBR4C9",
-    "base_commit": "70b09940d2a155d689927ca8782cda145bdd5eae",
+    "id": "change_01M9SWSDTJD1BNY1TKH9SV0KE3",
+    "base_commit": "101dd91bf708c461f18eab396457254c153184e7",
     "target_base": "origin/main"
+  },
+  "claims": {
+    "claim-173-release-qualification": {
+      "statement": "tools/release/qualify_release_candidate.py, tools/release/test_qualify_release_candidate.py, tests/release_configuration.rs, and docs/release-qualification.md provide a fail-closed, zero-bypass workflow to qualify metadata-only Release Please PRs with governed living specs, refreshed projections, 4-spec reviews, and checkpointed history without altering Rust library source or release.yml publish authority.",
+      "falsifier": "Any unit/integration test in tools/release/test_qualify_release_candidate.py or tests/release_configuration.rs fails, any bypass token is emitted, Cargo.toml/Cargo.lock/CHANGELOG.md bytes mutate, or decapod validate fails.",
+      "status": "supported",
+      "proof_refs": [
+        "docs/release-qualification.md",
+        "tests/release_configuration.rs",
+        "tools/release/test_qualify_release_candidate.py"
+      ]
+    }
   },
   "checkpoints": [
     {
-      "id": "dactyl-193-observation-transport",
-      "summary": "Add generic bounded revision-bound observation publication and independent readback transport (#193)",
-      "input_digest": "sha256:2ba84aa7579ae496b4304b2cca744a6fb0ba375d2c08c553bcc4463f4d4a67ff",
+      "id": "cp-173-release-qualification",
+      "summary": "Add fail-closed Release Please qualification tool, tests, runbook, living specs, and v0.28.0 proof digest reconciliation (#173)",
+      "input_digest": "sha256:57ae3d68ecf6afa7e4acadb85f268a9540f8e79e2854cb98d556dd01ce2cf0de",
       "proof_refs": [
-        "tests/observation_transport_193.rs"
-      ]
-    },
-    {
-      "id": "dactyl-193-reconcile-sources-digest",
-      "summary": "Reconcile reviewed_sources_digest after 0.186.0 Dockerfile projection refresh (#193)",
-      "input_digest": "sha256:7b2238872dba3302bb733775f74abf1bb6f7caae71bba5a6825e8615d979568f",
-      "proof_refs": [
-        "tests/observation_transport_193.rs"
-      ]
-    },
-    {
-      "id": "dactyl-193-aligned-0183",
-      "summary": "Align specs and reviews with reviewed 0.183.0 proof container (#193)",
-      "input_digest": "sha256:5f5192e96cd6b46fdb5306fe9ea920351cb35a4ad3bc68dd01bb282a4028ec04",
-      "proof_refs": [
-        "tests/observation_transport_193.rs"
-      ]
-    },
-    {
-      "id": "dactyl-193-reconciled-0183",
-      "summary": "Reconcile reviewed_sources_digest for v0.27.0 base with 0.183.0 proof container (#193)",
-      "input_digest": "sha256:62e3f65c3a0b381e7352c515b5638961cb11c90311f6548b77287ceaea506cb3",
-      "proof_refs": [
-        "tests/observation_transport_193.rs"
+        "tests/release_configuration.rs",
+        "tools/release/test_qualify_release_candidate.py"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M9QNEEFY7Z0521M4EKXBR4C9": {
+    "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -206,14 +195,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9QNEEFY7Z0521M4EKXBR4C9",
+      "id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify bounded revision-bound observation publication and independent readback (#193)",
-      "refined_intent": "Qualify bounded revision-bound observation publication and independent readback (#193)",
+      "raw_intent": "Qualify Release Please candidates with governed living specs (#173)",
+      "refined_intent": "Qualify Release Please candidates with governed living specs (#173)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -226,7 +215,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Extend Dactyl CloudConnector with a generic, versioned, bounded revision-bound observation unit publication and independent readback transport contract reusing existing DPoP, OperationAttempt, EffectProvenance, and ResourceBudget primitives.",
+      "intent": "Qualify Release Please candidates with governed living specs (#173)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -234,68 +223,56 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #193 zero-dependency preflight core, write-vs-readback separation, and bounded cursor readback.",
-          "reviewed_code_fingerprint": "8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c",
-          "reviewed_diff_fingerprint": "26c524b74bbdf4981b1d7a6fe1f2ab98400491c9b030292abe720f13534790c6",
+          "reason": "No Rust library architecture or runtime transport changes; scope is strictly release qualification tooling, tests, docs, and proof inventory reconciliation (#173).",
+          "reviewed_code_fingerprint": "a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df",
+          "reviewed_diff_fingerprint": "069d25fc3ad247b7433f48b0537bc3f24b70b0863e3413b409a3e617de7b177f",
           "spec_material_hash": "688960980eca698846df460b0903ffd0a39cfc327427cdce4d43f05f336e2c96"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #193 observation transport public API, CloudConnector methods, and allowlisted wire error codes.",
-          "reviewed_code_fingerprint": "8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c",
-          "reviewed_diff_fingerprint": "26c524b74bbdf4981b1d7a6fe1f2ab98400491c9b030292abe720f13534790c6",
+          "reason": "No public Rust library API or wire protocol surface changes; scope is strictly release qualification helper, tests, and runbook (#173).",
+          "reviewed_code_fingerprint": "a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df",
+          "reviewed_diff_fingerprint": "069d25fc3ad247b7433f48b0537bc3f24b70b0863e3413b409a3e617de7b177f",
           "spec_material_hash": "6413443ed1209c1c9acafb5194ff50025559dfa05e2cb3b3089e98542c8659f1"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No new operational daemons or proof command changes; reviewed_sources_digest reconciled after v0.27.0 release.",
-          "reviewed_code_fingerprint": "8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c",
-          "reviewed_diff_fingerprint": "26c524b74bbdf4981b1d7a6fe1f2ab98400491c9b030292abe720f13534790c6",
-          "spec_material_hash": "610dfb424ba68ce8f839806e473bddec6b75882dfcaceaacb35929ba0f3f57ff"
+          "reason": "Documented governed Release Please qualification protocol, session-native boundary, v0.28.0 baseline ledger, and v0.183.0 proof container alignment (#173).",
+          "reviewed_code_fingerprint": "a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df",
+          "reviewed_diff_fingerprint": "069d25fc3ad247b7433f48b0537bc3f24b70b0863e3413b409a3e617de7b177f",
+          "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No trust boundary widening; observation transport reuses existing DPoP and allowlisted error boundaries.",
-          "reviewed_code_fingerprint": "8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c",
-          "reviewed_diff_fingerprint": "26c524b74bbdf4981b1d7a6fe1f2ab98400491c9b030292abe720f13534790c6",
+          "reason": "No trust boundary widening or credential/publish authority changes; release.yml release_created gate and Decapod validation gates remain strictly preserved (#173).",
+          "reviewed_code_fingerprint": "a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df",
+          "reviewed_diff_fingerprint": "069d25fc3ad247b7433f48b0537bc3f24b70b0863e3413b409a3e617de7b177f",
           "spec_material_hash": "9c2e1066f3ee0e9dfc3575333a0e01f3b356eff0b0afede590a523379a25a481"
         }
       ],
-      "state": "APPROVED",
+      "state": "DRAFT",
       "stop_conditions": [],
-      "title": "Qualify bounded revision-bound observation publication and independent readback (#193)",
+      "title": "Qualify Release Please candidates with governed living specs (#173)",
       "todo_ids": [
-        "data_01m9qnbj6x5frnb6"
+        "test_01m9swp98j4hnj7p"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797165486Z"
+      "updated_at": "1797240164Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:793ee658945fe3c9727f8a5397bf88f3752c4e2b89bc65554d0a53ab9db61195",
+      "artifact_hash": "sha256:95e2d909356cf0763dc33108b5305275b1bb9fd67a0e78e4e0052ddf696142f3",
       "checks": [
         {
-          "name": "cargo-clippy",
-          "status": "passed"
-        },
-        {
-          "name": "cargo-fmt",
-          "status": "passed"
-        },
-        {
-          "name": "observation-transport-193-all-features",
-          "status": "passed"
-        },
-        {
-          "name": "trust-and-egress",
+          "name": "python-unittest-release-qualification",
           "status": "passed"
         }
       ],
@@ -304,20 +281,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9QNEEFY7Z0521M4EKXBR4C9",
+            "intent_id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9QNEEFY7Z0521M4EKXBR4C9",
+            "intent_id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9QNEEM57VV8H1N5VCGVPP8A",
+            "detail": "trajectory:branch_01M9SWSE1V3QTZQCFRN4SZ9FY0",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9QNEEFY7Z0521M4EKXBR4C9",
+            "intent_id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -326,32 +303,29 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9QNEEM57VV8H1N5VCGVPP8A": {
+          "branch_01M9SWSE1V3QTZQCFRN4SZ9FY0": {
             "evidence_only": true,
-            "id": "branch_01M9QNEEM57VV8H1N5VCGVPP8A",
-            "intent_id": "intent:change_01M9QNEEFY7Z0521M4EKXBR4C9",
+            "id": "branch_01M9SWSE1V3QTZQCFRN4SZ9FY0",
+            "intent_id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/cloud.rs",
-                  "src/http_pool.rs",
-                  "src/action_receipt.rs",
-                  "src/error.rs",
-                  "src/observation.rs",
-                  "src/cloud.rs",
-                  "src/lib.rs",
-                  "src/http_pool.rs",
-                  "tests/observation_transport_193.rs",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md"
+                  ".decapod/config.toml",
+                  ".github/workflows/release.yml",
+                  "tests/release_configuration.rs",
+                  "tools/release/qualify_release_candidate.py",
+                  "tools/release/test_qualify_release_candidate.py",
+                  "tests/release_configuration.rs",
+                  "docs/release-qualification.md",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "cargo-fmt",
-                  "cargo-clippy",
-                  "observation-transport-193-all-features",
-                  "trust-and-egress"
+                  "python-unittest-release-qualification"
                 ],
                 "scope": [
                   "root"
@@ -367,20 +341,20 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "src/action_receipt.rs",
-        "src/cloud.rs",
-        "src/error.rs",
-        "src/http_pool.rs"
+        ".decapod/config.toml",
+        ".github/workflows/release.yml",
+        "tests/release_configuration.rs"
       ],
-      "intent_id": "intent:change_01M9QNEEFY7Z0521M4EKXBR4C9",
+      "intent_id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        "src/cloud.rs",
-        "src/http_pool.rs",
-        "src/lib.rs",
-        "src/observation.rs",
-        "tests/observation_transport_193.rs"
+        ".decapod/config.toml",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/release-qualification.md",
+        "tests/release_configuration.rs",
+        "tools/release/qualify_release_candidate.py",
+        "tools/release/test_qualify_release_candidate.py"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -388,10 +362,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9QNEEM57VV8H1N5VCGVPP8A",
+      "run_id": "branch_01M9SWSE1V3QTZQCFRN4SZ9FY0",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "data_01m9qnbj6x5frnb6",
+      "task_id": "test_01m9swp98j4hnj7p",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
