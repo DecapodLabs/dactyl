@@ -1,5 +1,10 @@
 # Intent
 
+## Governed Release Please candidate qualification (issue #173)
+
+- **Reusable fail-closed qualification helper (`tools/release/qualify_release_candidate.py`, `tools/release/test_qualify_release_candidate.py`, `docs/release-qualification.md`)**: Establishes a zero-dependency, fail-closed workflow for composing automated metadata-only Release Please PRs (`Cargo.toml`, `Cargo.lock`, `CHANGELOG.md`) with governed living-spec prose, refreshed projections, honest 4-spec reviews, and strict 1-file-per-commit `Decapod-Checkpoint` history. Addresses all four ungoverned release-PR failure modes observed across `#172` (`FINGERPRINT_ONLY_SPECS`), `#181` (inherited governance `change_id`), and `#188` (`SPEC_REVIEW_DISPOSITION_MISMATCH` and stale `origin/main` `reviewed_sources_digest`) without altering Rust library source, weakening any Decapod validation gate, adding a redundant human approval layer beyond kernel-adjudicated session-native policy and external provider controls, or bypassing `.github/workflows/release.yml` publication authority.
+- **Release configuration contract (`tests/release_configuration.rs`)**: Extends `tests/release_configuration.rs` (MSRV `1.85.0` pure Rust across all Cargo feature subsets) to verify `Cargo.toml`/`Cargo.lock`/`CHANGELOG.md` version synchronization against `CARGO_PKG_VERSION`, `.github/workflows/release.yml` `release_created` publish gating, `.decapod/config.toml` proof-contract integrity, `tools/proof/Containerfile` immutable `@sha256:` pinning, and fail-closed/zero-bypass invariants of `tools/release/qualify_release_candidate.py` and `docs/release-qualification.md`.
+
 ## SQLite recovery executor compatibility and custody semantics reporting (issue #189)
 
 - **Preserve fail-closed MAC/ACL custody refusal (`src/adapter/sqlite/recovery.rs`)**: `is_unsupported_extended_attribute` and `reject_extended_metadata` continue refusing `security.*` (including kernel-attached `security.selinux`), `trusted.*`, file `system.posix_acl_access`, directory `system.posix_acl_default`, other `system.*` attributes, and oversized (`ERANGE`) xattr lists with `AdapterErrorKind::Capability` / `"recovery_metadata_unsupported"`. Dactyl never weakens or bypasses extended-metadata refusal to accommodate SELinux-labeled container temporary mounts.
@@ -306,7 +311,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 78 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (26), `tests/` (41), `tools/` (3)
+- Tracked significant codebase files: 80 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (26), `tests/` (41), `tools/` (5)
 - Core modules: 18 | Workflows: 4 | Integration targets: 38
 <!-- decapod:codebase-contract:end -->
 
@@ -314,8 +319,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (41 files), `tools/` (3 files)
+- Repository signal fingerprint: `a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (41 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,5 +1,11 @@
 # Validation
 
+## Governed Release Please candidate qualification proof (issue #173)
+
+- **Python qualification suite (`tools/release/test_qualify_release_candidate.py`)**: Exercises `tools/release/qualify_release_candidate.py` against temporary Git repositories reproducing `origin/main` (including PR `#188`'s stale `INTERFACES.md: updated` hazard) and synthetic Release Please metadata PRs. Verifies end-to-end `inspect` -> `render-spec-update --apply` -> 1-file checkpointed commits -> `verify-preservation` (`status = "ok"`), zero bypass flags in `plan-commands`, and explicit fail-closed refusals for `NON_METADATA_DIFF`, `MISSING_GENERATED_FILE`, `VERSION_MISMATCH`, `GENERATED_BYTES_MUTATED`, `DISALLOWED_QUALIFICATION_PATH`, `COMMANDS_CONTRACT_CHANGED`, `INHERITED_GOVERNANCE_IDENTITY`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `FINGERPRINT_ONLY_SPECS`, `GENERATED_MARKER_COLLISION`, and `MULTI_FILE_COMMIT`. Compatible with both Python `3.11+` (`tomllib`) and macOS system Python `3.9+`.
+- **Rust release-configuration contract (`tests/release_configuration.rs`)**: Runs unconditionally across all Cargo feature subsets and Rust `1.85.0` MSRV (`7/7` tests), verifying `Cargo.toml`/`Cargo.lock`/`CHANGELOG.md` version synchronization against `CARGO_PKG_VERSION`, `.github/workflows/release.yml` `release_created` publish gating, `.decapod/config.toml` proof-contract digests and `release.yml` `ci_only` declaration, `tools/proof/Containerfile` immutable `@sha256:` pinning, and fail-closed/zero-bypass invariants of `tools/release/qualify_release_candidate.py` and `docs/release-qualification.md`.
+- **Evidence boundary**: Offline local Git, Python, Rust feature-matrix, clippy, fmt, and `decapod validate` proofs pass inside unlabelled Linux ARM64 `localhost/dactyl-proof:0.183.0-debian`; live GitHub Release creation, crates.io publication, and external maintainer receipts for future version bumps remain explicitly external (`unavailable` offline).
+
 ## SQLite recovery executor semantics and incompatibility classification proof (issue #189)
 
 - **Unit & integration recovery harness (`src/adapter/sqlite/recovery.rs`, `src/adapter/sqlite/recovery/tests.rs`, `tests/sqlite_maintenance.rs`)**:
@@ -412,8 +418,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8d1e83371ed0323e3543076ba5a8ae1b11c1a27f475f67db65fc6890fc6d9f9c`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (41 files), `tools/` (3 files)
+- Repository signal fingerprint: `a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (41 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
