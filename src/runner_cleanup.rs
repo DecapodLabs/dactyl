@@ -2017,8 +2017,8 @@ fn parse_oci_container_inspect(
             detail: "container inspect returned invalid JSON".to_owned(),
         })?;
     let entry = match parsed.as_array() {
-        Some(arr) if !arr.is_empty() => &arr[0],
-        Some(_) => {
+        Some(arr) if arr.len() == 1 => &arr[0],
+        Some(arr) if arr.is_empty() => {
             return Ok(ObservedResourceState {
                 exists: false,
                 running: Some(false),
@@ -2028,6 +2028,13 @@ fn parse_oci_container_inspect(
                 ownership_verified: None,
                 store_scope_observed: Some(observed_scope),
                 mount_summary: None,
+            });
+        }
+        Some(_) => {
+            return Err(CleanupDriverFault::Failed {
+                reason_code: "inspect_json_ambiguous".to_owned(),
+                detail: "container inspect returned multiple container records for a single target"
+                    .to_owned(),
             });
         }
         None if parsed.is_object() => &parsed,
@@ -2043,7 +2050,10 @@ fn parse_oci_container_inspect(
         .get("State")
         .and_then(|s| s.get("Running"))
         .and_then(serde_json::Value::as_bool)
-        .unwrap_or(false);
+        .ok_or_else(|| CleanupDriverFault::Failed {
+            reason_code: "inspect_json_malformed".to_owned(),
+            detail: "container inspect response missing boolean State.Running".to_owned(),
+        })?;
 
     let mut labels = BTreeMap::new();
     if let Some(label_obj) = entry
@@ -2330,10 +2340,23 @@ fn classify_container_exec_error(op: &str, stderr: &str) -> CleanupDriverFault {
 
 fn is_not_found_stderr(stderr: &str) -> bool {
     let lower = stderr.to_ascii_lowercase();
+    // Never misclassify runtime/daemon/context/socket errors as "container absent".
+    if lower.contains("cannot connect")
+        || lower.contains("connection refused")
+        || lower.contains("is the docker daemon running")
+        || lower.contains("unable to connect")
+        || lower.contains("context")
+        || lower.contains("socket")
+        || lower.contains("machine")
+        || lower.contains("command not found")
+        || lower.contains("service is not running")
+    {
+        return false;
+    }
     lower.contains("no such container")
         || lower.contains("no such object")
-        || lower.contains("not found")
         || lower.contains("no container with name or id")
+        || lower.contains("container not found")
 }
 
 fn is_rootless_permission_denied(stderr: &str) -> bool {

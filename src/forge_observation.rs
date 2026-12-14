@@ -724,6 +724,18 @@ impl PullRequestObservation {
                 "action receipt envelope status disagrees with forge observation state",
             ));
         }
+        let expected_effect_digest = if obs.state == MergeObservationState::Unknown {
+            None
+        } else {
+            Some(obs.observation_digest.as_str())
+        };
+        if envelope.effect_digest.as_deref() != expected_effect_digest {
+            return Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Corrupt,
+                "outcome_integrity_failed",
+                "action receipt envelope effect_digest disagrees with forge observation digest",
+            ));
+        }
         Ok(obs)
     }
 }
@@ -778,44 +790,54 @@ pub fn normalize_github_pr_observation(
         );
     };
 
-    if let Some(base_repo) = base_obj.get("repo").and_then(serde_json::Value::as_object) {
-        let observed_full_name = base_repo
-            .get("full_name")
-            .and_then(serde_json::Value::as_str);
-        if let Some(observed_name) = observed_full_name {
-            if !observed_name.eq_ignore_ascii_case(&query.repository.full_name()) {
-                return PullRequestObservation::unknown_for_query(
-                    query,
-                    ObservationUnknownReason::RepositoryMovedOrForked,
-                    format!(
-                        "base repository full_name '{}' did not match expected '{}'",
-                        sanitize_detail(observed_name),
-                        query.repository.full_name()
-                    ),
-                    cache,
-                    true,
-                );
-            }
-        }
-        if let Some(expected_id) = query.repository.repo_id {
-            let observed_id = base_repo.get("id").and_then(serde_json::Value::as_u64);
-            if observed_id != Some(expected_id) {
-                return PullRequestObservation::unknown_for_query(
-                    query,
-                    ObservationUnknownReason::RepositoryMovedOrForked,
-                    "base repository immutable repo_id did not match expected repository",
-                    cache,
-                    true,
-                );
-            }
+    let Some(base_repo) = base_obj.get("repo").and_then(serde_json::Value::as_object) else {
+        return PullRequestObservation::unknown_for_query(
+            query,
+            ObservationUnknownReason::MalformedResponse,
+            "GitHub PR payload missing base.repo object required for repository identity verification",
+            cache,
+            true,
+        );
+    };
+    let Some(observed_name) = base_repo
+        .get("full_name")
+        .and_then(serde_json::Value::as_str)
+    else {
+        return PullRequestObservation::unknown_for_query(
+            query,
+            ObservationUnknownReason::MalformedResponse,
+            "GitHub PR payload missing base.repo.full_name",
+            cache,
+            true,
+        );
+    };
+    if !observed_name.eq_ignore_ascii_case(&query.repository.full_name()) {
+        return PullRequestObservation::unknown_for_query(
+            query,
+            ObservationUnknownReason::RepositoryMovedOrForked,
+            format!(
+                "base repository full_name '{}' did not match expected '{}'",
+                sanitize_detail(observed_name),
+                query.repository.full_name()
+            ),
+            cache,
+            true,
+        );
+    }
+    if let Some(expected_id) = query.repository.repo_id {
+        let observed_id = base_repo.get("id").and_then(serde_json::Value::as_u64);
+        if observed_id != Some(expected_id) {
+            return PullRequestObservation::unknown_for_query(
+                query,
+                ObservationUnknownReason::RepositoryMovedOrForked,
+                "base repository immutable repo_id did not match expected repository",
+                cache,
+                true,
+            );
         }
     }
 
-    let pr_number = pr_obj
-        .get("number")
-        .and_then(serde_json::Value::as_u64)
-        .or(query.pr_number);
-    let Some(pr_number) = pr_number else {
+    let Some(pr_number) = pr_obj.get("number").and_then(serde_json::Value::as_u64) else {
         return PullRequestObservation::unknown_for_query(
             query,
             ObservationUnknownReason::MalformedResponse,
@@ -840,6 +862,17 @@ pub fn normalize_github_pr_observation(
         .get("ref")
         .and_then(serde_json::Value::as_str)
         .map(str::to_owned);
+    if let Some(ref expected_base) = query.base_ref {
+        if base_ref.as_deref() != Some(expected_base.as_str()) {
+            return PullRequestObservation::unknown_for_query(
+                query,
+                ObservationUnknownReason::MalformedResponse,
+                "observed PR base.ref did not match queried base_ref",
+                cache,
+                true,
+            );
+        }
+    }
     let base_sha = base_obj
         .get("sha")
         .and_then(serde_json::Value::as_str)
@@ -848,6 +881,17 @@ pub fn normalize_github_pr_observation(
         .get("ref")
         .and_then(serde_json::Value::as_str)
         .map(str::to_owned);
+    if let Some(ref expected_head) = query.head_ref {
+        if head_ref.as_deref() != Some(expected_head.as_str()) {
+            return PullRequestObservation::unknown_for_query(
+                query,
+                ObservationUnknownReason::MalformedResponse,
+                "observed PR head.ref did not match queried head_ref",
+                cache,
+                true,
+            );
+        }
+    }
     let head_sha = head_obj
         .get("sha")
         .and_then(serde_json::Value::as_str)
@@ -952,9 +996,17 @@ pub fn normalize_github_pr_observation(
         }
     });
 
-    let required_checks = check_runs_json
-        .map(parse_github_check_runs)
-        .unwrap_or_default();
+    let required_checks = match check_runs_json {
+        Some(raw) => match parse_github_check_runs(raw) {
+            Ok(checks) => checks,
+            Err((reason, detail)) => {
+                return PullRequestObservation::unknown_for_query(
+                    query, reason, detail, cache, true,
+                );
+            }
+        },
+        None => Vec::new(),
+    };
 
     let branch_protection = branch_protection_json
         .map(|bp_json| parse_github_branch_protection(base_ref.as_deref().unwrap_or(""), bp_json));
@@ -1052,18 +1104,42 @@ fn classify_merge_method(
     }
 }
 
-fn parse_github_check_runs(value: &serde_json::Value) -> Vec<RequiredCheckObservation> {
+fn parse_github_check_runs(
+    value: &serde_json::Value,
+) -> Result<Vec<RequiredCheckObservation>, (ObservationUnknownReason, String)> {
     let Some(runs) = value
         .get("check_runs")
         .and_then(serde_json::Value::as_array)
     else {
-        return Vec::new();
+        return Err((
+            ObservationUnknownReason::MalformedResponse,
+            "GitHub check-runs payload missing check_runs array".to_owned(),
+        ));
     };
+    if let Some(total_count) = value.get("total_count").and_then(serde_json::Value::as_u64) {
+        if (runs.len() as u64) < total_count {
+            return Err((
+                ObservationUnknownReason::PaginationLimitExceeded,
+                format!(
+                    "GitHub check-runs response truncated ({} of {} total_count returned)",
+                    runs.len(),
+                    total_count
+                ),
+            ));
+        }
+    }
     let mut name_counts: BTreeMap<String, usize> = BTreeMap::new();
     let mut parsed = Vec::with_capacity(runs.len());
     for run in runs {
-        let Some(name) = run.get("name").and_then(serde_json::Value::as_str) else {
-            continue;
+        let Some(name) = run
+            .get("name")
+            .and_then(serde_json::Value::as_str)
+            .filter(|n| !n.trim().is_empty())
+        else {
+            return Err((
+                ObservationUnknownReason::MalformedResponse,
+                "GitHub check-runs entry missing non-empty name".to_owned(),
+            ));
         };
         *name_counts.entry(name.to_owned()).or_insert(0) += 1;
         let status = run
@@ -1105,7 +1181,7 @@ fn parse_github_check_runs(value: &serde_json::Value) -> Vec<RequiredCheckObserv
             .then_with(|| a.app_slug.cmp(&b.app_slug))
             .then_with(|| a.check_run_id.cmp(&b.check_run_id))
     });
-    parsed
+    Ok(parsed)
 }
 
 fn parse_github_branch_protection(
@@ -1217,7 +1293,10 @@ fn validate_api_origin(origin: &str) -> Result<(), DactylError> {
 }
 
 fn validate_bounded_text(field: &str, value: &str, max_len: usize) -> Result<(), DactylError> {
-    if value.is_empty() || value.len() > max_len || value.bytes().any(|b| b < 0x20 || b == 0x7F) {
+    if value.trim().is_empty()
+        || value.len() > max_len
+        || value.bytes().any(|b| b < 0x20 || b == 0x7F)
+    {
         return Err(DactylError::adapter_with_code(
             AdapterErrorKind::InvalidOperation,
             "invalid_forge_query",
@@ -1309,6 +1388,21 @@ pub(crate) fn revalidate_304_against_cache(
         if cached.head_ref.as_deref() != Some(expected_head.as_str()) {
             return stale("304 Not Modified cached_observation head_ref did not match query");
         }
+    }
+    if let Some(ref expected_base) = query.base_ref {
+        if cached.base_ref.as_deref() != Some(expected_base.as_str()) {
+            return stale("304 Not Modified cached_observation base_ref did not match query");
+        }
+    }
+    if query.fetch_branch_protection && cached.branch_protection.is_none() {
+        return stale(
+            "304 Not Modified cached_observation missing requested branch_protection observation",
+        );
+    }
+    if query.check_head_ref_deleted && cached.head_ref_deleted.is_none() {
+        return stale(
+            "304 Not Modified cached_observation missing requested head_ref_deleted observation",
+        );
     }
     if let Some(ref expected_sha) = query.expected_candidate_sha {
         let expected_lower = expected_sha.to_ascii_lowercase();
@@ -1730,17 +1824,56 @@ mod client {
                         "{}/repos/{}/{}/commits/{}/check-runs?per_page=100",
                         self.api_origin, query.repository.owner, query.repository.repo, sha
                     );
-                    if let Ok(resp) = self.get_async(&url, None).await {
-                        if resp.status == 200 {
-                            serde_json::from_slice::<serde_json::Value>(&resp.body).ok()
-                        } else {
-                            None
+                    match self.get_async(&url, None).await {
+                        Ok(resp) if resp.status == 200 => {
+                            match serde_json::from_slice::<serde_json::Value>(&resp.body) {
+                                Ok(parsed) => Some(parsed),
+                                Err(_) => {
+                                    return PullRequestObservation::unknown_for_query(
+                                        query,
+                                        ObservationUnknownReason::MalformedResponse,
+                                        "GitHub check-runs response was not valid JSON",
+                                        cache_from_headers(&primary_headers, pages_fetched),
+                                        true,
+                                    );
+                                }
+                            }
                         }
-                    } else {
-                        None
+                        Ok(resp) => {
+                            if let Some(unknown) = classify_non_200_status(
+                                query,
+                                resp.status,
+                                &resp.headers,
+                                pages_fetched,
+                            )? {
+                                return Ok(unknown);
+                            }
+                            return PullRequestObservation::unknown_for_query(
+                                query,
+                                ObservationUnknownReason::MalformedResponse,
+                                format!("GitHub check-runs request returned HTTP {}", resp.status),
+                                cache_from_headers(&primary_headers, pages_fetched),
+                                true,
+                            );
+                        }
+                        Err(reason) => {
+                            return PullRequestObservation::unknown_for_query(
+                                query,
+                                reason,
+                                "GitHub check-runs request failed or timed out",
+                                cache_from_headers(&primary_headers, pages_fetched),
+                                true,
+                            );
+                        }
                     }
                 } else {
-                    None
+                    return PullRequestObservation::unknown_for_query(
+                        query,
+                        ObservationUnknownReason::MalformedResponse,
+                        "fetch_checks requested but PR payload omitted head.sha",
+                        cache_from_headers(&primary_headers, pages_fetched),
+                        true,
+                    );
                 }
             } else {
                 None
@@ -2047,17 +2180,56 @@ mod client {
                         "{}/repos/{}/{}/commits/{}/check-runs?per_page=100",
                         self.api_origin, query.repository.owner, query.repository.repo, sha
                     );
-                    if let Ok(resp) = self.get_sync(&url, None) {
-                        if resp.status == 200 {
-                            serde_json::from_slice::<serde_json::Value>(&resp.body).ok()
-                        } else {
-                            None
+                    match self.get_sync(&url, None) {
+                        Ok(resp) if resp.status == 200 => {
+                            match serde_json::from_slice::<serde_json::Value>(&resp.body) {
+                                Ok(parsed) => Some(parsed),
+                                Err(_) => {
+                                    return PullRequestObservation::unknown_for_query(
+                                        query,
+                                        ObservationUnknownReason::MalformedResponse,
+                                        "GitHub check-runs response was not valid JSON",
+                                        cache_from_headers(&primary_headers, pages_fetched),
+                                        true,
+                                    );
+                                }
+                            }
                         }
-                    } else {
-                        None
+                        Ok(resp) => {
+                            if let Some(unknown) = classify_non_200_status(
+                                query,
+                                resp.status,
+                                &resp.headers,
+                                pages_fetched,
+                            )? {
+                                return Ok(unknown);
+                            }
+                            return PullRequestObservation::unknown_for_query(
+                                query,
+                                ObservationUnknownReason::MalformedResponse,
+                                format!("GitHub check-runs request returned HTTP {}", resp.status),
+                                cache_from_headers(&primary_headers, pages_fetched),
+                                true,
+                            );
+                        }
+                        Err(reason) => {
+                            return PullRequestObservation::unknown_for_query(
+                                query,
+                                reason,
+                                "GitHub check-runs request failed or timed out",
+                                cache_from_headers(&primary_headers, pages_fetched),
+                                true,
+                            );
+                        }
                     }
                 } else {
-                    None
+                    return PullRequestObservation::unknown_for_query(
+                        query,
+                        ObservationUnknownReason::MalformedResponse,
+                        "fetch_checks requested but PR payload omitted head.sha",
+                        cache_from_headers(&primary_headers, pages_fetched),
+                        true,
+                    );
                 }
             } else {
                 None

@@ -1040,7 +1040,10 @@ pub(crate) fn validate_reconcile_lookup(
 }
 
 fn validate_receipt_field(field: &str, value: &str, max_len: usize) -> Result<(), DactylError> {
-    if value.is_empty() || value.len() > max_len || value.bytes().any(|b| b < 0x20 || b == 0x7F) {
+    if value.trim().is_empty()
+        || value.len() > max_len
+        || value.bytes().any(|b| b < 0x20 || b == 0x7F)
+    {
         return Err(DactylError::adapter_with_code(
             AdapterErrorKind::InvalidOperation,
             "invalid_request",

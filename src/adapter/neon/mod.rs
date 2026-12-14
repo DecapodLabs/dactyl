@@ -321,7 +321,7 @@ fn decode_neon_response<T: for<'de> Deserialize<'de>>(
 ) -> Result<T, DactylError> {
     if !(200..300).contains(&status) {
         let error = remote_error(status, bytes, operation);
-        return if mutates && matches!(status, 408 | 502 | 504) {
+        return if mutates && matches!(status, 408 | 500..=599) {
             Err(mark_remote_uncertain(error))
         } else {
             Err(error)
