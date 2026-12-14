@@ -180,6 +180,14 @@
         "docs/relation-and-reference-transport.md",
         "tests/paired_reference_conformance_168.rs"
       ]
+    },
+    {
+      "id": "cp-168-paired-reference-fix-fields",
+      "summary": "Align ObservationPublishReceipt and ObservationReadQuery::Unit struct fields in paired_reference_conformance_168.rs (#168)",
+      "input_digest": "sha256:d471c54859758bd591fe0136bbd803e3b8b2f0acd10c2d1e6a44a7044d0cdb69",
+      "proof_refs": [
+        "tests/paired_reference_conformance_168.rs"
+      ]
     }
   ],
   "intents": {
@@ -224,32 +232,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "No architecture or runtime transport changes; existing StorageContext, read-only SQLite atomic/visit_rows, CloudConnector async control/receipt/observation, and ResourceBudget envelopes satisfy #168 paired-reference conformance without modification.",
-          "reviewed_code_fingerprint": "7a3777444f0f4c87b3667783e2fc216b6dda412decd65e74e1c684057a5f256b",
-          "reviewed_diff_fingerprint": "0c489acb4543e23584827b16be72313ceab8417163aec87ab63a91a38c74396d",
+          "reviewed_code_fingerprint": "24872f59f8978a8a2b3717d9463153963fc2bc1ac0e890f83673c12f91ff9d01",
+          "reviewed_diff_fingerprint": "d25733a0ea9145336dde318be02e7b2158433d2e8a91760983c3f19c6c5464b1",
           "spec_material_hash": "87f5ea79e907323dfb62d8d0946ab8fb2b481f4b8e8e2fb8c9d7faa59829318e"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "No public Rust library API or wire envelope changes; existing envelopes were qualified first per #168 and no incompatibility was reproduced.",
-          "reviewed_code_fingerprint": "7a3777444f0f4c87b3667783e2fc216b6dda412decd65e74e1c684057a5f256b",
-          "reviewed_diff_fingerprint": "0c489acb4543e23584827b16be72313ceab8417163aec87ab63a91a38c74396d",
+          "reviewed_code_fingerprint": "24872f59f8978a8a2b3717d9463153963fc2bc1ac0e890f83673c12f91ff9d01",
+          "reviewed_diff_fingerprint": "d25733a0ea9145336dde318be02e7b2158433d2e8a91760983c3f19c6c5464b1",
           "spec_material_hash": "29f5b2283b7fba007e3e032c9756bb265bf22cd47b07d2d3364a82cfa6dcdede"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No operational daemon, workflow, or proof command changes; scope is strictly paired-reference transport conformance tests and qualification documentation (#168).",
-          "reviewed_code_fingerprint": "7a3777444f0f4c87b3667783e2fc216b6dda412decd65e74e1c684057a5f256b",
-          "reviewed_diff_fingerprint": "0c489acb4543e23584827b16be72313ceab8417163aec87ab63a91a38c74396d",
+          "reviewed_code_fingerprint": "24872f59f8978a8a2b3717d9463153963fc2bc1ac0e890f83673c12f91ff9d01",
+          "reviewed_diff_fingerprint": "d25733a0ea9145336dde318be02e7b2158433d2e8a91760983c3f19c6c5464b1",
           "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "No trust boundary or auth policy changes; paired-reference tests assert existing DPoP, cross-scope refusal, grant revocation, and zero-SQLite-fallback boundaries (#168).",
-          "reviewed_code_fingerprint": "7a3777444f0f4c87b3667783e2fc216b6dda412decd65e74e1c684057a5f256b",
-          "reviewed_diff_fingerprint": "0c489acb4543e23584827b16be72313ceab8417163aec87ab63a91a38c74396d",
+          "reviewed_code_fingerprint": "24872f59f8978a8a2b3717d9463153963fc2bc1ac0e890f83673c12f91ff9d01",
+          "reviewed_diff_fingerprint": "d25733a0ea9145336dde318be02e7b2158433d2e8a91760983c3f19c6c5464b1",
           "spec_material_hash": "b77552f5ea869aacfab215e8341e91d599263c3dd89c9cec0eb0ff53387eae8e"
         }
       ],
@@ -261,7 +269,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797245528Z"
+      "updated_at": "1797246211Z"
     },
     "trajectory": {
       "active_boundaries": [

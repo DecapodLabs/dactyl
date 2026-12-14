@@ -173,8 +173,9 @@ fn unconditional_paired_reference_envelope_identity_and_disposition_contract() {
 
     // A receipt carrying REV_B for a request targeting REV_A must be rejected.
     let wrong_rev_receipt = ObservationPublishReceipt {
-        version: OBSERVATION_TRANSPORT_CONTRACT_VERSION,
-        status: ObservationPublishStatus::Published,
+        publish_status: ObservationPublishStatus::Published,
+        trust_class: Some("verified".to_owned()),
+        organization_id: "org-acme".to_owned(),
         project_id: "org-acme/repo-dactyl".to_owned(),
         schema_version: "obs.v1".to_owned(),
         unit_kind: "reference_page".to_owned(),
@@ -183,11 +184,9 @@ fn unconditional_paired_reference_envelope_identity_and_disposition_contract() {
         predecessor_sha: None,
         unit_key: SHARED_DISPLAY_LABEL.to_owned(),
         content_digest: digest_a,
+        canonical_digest: None,
         payload_bytes: 96,
-        attempt_id: "att-obs-168-a".to_owned(),
-        request_digest: obs_req_a.request_digest().unwrap(),
-        receipt_id: Some("rcpt-wrong-rev".to_owned()),
-        recorded_at: Some("2026-12-14T00:00:00Z".to_owned()),
+        published_at: Some("2026-12-14T00:00:00Z".to_owned()),
     };
     let sub_err = wrong_rev_receipt
         .validate_against_request(&obs_req_a)
@@ -722,12 +721,11 @@ mod cloud_paired_reference_conformance {
     use dactyl_db::{
         compute_observation_payload_digest, ActionReceiptAppendOutcome, ActionReceiptAppendRequest,
         ActionReceiptEnvelope, ActionReceiptPage, ActionReceiptReconciliation, ActionReceiptStatus,
-        AdapterErrorKind, CloudConnector, CloudResponseMetadata, ObservationPublishReceipt,
-        ObservationPublishStatus, ObservationReadQuery, ObservationReadback, OperationAttempt,
-        OperationKind, OperationalAction, ReadRetryPolicy, ReceiptCursor, RequestProof,
-        RequestProofInput, RequestProofSigner, ResourceBudget, ServiceOutcomeClass,
-        SupabaseRpcConfig, ACTION_RECEIPT_ENVELOPE_VERSION, EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION,
-        GENESIS_RECEIPT_CHAIN_HASH, OBSERVATION_TRANSPORT_CONTRACT_VERSION,
+        AdapterErrorKind, CloudConnector, CloudResponseMetadata, ObservationReadQuery,
+        ObservationReadback, OperationAttempt, OperationKind, OperationalAction, ReadRetryPolicy,
+        ReceiptCursor, RequestProof, RequestProofInput, RequestProofSigner, ResourceBudget,
+        ServiceOutcomeClass, SupabaseRpcConfig, ACTION_RECEIPT_ENVELOPE_VERSION,
+        EXACT_NUMERIC_RECEIPT_ENVELOPE_VERSION, GENESIS_RECEIPT_CHAIN_HASH,
     };
     use serde_json::{json, Value};
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
@@ -1249,8 +1247,7 @@ mod cloud_paired_reference_conformance {
                                     200,
                                     &[("Decapod-Cloud-Request-Id", req_id)],
                                     &json!({
-                                        "version": OBSERVATION_TRANSPORT_CONTRACT_VERSION,
-                                        "mode": "unit",
+                                        "status": "ok",
                                         "project_id": "org-acme/repo-dactyl",
                                         "organization_id": "org-acme",
                                         "schema_version": "obs.v1",
@@ -1609,10 +1606,10 @@ mod cloud_paired_reference_conformance {
                     &ObservationReadQuery::Unit {
                         project_id: "org-acme/repo-dactyl".to_owned(),
                         organization_id: Some("org-acme".to_owned()),
-                        schema_version: "obs.v1".to_owned(),
                         unit_kind: "reference_page".to_owned(),
                         commit_sha: REV_A.to_owned(),
                         unit_key: SHARED_DISPLAY_LABEL.to_owned(),
+                        expected_tree_sha: Some(TREE_A.to_owned()),
                     },
                     Some("dpc_at_paired_168"),
                     None,
@@ -1628,10 +1625,10 @@ mod cloud_paired_reference_conformance {
                     &ObservationReadQuery::Unit {
                         project_id: "org-acme/repo-dactyl".to_owned(),
                         organization_id: Some("org-acme".to_owned()),
-                        schema_version: "obs.v1".to_owned(),
                         unit_kind: "reference_page".to_owned(),
                         commit_sha: REV_B.to_owned(),
                         unit_key: SHARED_DISPLAY_LABEL.to_owned(),
+                        expected_tree_sha: Some(TREE_B.to_owned()),
                     },
                     Some("dpc_at_paired_168"),
                     None,
@@ -1692,23 +1689,6 @@ mod cloud_paired_reference_conformance {
             assert!(serial_elapsed < Duration::from_secs(10));
 
             let _ = ActionReceiptAppendOutcome::Appended(receipt_env_a);
-            let _ = ObservationPublishReceipt {
-                version: OBSERVATION_TRANSPORT_CONTRACT_VERSION,
-                status: ObservationPublishStatus::Published,
-                project_id: "org-acme/repo-dactyl".to_owned(),
-                schema_version: "obs.v1".to_owned(),
-                unit_kind: "reference_page".to_owned(),
-                commit_sha: REV_A.to_owned(),
-                tree_sha: TREE_A.to_owned(),
-                predecessor_sha: None,
-                unit_key: SHARED_DISPLAY_LABEL.to_owned(),
-                content_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000".to_owned(),
-                payload_bytes: 2,
-                attempt_id: "att-unused".to_owned(),
-                request_digest: "sha256:0000000000000000000000000000000000000000000000000000000000000000".to_owned(),
-                receipt_id: None,
-                recorded_at: None,
-            };
             server_task.abort();
         });
 
