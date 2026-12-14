@@ -5,6 +5,24 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.29.0](https://github.com/DecapodLabs/dactyl/compare/v0.28.0...v0.29.0) (2026-12-14)
+
+
+### Features
+
+* **cloud:** cut over default origin to api.decapodlabs.ai with enrollment diagnostics and MFA transport ([#165](https://github.com/DecapodLabs/dactyl/issues/165)) ([da53a5e](https://github.com/DecapodLabs/dactyl/commit/da53a5e5a9375b967fcb2c31b670c07ffaecd1dc))
+* **cloud:** cut over default origin to api.decapodlabs.ai with enrollment diagnostics and MFA transport ([#165](https://github.com/DecapodLabs/dactyl/issues/165)) ([fc2b759](https://github.com/DecapodLabs/dactyl/commit/fc2b759b122a20504b679d5395fa15828e468bb6))
+* **release:** add fail-closed Release Please qualification helper and contract tests ([#173](https://github.com/DecapodLabs/dactyl/issues/173)) ([4fe7e10](https://github.com/DecapodLabs/dactyl/commit/4fe7e1014d896a228ebc8fd5dca5bf3b53f0a1aa))
+* **release:** add fail-closed Release Please qualification helper and contract tests ([#173](https://github.com/DecapodLabs/dactyl/issues/173)) ([4653112](https://github.com/DecapodLabs/dactyl/commit/46531127f1481ac884dc32ff3d1a28b8238e00ba))
+
+
+### Bug Fixes
+
+* **observation,forge,receipts:** harden cross-tenant readback, denominators, timeouts, whitespace preflight, and post-send uncertainty ([f4b2d72](https://github.com/DecapodLabs/dactyl/commit/f4b2d72a2e32899e6fd415b96a8a3628eb6bb4f0))
+* **observation,forge,receipts:** harden cross-tenant readback, denominators, timeouts, whitespace preflight, and post-send uncertainty ([af94cdd](https://github.com/DecapodLabs/dactyl/commit/af94cdd38b7a2786f7af4a84cf686faddde41453))
+* **test:** align observation receipt and unit query fields in [#168](https://github.com/DecapodLabs/dactyl/issues/168) conformance test ([977d2b7](https://github.com/DecapodLabs/dactyl/commit/977d2b7d443e0743e2979aa8c44ace00fa2db059))
+* **test:** bind async request bodies and parse /cloud-control request envelope in [#168](https://github.com/DecapodLabs/dactyl/issues/168) test ([ace9d73](https://github.com/DecapodLabs/dactyl/commit/ace9d73a902544414eaf827003f34e23b07d7136))
+
 ## [0.28.0](https://github.com/DecapodLabs/dactyl/compare/v0.27.0...v0.28.0) (2026-12-13)
 
 
