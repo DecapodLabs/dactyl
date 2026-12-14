@@ -32,10 +32,7 @@ fn portable_connector_types_redact_secrets_and_reject_local_misuse() {
         "supabase"
     );
     assert!(DEFAULT_CLOUD_ORIGIN.starts_with("https://"));
-    assert_eq!(
-        DEFAULT_CLOUD_ORIGIN,
-        "https://goyxpcmxetztjlrrcwew.supabase.co"
-    );
+    assert_eq!(DEFAULT_CLOUD_ORIGIN, "https://api.decapodlabs.ai");
     assert_eq!(FIRST_PARTY_CLOUD_ORIGIN, "https://api.decapodlabs.ai");
     assert_eq!(FIRST_PARTY_AUTH_PATH, "/auth");
     assert_eq!(FIRST_PARTY_REPO_PATH_PREFIX, "/decapod");
@@ -1176,12 +1173,10 @@ mod cloud_and_multi_workspace {
             DEFAULT_CLOUD_ORIGIN, FIRST_PARTY_CLOUD_ORIGIN,
         };
 
-        // 1. Default origin stays on Supabase-provisioned hostname until live cutover is proven;
-        //    staged first-party origin is explicit and valid.
-        assert_eq!(
-            DEFAULT_CLOUD_ORIGIN,
-            "https://goyxpcmxetztjlrrcwew.supabase.co"
-        );
+        // 1. Default origin is cut over to the first-party custom HTTPS origin (#165);
+        //    legacy supabase.co hostname is never a fallback.
+        const LEGACY_SUPABASE_ORIGIN: &str = "https://goyxpcmxetztjlrrcwew.supabase.co";
+        assert_eq!(DEFAULT_CLOUD_ORIGIN, FIRST_PARTY_CLOUD_ORIGIN);
         assert_eq!(FIRST_PARTY_CLOUD_ORIGIN, "https://api.decapodlabs.ai");
         CloudConnector::validate_origin(FIRST_PARTY_CLOUD_ORIGIN).unwrap();
 
@@ -1247,7 +1242,7 @@ mod cloud_and_multi_workspace {
             .unwrap();
         for bad_browser_url in [
             format!(
-                "{DEFAULT_CLOUD_ORIGIN}/functions/v1/decapod-onboarding/begin?flow_id={FLOW}&ticket=t1"
+                "{LEGACY_SUPABASE_ORIGIN}/functions/v1/decapod-onboarding/begin?flow_id={FLOW}&ticket=t1"
             ),
             format!("{FIRST_PARTY_CLOUD_ORIGIN}/auth?flow_id={FLOW}&ticket=t1"),
             format!(
@@ -1265,8 +1260,8 @@ mod cloud_and_multi_workspace {
         }
 
         // 2. Origin-bound discovery rejects mismatched project_origin (e.g. server still
-        //    advertising DEFAULT_CLOUD_ORIGIN or FIRST_PARTY_CLOUD_ORIGIN on a different origin).
-        for mismatched_origin in [DEFAULT_CLOUD_ORIGIN, FIRST_PARTY_CLOUD_ORIGIN] {
+        //    advertising LEGACY_SUPABASE_ORIGIN or FIRST_PARTY_CLOUD_ORIGIN on a different origin).
+        for mismatched_origin in [LEGACY_SUPABASE_ORIGIN, FIRST_PARTY_CLOUD_ORIGIN] {
             let (origin, _rx, handle) = mock_server(vec![(
                 200,
                 json!({

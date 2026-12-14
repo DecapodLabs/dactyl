@@ -1,5 +1,18 @@
 # Interfaces
 
+## First-party default origin, enrollment diagnostic, operation-ID retention, and MFA transport surfaces (issue #165)
+
+- **Default origin & signup exports (`src/connector.rs`, `src/lib.rs`)**: `DEFAULT_CLOUD_ORIGIN` is now `"https://api.decapodlabs.ai"` (`FIRST_PARTY_CLOUD_ORIGIN`), so `SupabaseRpcConfig::v1(DEFAULT_CLOUD_ORIGIN, ...)` also activates `#167` strict DPoP enforcement automatically while legacy `https://goyxpcmxetztjlrrcwew.supabase.co` remains non-first-party unless explicitly opted in. Unconditionally exports `FIRST_PARTY_WEBAPP_ORIGIN` (`"https://decapodlabs.ai"`), `CLOUD_SIGNUP_URL` (`"https://decapodlabs.ai/signup/"`), `canonical_signup_url(repository: Option<&str>) -> String`, and `CloudEnrollmentDiagnostic` (`code()`, `signup_url()`, `requires_reauthentication()`, `operation_id()`, `request_id()`, with correlation IDs redacted in `Debug`). Both `CloudConnector` and `LogicalConnector` expose `canonical_signup_url(&self, org: &str, repo: &str) -> Result<String, DactylError>` (failing closed with `cloud_connector_required` on local SQLite and `Protocol` on invalid segments).
+- **Disposition & metadata extensions (`src/error.rs`, `src/connector.rs`)**: Adds `CloudResponseMetadata::operation_id(&self) -> Option<&str>`, `OperationalDisposition::operation_id(&self) -> Option<&str>`, `OperationalDisposition::enrollment_diagnostic(&self, repository: Option<&str>) -> Option<CloudEnrollmentDiagnostic>`, and `DactylError::enrollment_diagnostic(&self, repository: Option<&str>) -> Option<CloudEnrollmentDiagnostic>`.
+- **MFA factor transport & redacted types (`src/connector.rs`, `src/cloud.rs`, `src/lib.rs`)**: Unconditionally exports `MfaFactorSummary`, `MfaTotpEnrollment`, and `MfaChallenge` (redacting `id`, `factor_id`, `secret`, `uri`, and `qr_code` in `Debug`). Adds sync/async `list_mfa_factors*`, `enroll_mfa_totp*`, `challenge_mfa_factor*`, `verify_mfa_challenge*` (including `*_with_metadata*`), and `unenroll_mfa_factor*` on `CloudConnector` and `LogicalConnector` (local SQLite fails closed with `AdapterErrorKind::Capability` / `cloud_connector_required`).
+- **Allowlisted `#165` / `#2042` Cloud & MFA wire codes (`src/http_pool.rs`)**:
+  - `AdapterErrorKind::Authentication`: `mfa_verification_failed`, `mfa_verification_rejected`, `invalid_mfa_code`, `mfa_challenge_expired`.
+  - `AdapterErrorKind::Authorization`: `insufficient_aal`, `repository_not_activated`, `workspace_custody_denied`.
+  - `AdapterErrorKind::Conflict`: `mfa_factor_name_conflict`, `mfa_verified_factor_exists`, `proof_acceptance_exclusive_conflict`.
+  - `AdapterErrorKind::NotFound`: `mfa_factor_not_found`.
+  - `AdapterErrorKind::Capability`: `mfa_totp_enroll_disabled`, `mfa_totp_verify_disabled`.
+  - `AdapterErrorKind::Quota`: `too_many_enrolled_mfa_factors`.
+
 ## Bounded revision-bound observation publication and readback transport (issue #193)
 
 - **Unconditional observation transport exports (`src/observation.rs`, `src/lib.rs`)**: Exports `OBSERVATION_TRANSPORT_CONTRACT_VERSION` (`1`), `MAX_OBSERVATION_PAYLOAD_BYTES` (`262_144`), `MAX_OBSERVATION_COMPLETENESS_BYTES` (`4_096`), `MAX_OBSERVATION_UNIT_KEY_BYTES` (`256`), `MAX_OBSERVATION_UNIT_KIND_BYTES` (`64`), `MAX_OBSERVATION_VERSION_BYTES` (`128`), `MAX_OBSERVATION_SCOPE_BYTES` (`512`), `MAX_OBSERVATION_REVISIONS_PAGE` (`200`), `compute_observation_payload_digest`, `ObservationUnitRequest` (`validate`, `request_digest`, `to_control_body`), `ObservationPublishStatus::{Published, AcceptedReplay}`, `ObservationPublishReceipt` (`from_control_response`, `validate_against_request`), `ObservationPublishDisposition::{Published, AcceptedReplay, Conflict, Denied, Retryable, Unavailable, Unknown}` (`receipt`, `is_confirmed`, `requires_readback_reconciliation`, `kind_str`), `classify_observation_publish_error`, `ObservationReadQuery::{Latest, Unit}` (`validate`, `to_control_body`), `ObservationUnitSummary`, `ObservationRevisionSummary`, `ObservationLatestReadback`, `ObservationUnitReadback` (`verify_matches_request`, `verify_matches_receipt`), and `ObservationReadback` (`from_control_response`) across all Cargo feature combinations (`default`, `sqlite`, `neon`, `supabase`, Rust `1.85` MSRV preserved).
@@ -427,8 +440,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (41 files), `tools/` (5 files)
+- Repository signal fingerprint: `13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (42 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

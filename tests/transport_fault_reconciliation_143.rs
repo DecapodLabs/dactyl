@@ -16,10 +16,7 @@ use dactyl_db::{
 
 #[test]
 fn cutover_origin_constants_and_no_local_fallback_are_preserved_across_features() {
-    assert_eq!(
-        DEFAULT_CLOUD_ORIGIN,
-        "https://goyxpcmxetztjlrrcwew.supabase.co"
-    );
+    assert_eq!(DEFAULT_CLOUD_ORIGIN, "https://api.decapodlabs.ai");
     assert_eq!(FIRST_PARTY_CLOUD_ORIGIN, "https://api.decapodlabs.ai");
 
     let dir = tempfile::tempdir().unwrap();
@@ -2295,9 +2292,10 @@ mod fault_reconciliation_campaign {
             .lock()
             .unwrap() = None;
 
-        // 2. Coexistence across DEFAULT_CLOUD_ORIGIN <-> FIRST_PARTY_CLOUD_ORIGIN without ambient env mutation
-        let default_conn = LogicalConnector::cloud_with_config(
-            SupabaseRpcConfig::v1(DEFAULT_CLOUD_ORIGIN, KEY).with_device_gateway(),
+        // 2. Coexistence across explicit legacy origin <-> FIRST_PARTY_CLOUD_ORIGIN without ambient env mutation
+        const LEGACY_SUPABASE_ORIGIN: &str = "https://goyxpcmxetztjlrrcwew.supabase.co";
+        let legacy_conn = LogicalConnector::cloud_with_config(
+            SupabaseRpcConfig::v1(LEGACY_SUPABASE_ORIGIN, KEY).with_device_gateway(),
         )
         .unwrap();
         let first_party_conn = LogicalConnector::cloud_with_config(
@@ -2305,7 +2303,7 @@ mod fault_reconciliation_campaign {
         )
         .unwrap();
         assert_eq!(
-            default_conn.canonical_auth_url().unwrap(),
+            legacy_conn.canonical_auth_url().unwrap(),
             "https://goyxpcmxetztjlrrcwew.supabase.co/auth"
         );
         assert_eq!(

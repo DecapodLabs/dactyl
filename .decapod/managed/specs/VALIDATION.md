@@ -1,5 +1,10 @@
 # Validation
 
+## First-party Cloud origin discovery, enrollment diagnostics, MFA, and zero-SQLite proof (issue #165)
+
+- **Origin, enrollment, header/JSON, MFA, and zero-SQLite suite (`tests/cloud_origin_enrollment_165.rs`, `tests/first_party_dpop_167.rs`, `tests/cloud_connector.rs`, `tests/logical_connector.rs`, `tests/transport_fault_reconciliation_143.rs`)**: Verifies `DEFAULT_CLOUD_ORIGIN == FIRST_PARTY_CLOUD_ORIGIN` (`https://api.decapodlabs.ai`) with automatic `#167` strict DPoP enforcement, legacy hostname mismatch rejection, `canonical_signup_url` validation, `CloudEnrollmentDiagnostic` emission strictly for unactivated repositories (and never on `401` or `429`/`503`/timeout), header-vs-JSON denial & `operation_id` agreement and `provenance_conflict` fail-closed refusal, redacted human-bearer MFA lifecycle (`list`, `enroll`, `challenge`, `verify`, `unenroll`, rejected/expired codes, fresh retry, `Uncertain` on post-send drop), and zero local SQLite artifact creation across all 8 Cargo feature combinations and Rust `1.85.0` MSRV.
+- **Live read-only origin check & evidence boundary**: Live `GET https://api.decapodlabs.ai/functions/v1/decapod-onboarding/config` returned HTTP `200` advertising `"version":1,"project_origin":"https://api.decapodlabs.ai","schema":"dactyl_api"` (`2026-12-10` and `2026-12-14`); interactive authenticated Cloud writes and live MFA challenges against hosted Propodus remain external to offline driver qualification (`unavailable` in offline CI).
+
 ## Governed Release Please candidate qualification proof (issue #173)
 
 - **Python qualification suite (`tools/release/test_qualify_release_candidate.py`)**: Exercises `tools/release/qualify_release_candidate.py` against temporary Git repositories reproducing `origin/main` (including PR `#188`'s stale `INTERFACES.md: updated` hazard) and synthetic Release Please metadata PRs. Verifies end-to-end `inspect` -> `render-spec-update --apply` -> 1-file checkpointed commits -> `verify-preservation` (`status = "ok"`), zero bypass flags in `plan-commands`, and explicit fail-closed refusals for `NON_METADATA_DIFF`, `MISSING_GENERATED_FILE`, `VERSION_MISMATCH`, `GENERATED_BYTES_MUTATED`, `DISALLOWED_QUALIFICATION_PATH`, `COMMANDS_CONTRACT_CHANGED`, `INHERITED_GOVERNANCE_IDENTITY`, `SPEC_REVIEW_DISPOSITION_MISMATCH`, `FINGERPRINT_ONLY_SPECS`, `GENERATED_MARKER_COLLISION`, and `MULTI_FILE_COMMIT`. Compatible with both Python `3.11+` (`tomllib`) and macOS system Python `3.9+`.
@@ -411,15 +416,15 @@ Generated capability obligations: `public-api` is declared for this project. The
 ## Codebase Contract Snapshot
 
 - CI workflows (4): `.github/workflows/decapod-validate.yml`, `.github/workflows/pages.yml`, `.github/workflows/release.yml`, `.github/workflows/rust-contract.yml`
-- Integration test targets (38): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/bounded_service_transitions_183.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cleanup_receipts_and_runners_164.rs`, `tests/cloud_connector.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/first_party_dpop_167.rs`, `tests/forge_observation_164.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, `tests/native_service.rs`, (+22 more)
+- Integration test targets (39): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/bounded_service_transitions_183.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cleanup_receipts_and_runners_164.rs`, `tests/cloud_connector.rs`, `tests/cloud_origin_enrollment_165.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/first_party_dpop_167.rs`, `tests/forge_observation_164.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, (+23 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (41 files), `tools/` (5 files)
+- Repository signal fingerprint: `13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (42 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
