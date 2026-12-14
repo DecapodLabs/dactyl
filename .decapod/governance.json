@@ -182,6 +182,14 @@
         "tests/release_configuration.rs",
         "tools/release/test_qualify_release_candidate.py"
       ]
+    },
+    {
+      "id": "cp-173-plan-approved",
+      "summary": "Approve plan state for #173 full validation",
+      "input_digest": "sha256:e06763c651263a668cf913c0fd22d21b3fc8b1adfb697d28f2ebde9378789586",
+      "proof_refs": [
+        "tests/release_configuration.rs"
+      ]
     }
   ],
   "intents": {
@@ -255,7 +263,7 @@
           "spec_material_hash": "9c2e1066f3ee0e9dfc3575333a0e01f3b356eff0b0afede590a523379a25a481"
         }
       ],
-      "state": "DRAFT",
+      "state": "APPROVED",
       "stop_conditions": [],
       "title": "Qualify Release Please candidates with governed living specs (#173)",
       "todo_ids": [
@@ -263,7 +271,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797240164Z"
+      "updated_at": "1797240223Z"
     },
     "trajectory": {
       "active_boundaries": [
