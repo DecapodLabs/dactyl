@@ -1,5 +1,10 @@
 # Security
 
+## Fail-closed cross-tenant readback, check-run integrity, and uncertainty boundaries
+
+- **Cross-tenant & tampered-payload readback prevention (`src/observation.rs`, `tests/evidence_integrity_audit.rs`)**: Enforces `organization_id`, `project_id`, `tree_sha`, and SHA-256 `payload`-vs-`content_digest` parity on every observation publish receipt and readback path, plus denominator consistency on `Latest` readbacks so partial or cross-tenant responses cannot pass as valid.
+- **Anti-spoofing & timeout preservation (`src/forge_observation.rs`, `src/runner_cleanup.rs`, `src/action_receipt.rs`, `src/cleanup_receipt.rs`, `src/adapter/neon/mod.rs`, `src/cloud.rs`, `src/adapter/supabase.rs`)**: Blocks null/missing `base.repo` anti-spoofing bypasses, mismatched `base_ref`/`head_ref`, truncated check-run denominators, silently swallowed `/check-runs` timeouts/5xx errors, tampered `effect_digest` on forge receipt envelopes, whitespace-only evidence references, container daemon/context `"not found"` coercion into verified absence, and post-send `500`/`503` or tampered-receipt-response misclassification as rolled back instead of `MutationOutcome::Uncertain`.
+
 ## First-party origin cutover, header/JSON denial agreement, MFA secret redaction, and zero-SQLite invariants (issue #165)
 
 - **Origin pinning & zero legacy/SQLite fallback (`src/connector.rs`, `src/cloud.rs`, `tests/cloud_origin_enrollment_165.rs`)**: `DEFAULT_CLOUD_ORIGIN` binds directly to `https://api.decapodlabs.ai`. `CloudConnector::discover_with_metadata*` rejects legacy `goyxpcmxetztjlrrcwew.supabase.co` `project_origin` advertisements, refuses HTTP `3xx` redirects, and never creates or falls back to local SQLite files across discovery failures, unactivated repositories, stale/foreign/revoked sessions, or unsupported backends.
@@ -253,8 +258,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `16c4e0666c99c5a818f09c4fc118210aac1326b02a3cc4f0810349357dde5100`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (43 files), `tools/` (5 files)
+- Repository signal fingerprint: `a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (44 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "da53a5e5a9375b967fcb2c31b670c07ffaecd1dc",
+    "accepted_commit": "bca9272103ccad57a8ca6ef2b39e66ef24671262",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -156,50 +156,32 @@
     }
   },
   "change": {
-    "id": "change_01M9T2CTK7RDPX18YNKE00XYWN",
-    "base_commit": "da53a5e5a9375b967fcb2c31b670c07ffaecd1dc",
+    "id": "change_01M9TAQXQE214RXYKNKCY42YDZ",
+    "base_commit": "bca9272103ccad57a8ca6ef2b39e66ef24671262",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-168-paired-reference-conformance": {
-      "statement": "Dactyl existing read-only transport, receipt, and observation envelopes satisfy paired-reference transport conformance (#168 / decapod#2394) across local SQLite and signed Cloud HTTP/RPC with zero public API expansion: interleaved same-label/distinct-revision pages, delayed responses, explicit mid-flight cancellation (releasing SQLite read locks and HTTP pool permits), fail-closed stale-generation refusal after advancing observation generation, zero implicit latest substitution, zero cross-reference mixing, zero auto-retries on conflict/auth/stale codes, historical receipt readback after transient writer retirement, and zero local SQLite fallback.",
-      "falsifier": "Any test in tests/paired_reference_conformance_168.rs or tools/proof/check.py fails, any mixed-generation or cross-reference page is accepted, cancellation leaks an HTTP pool permit or reports complete=true, any stale/conflict/auth refusal auto-retries, or Cloud refusal modifies a retained local SQLite file.",
+    "claim-dactyl-evidence-integrity": {
+      "statement": "Dactyl rejects cross-tenant/cross-project and tampered-payload observation readbacks, inconsistent revision denominators, whitespace-only evidence references, forge anti-spoofing bypasses and truncated/5xx check-runs, container runtime context-not-found coercion into verified absence, and misclassified post-send 5xx or tampered-receipt append uncertainty.",
+      "falsifier": "Any test in tests/evidence_integrity_audit.rs or tools/proof/check.py fails, or decapod validate reports fail>0.",
       "status": "supported",
       "proof_refs": [
-        "docs/relation-and-reference-transport.md",
-        "tests/paired_reference_conformance_168.rs"
+        "tests/evidence_integrity_audit.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-168-paired-reference-conformance",
-      "summary": "Add paired-reference transport conformance suite across SQLite and signed Cloud HTTP/RPC with delay, cancellation, and generation-change qualification (#168)",
-      "input_digest": "sha256:b4adce3d059021243d72bd4ab5cf6147a77b37adfc304c519e35ba9e4abe001e",
+      "id": "ckpt-dactyl-evidence-integrity",
+      "summary": "Harden observation readback, forge anti-spoofing/denominators/timeouts, receipt preflight, runner cleanup classification, and post-send uncertainty",
+      "input_digest": "sha256:4e137b158f6b5ee6e71f802509e6cae85d9b6a15bfdbecd22670b731eaea4425",
       "proof_refs": [
-        "docs/relation-and-reference-transport.md",
-        "tests/paired_reference_conformance_168.rs"
-      ]
-    },
-    {
-      "id": "cp-168-paired-reference-fix-fields",
-      "summary": "Align ObservationPublishReceipt and ObservationReadQuery::Unit struct fields in paired_reference_conformance_168.rs (#168)",
-      "input_digest": "sha256:d471c54859758bd591fe0136bbd803e3b8b2f0acd10c2d1e6a44a7044d0cdb69",
-      "proof_refs": [
-        "tests/paired_reference_conformance_168.rs"
-      ]
-    },
-    {
-      "id": "cp-168-paired-reference-final",
-      "summary": "Fix async body bindings and loopback /cloud-control request parsing in paired_reference_conformance_168.rs (#168)",
-      "input_digest": "sha256:0d95db4d131d25f4d35117b94a9db1970d105e39bddfb260f8134e098e184ee5",
-      "proof_refs": [
-        "tests/paired_reference_conformance_168.rs"
+        "tests/evidence_integrity_audit.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M9T2CTK7RDPX18YNKE00XYWN": {
+    "intent:change_01M9TAQXQE214RXYKNKCY42YDZ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -209,14 +191,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
+      "id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify paired-reference transport conformance and bounded resource-reference receipt integrity (#168)",
-      "refined_intent": "Qualify paired-reference transport conformance and bounded resource-reference receipt integrity (#168)",
+      "raw_intent": "Harden Dactyl observation readback, forge pagination/timeout, receipt validation, and uncertainty invariants",
+      "refined_intent": "Harden Dactyl observation readback, forge pagination/timeout, receipt validation, and uncertainty invariants",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -229,7 +211,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Qualify paired-reference transport conformance and bounded resource-reference receipt integrity (#168)",
+      "intent": "Harden Dactyl observation readback, forge pagination/timeout, receipt validation, and uncertainty invariants",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -237,56 +219,56 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No architecture or runtime transport changes; existing StorageContext, read-only SQLite atomic/visit_rows, CloudConnector async control/receipt/observation, and ResourceBudget envelopes satisfy #168 paired-reference conformance without modification.",
-          "reviewed_code_fingerprint": "16c4e0666c99c5a818f09c4fc118210aac1326b02a3cc4f0810349357dde5100",
-          "reviewed_diff_fingerprint": "76b9901a5da6b2ce7f4c7b6ea629ea206018bb2fe8e3ca26154db4198cab0360",
-          "spec_material_hash": "87f5ea79e907323dfb62d8d0946ab8fb2b481f4b8e8e2fb8c9d7faa59829318e"
+          "reason": "Documented observation tenant/payload/denominator verification, forge anti-spoofing/check-run denominator/timeout/304 hardening, whitespace rejection, container error classification, and post-send uncertainty",
+          "reviewed_code_fingerprint": "a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235",
+          "reviewed_diff_fingerprint": "5b7caf4fa0587ebb2669990720644b4b73e00774831a0a593c5a3510d9297b25",
+          "spec_material_hash": "bf12f474de6239d20f013926929a64b0e158c8ac7c991747aaaa9ae5491327d3"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public Rust library API or wire envelope changes; existing envelopes were qualified first per #168 and no incompatibility was reproduced.",
-          "reviewed_code_fingerprint": "16c4e0666c99c5a818f09c4fc118210aac1326b02a3cc4f0810349357dde5100",
-          "reviewed_diff_fingerprint": "76b9901a5da6b2ce7f4c7b6ea629ea206018bb2fe8e3ca26154db4198cab0360",
-          "spec_material_hash": "29f5b2283b7fba007e3e032c9756bb265bf22cd47b07d2d3364a82cfa6dcdede"
+          "reason": "Documented tightened fail-closed readback and preflight invariants across observation, forge_observation, action_receipt, cleanup_receipt, runner_cleanup, neon, cloud, and supabase with zero breaking API changes",
+          "reviewed_code_fingerprint": "a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235",
+          "reviewed_diff_fingerprint": "5b7caf4fa0587ebb2669990720644b4b73e00774831a0a593c5a3510d9297b25",
+          "spec_material_hash": "1eb2d81610eda7899141aed91c4aa3e1ef8a790d65de70b391cd1c5852e515ff"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No operational daemon, workflow, or proof command changes; scope is strictly paired-reference transport conformance tests and qualification documentation (#168).",
-          "reviewed_code_fingerprint": "16c4e0666c99c5a818f09c4fc118210aac1326b02a3cc4f0810349357dde5100",
-          "reviewed_diff_fingerprint": "76b9901a5da6b2ce7f4c7b6ea629ea206018bb2fe8e3ca26154db4198cab0360",
+          "reason": "Build, proof-container, and release operational workflow boundaries are unchanged by transport/readback fail-closed hardening",
+          "reviewed_code_fingerprint": "a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235",
+          "reviewed_diff_fingerprint": "5b7caf4fa0587ebb2669990720644b4b73e00774831a0a593c5a3510d9297b25",
           "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No trust boundary or auth policy changes; paired-reference tests assert existing DPoP, cross-scope refusal, grant revocation, and zero-SQLite-fallback boundaries (#168).",
-          "reviewed_code_fingerprint": "16c4e0666c99c5a818f09c4fc118210aac1326b02a3cc4f0810349357dde5100",
-          "reviewed_diff_fingerprint": "76b9901a5da6b2ce7f4c7b6ea629ea206018bb2fe8e3ca26154db4198cab0360",
-          "spec_material_hash": "b77552f5ea869aacfab215e8341e91d599263c3dd89c9cec0eb0ff53387eae8e"
+          "reason": "Documented cross-tenant observation readback rejection, payload digest parity, forge anti-spoofing and check-run denominator guards, container context-not-found fail-closed handling, and post-send 5xx/tampered-receipt uncertainty",
+          "reviewed_code_fingerprint": "a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235",
+          "reviewed_diff_fingerprint": "5b7caf4fa0587ebb2669990720644b4b73e00774831a0a593c5a3510d9297b25",
+          "spec_material_hash": "69db9f07b2145dd395f24d58a88701ef414a944d4962d092ad1dbfef9fde8189"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify paired-reference transport conformance and bounded resource-reference receipt integrity (#168)",
+      "title": "Harden Dactyl observation readback, forge pagination/timeout, receipt validation, and uncertainty invariants",
       "todo_ids": [
-        "code_01m9t2avhf5p7qby"
+        "data_01m9tapq3se5jwhj"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797246836Z"
+      "updated_at": "1797255050Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:5617bf274bc58971d04f5524cd3c2ea8315499d5f6c42ea757a1177412a5bd8f",
+      "artifact_hash": "sha256:a151ae5905f6e79db2cc38d564637947165d966b5bf49bcdabaa23825e6d7f54",
       "checks": [
         {
-          "name": "existing-envelope-sufficiency-audit",
+          "name": "cargo-test-evidence-integrity",
           "status": "passed"
         }
       ],
@@ -295,20 +277,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
+            "intent_id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
+            "intent_id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9T2CTNANA0C464D7DE6RH8Y",
+            "detail": "trajectory:branch_01M9TAQXT7FHZ5VS9SN6Z0A3GD",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
+            "intent_id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -317,26 +299,35 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9T2CTNANA0C464D7DE6RH8Y": {
+          "branch_01M9TAQXT7FHZ5VS9SN6Z0A3GD": {
             "evidence_only": true,
-            "id": "branch_01M9T2CTNANA0C464D7DE6RH8Y",
-            "intent_id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
+            "id": "branch_01M9TAQXT7FHZ5VS9SN6Z0A3GD",
+            "intent_id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "tests/relation_and_reference_transport_166_168.rs",
-                  "docs/relation-and-reference-transport.md",
-                  "src/budget.rs",
-                  "src/inspection.rs",
-                  "tests/paired_reference_conformance_168.rs",
-                  "docs/relation-and-reference-transport.md",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/VALIDATION.md"
+                  "src/observation.rs",
+                  "src/forge_observation.rs",
+                  "src/action_receipt.rs",
+                  "src/cleanup_receipt.rs",
+                  "src/runner_cleanup.rs",
+                  "src/adapter/neon/mod.rs",
+                  "src/cloud.rs",
+                  "src/adapter/supabase.rs",
+                  "src/observation.rs",
+                  "src/forge_observation.rs",
+                  "src/action_receipt.rs",
+                  "src/cleanup_receipt.rs",
+                  "src/runner_cleanup.rs",
+                  "src/adapter/neon/mod.rs",
+                  "src/cloud.rs",
+                  "src/adapter/supabase.rs",
+                  "tests/evidence_integrity_audit.rs"
                 ],
                 "proof_refs": [
-                  "existing-envelope-sufficiency-audit"
+                  "cargo-test-evidence-integrity"
                 ],
                 "scope": [
                   "root"
@@ -352,17 +343,26 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "docs/relation-and-reference-transport.md",
-        "src/budget.rs",
-        "src/inspection.rs",
-        "tests/relation_and_reference_transport_166_168.rs"
+        "src/action_receipt.rs",
+        "src/adapter/neon/mod.rs",
+        "src/adapter/supabase.rs",
+        "src/cleanup_receipt.rs",
+        "src/cloud.rs",
+        "src/forge_observation.rs",
+        "src/observation.rs",
+        "src/runner_cleanup.rs"
       ],
-      "intent_id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
+      "intent_id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
       "modified_files": [
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/VALIDATION.md",
-        "docs/relation-and-reference-transport.md",
-        "tests/paired_reference_conformance_168.rs"
+        "src/action_receipt.rs",
+        "src/adapter/neon/mod.rs",
+        "src/adapter/supabase.rs",
+        "src/cleanup_receipt.rs",
+        "src/cloud.rs",
+        "src/forge_observation.rs",
+        "src/observation.rs",
+        "src/runner_cleanup.rs",
+        "tests/evidence_integrity_audit.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -370,10 +370,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9T2CTNANA0C464D7DE6RH8Y",
+      "run_id": "branch_01M9TAQXT7FHZ5VS9SN6Z0A3GD",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "code_01m9t2avhf5p7qby",
+      "task_id": "data_01m9tapq3se5jwhj",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

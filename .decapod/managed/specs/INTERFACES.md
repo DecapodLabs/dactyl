@@ -1,5 +1,13 @@
 # Interfaces
 
+## Evidence-integrity readback & preflight contract hardening
+
+- **Zero public API breaking changes (`src/observation.rs`, `src/forge_observation.rs`, `src/action_receipt.rs`, `src/cleanup_receipt.rs`, `src/runner_cleanup.rs`, `src/adapter/neon/mod.rs`, `src/cloud.rs`, `src/adapter/supabase.rs`)**: Preserves all existing public signatures across `default`, `sqlite`, `neon`, `supabase`, and Rust `1.85` MSRV while tightening fail-closed validation:
+  - `ObservationPublishReceipt::validate_against_request`, `ObservationUnitReadback::{verify_matches_request, verify_matches_receipt}`, and `ObservationReadback::from_control_response` reject cross-organization/cross-project readbacks, payload-vs-`content_digest` mismatches, empty/malformed `tree_sha` or revision digests, and inconsistent `revisions_total`/`revisions_truncated`/`next_revisions_cursor` denominators.
+  - `ActionReceiptAppendRequest::validate`, `OwnershipTag::validate`, `CleanupTarget::validate`, and `PullRequestObservationQuery::validate` reject whitespace-only evidence references (`"   "`).
+  - `PullRequestObservation::from_action_receipt_envelope` enforces `envelope.effect_digest` parity; `normalize_github_pr_observation` requires `base.repo.full_name`, server `number`, `base_ref`/`head_ref` parity, complete `check_runs` `total_count` denominator, and non-empty check names; `ForgeObservationClient` surfaces `/check-runs` timeouts/HTTP failures as `MergeObservationState::Unknown`; and `revalidate_304_against_cache` checks `base_ref` and requested auxiliary fields.
+  - `DockerDriver`/`PodmanDriver` require container-specific absence errors (never coercing context/socket/daemon `"not found"` errors into `AlreadyAbsentIdempotent`) and explicit boolean `State.Running`; Neon mutating `500..=599` responses and post-HTTP-200 receipt append integrity failures propagate `MutationOutcome::Uncertain`.
+
 ## First-party default origin, enrollment diagnostic, operation-ID retention, and MFA transport surfaces (issue #165)
 
 - **Default origin & signup exports (`src/connector.rs`, `src/lib.rs`)**: `DEFAULT_CLOUD_ORIGIN` is now `"https://api.decapodlabs.ai"` (`FIRST_PARTY_CLOUD_ORIGIN`), so `SupabaseRpcConfig::v1(DEFAULT_CLOUD_ORIGIN, ...)` also activates `#167` strict DPoP enforcement automatically while legacy `https://goyxpcmxetztjlrrcwew.supabase.co` remains non-first-party unless explicitly opted in. Unconditionally exports `FIRST_PARTY_WEBAPP_ORIGIN` (`"https://decapodlabs.ai"`), `CLOUD_SIGNUP_URL` (`"https://decapodlabs.ai/signup/"`), `canonical_signup_url(repository: Option<&str>) -> String`, and `CloudEnrollmentDiagnostic` (`code()`, `signup_url()`, `requires_reauthentication()`, `operation_id()`, `request_id()`, with correlation IDs redacted in `Debug`). Both `CloudConnector` and `LogicalConnector` expose `canonical_signup_url(&self, org: &str, repo: &str) -> Result<String, DactylError>` (failing closed with `cloud_connector_required` on local SQLite and `Protocol` on invalid segments).
@@ -440,8 +448,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `16c4e0666c99c5a818f09c4fc118210aac1326b02a3cc4f0810349357dde5100`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (43 files), `tools/` (5 files)
+- Repository signal fingerprint: `a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (44 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

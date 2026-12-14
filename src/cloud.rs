@@ -1200,7 +1200,9 @@ impl CloudConnector {
         let outcome: ActionReceiptAppendOutcome = serde_json::from_value(raw).map_err(|_| {
             mark_remote_uncertain(protocol("invalid action receipt append response"))
         })?;
-        outcome.validate_against_request(req)?;
+        outcome
+            .validate_against_request(req)
+            .map_err(mark_remote_uncertain)?;
         Ok(outcome)
     }
 
@@ -1241,7 +1243,9 @@ impl CloudConnector {
         let outcome: ActionReceiptAppendOutcome = serde_json::from_value(raw).map_err(|_| {
             mark_remote_uncertain(protocol("invalid action receipt append response"))
         })?;
-        outcome.validate_against_request(req)?;
+        outcome
+            .validate_against_request(req)
+            .map_err(mark_remote_uncertain)?;
         Ok(outcome)
     }
 

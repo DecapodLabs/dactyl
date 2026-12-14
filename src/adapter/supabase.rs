@@ -2122,7 +2122,9 @@ impl Adapter for SupabaseAdapter {
             ObservationSource::DirectResponse,
             &mut metadata,
         )?;
-        outcome.validate_against_request(req)?;
+        outcome
+            .validate_against_request(req)
+            .map_err(mark_remote_uncertain)?;
         Ok(outcome)
     }
 
@@ -2156,7 +2158,9 @@ impl Adapter for SupabaseAdapter {
                     &mut metadata,
                 )
                 .await?;
-            outcome.validate_against_request(req)?;
+            outcome
+                .validate_against_request(req)
+                .map_err(mark_remote_uncertain)?;
             Ok(outcome)
         })
     }

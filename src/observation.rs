@@ -377,6 +377,15 @@ impl ObservationPublishReceipt {
             .map(|p| p.trim().to_ascii_lowercase());
         let req_digest = req.content_digest.trim().to_ascii_lowercase();
 
+        if let Some(req_org) = req.organization_id.as_deref() {
+            if self.organization_id != req_org.trim() {
+                return Err(DactylError::adapter_with_code(
+                    AdapterErrorKind::Corrupt,
+                    "outcome_integrity_failed",
+                    "observation publish receipt organization_id does not match request",
+                ));
+            }
+        }
         if self.project_id != req.project_id.trim()
             || self.schema_version != req.schema_version.trim()
             || self.unit_kind != req.unit_kind.trim()
@@ -880,7 +889,17 @@ impl ObservationUnitReadback {
             .map(|p| p.trim().to_ascii_lowercase());
         let req_digest = req.content_digest.trim().to_ascii_lowercase();
 
+        if let Some(req_org) = req.organization_id.as_deref() {
+            if self.organization_id != req_org.trim() {
+                return Err(DactylError::adapter_with_code(
+                    AdapterErrorKind::Corrupt,
+                    "outcome_integrity_failed",
+                    "persisted observation unit readback organization_id does not match request",
+                ));
+            }
+        }
         if self.status != "ok"
+            || self.project_id != req.project_id.trim()
             || self.schema_version != req.schema_version.trim()
             || self.unit_kind != req.unit_kind.trim()
             || self.commit_sha.to_ascii_lowercase() != req_commit
@@ -893,6 +912,21 @@ impl ObservationUnitReadback {
                 AdapterErrorKind::Corrupt,
                 "outcome_integrity_failed",
                 "persisted observation unit readback does not match requested subject or digest",
+            ));
+        }
+        let actual_payload_digest =
+            compute_observation_payload_digest(&self.payload).map_err(|_| {
+                DactylError::adapter_with_code(
+                    AdapterErrorKind::Corrupt,
+                    "outcome_integrity_failed",
+                    "persisted observation unit readback payload is not a valid JSON object",
+                )
+            })?;
+        if !actual_payload_digest.eq_ignore_ascii_case(&self.content_digest) {
+            return Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Corrupt,
+                "outcome_integrity_failed",
+                "persisted observation unit readback payload disagrees with content_digest",
             ));
         }
         Ok(())
@@ -927,6 +961,21 @@ impl ObservationUnitReadback {
                 "persisted observation unit readback does not match publication receipt",
             ));
         }
+        let actual_payload_digest =
+            compute_observation_payload_digest(&self.payload).map_err(|_| {
+                DactylError::adapter_with_code(
+                    AdapterErrorKind::Corrupt,
+                    "outcome_integrity_failed",
+                    "persisted observation unit readback payload is not a valid JSON object",
+                )
+            })?;
+        if !actual_payload_digest.eq_ignore_ascii_case(&self.content_digest) {
+            return Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Corrupt,
+                "outcome_integrity_failed",
+                "persisted observation unit readback payload disagrees with content_digest",
+            ));
+        }
         Ok(())
     }
 }
@@ -945,7 +994,12 @@ impl ObservationReadback {
         raw: Value,
     ) -> Result<Self, DactylError> {
         match query {
-            ObservationReadQuery::Latest { .. } => {
+            ObservationReadQuery::Latest {
+                project_id,
+                organization_id,
+                revisions_cursor,
+                ..
+            } => {
                 let parsed: ObservationLatestReadback = serde_json::from_value(raw)
                     .map_err(|_| invalid_receipt("invalid latest observation readback response"))?;
                 if parsed.status != "ok" && parsed.status != "not_published" {
@@ -953,7 +1007,49 @@ impl ObservationReadback {
                         "unexpected status in latest observation readback",
                     ));
                 }
+                if parsed.project_id.trim() != project_id.trim() {
+                    return Err(DactylError::adapter_with_code(
+                        AdapterErrorKind::Corrupt,
+                        "outcome_integrity_failed",
+                        "latest observation readback project_id does not match query",
+                    ));
+                }
+                if let Some(expected_org) = organization_id.as_deref() {
+                    if parsed.organization_id.trim() != expected_org.trim() {
+                        return Err(DactylError::adapter_with_code(
+                            AdapterErrorKind::Corrupt,
+                            "outcome_integrity_failed",
+                            "latest observation readback organization_id does not match query",
+                        ));
+                    }
+                }
+                if let Some(total) = parsed.revisions_total {
+                    let returned = parsed.available_revisions.len() as u64;
+                    if returned > total
+                        || (revisions_cursor.is_none()
+                            && returned < total
+                            && !parsed.revisions_truncated)
+                    {
+                        return Err(DactylError::adapter_with_code(
+                            AdapterErrorKind::Corrupt,
+                            "outcome_integrity_failed",
+                            "latest observation readback revisions_total denominator disagrees with available_revisions/revisions_truncated",
+                        ));
+                    }
+                }
+                if parsed.next_revisions_cursor.is_some() && !parsed.revisions_truncated {
+                    return Err(DactylError::adapter_with_code(
+                        AdapterErrorKind::Corrupt,
+                        "outcome_integrity_failed",
+                        "latest observation readback supplied next_revisions_cursor while revisions_truncated=false",
+                    ));
+                }
                 if parsed.status == "ok" {
+                    if parsed.schema_version.trim().is_empty() {
+                        return Err(invalid_receipt(
+                            "ok latest observation readback missing schema_version",
+                        ));
+                    }
                     if let Some(commit) = parsed.commit_sha.as_deref() {
                         validate_git_sha40(commit, "commit_sha")
                             .map_err(|_| invalid_receipt("invalid commit_sha in readback"))?;
@@ -970,19 +1066,56 @@ impl ObservationReadback {
                             "ok latest observation readback missing tree_sha",
                         ));
                     }
+                    if let Some(digest) = parsed.content_digest.as_deref() {
+                        validate_sha256_digest(digest, "content_digest")
+                            .map_err(|_| invalid_receipt("invalid content_digest in readback"))?;
+                    }
+                    for rev in &parsed.available_revisions {
+                        validate_git_sha40(&rev.commit_sha, "available_revisions.commit_sha")
+                            .map_err(|_| {
+                                invalid_receipt("invalid commit_sha in available_revisions")
+                            })?;
+                        validate_git_sha40(&rev.tree_sha, "available_revisions.tree_sha").map_err(
+                            |_| invalid_receipt("invalid tree_sha in available_revisions"),
+                        )?;
+                        validate_sha256_digest(
+                            &rev.content_digest,
+                            "available_revisions.content_digest",
+                        )
+                        .map_err(|_| {
+                            invalid_receipt("invalid content_digest in available_revisions")
+                        })?;
+                    }
+                    for unit in &parsed.available_units {
+                        if unit.unit_key.trim().is_empty() || unit.unit_kind.trim().is_empty() {
+                            return Err(invalid_receipt(
+                                "empty unit_key or unit_kind in available_units",
+                            ));
+                        }
+                        validate_sha256_digest(
+                            &unit.content_digest,
+                            "available_units.content_digest",
+                        )
+                        .map_err(|_| {
+                            invalid_receipt("invalid content_digest in available_units")
+                        })?;
+                    }
                 }
                 Ok(Self::Latest(parsed))
             }
             ObservationReadQuery::Unit {
+                project_id,
+                organization_id,
                 unit_kind,
                 commit_sha,
                 unit_key,
                 expected_tree_sha,
-                ..
             } => {
                 let parsed: ObservationUnitReadback = serde_json::from_value(raw)
                     .map_err(|_| invalid_receipt("invalid unit observation readback response"))?;
                 if parsed.status != "ok"
+                    || parsed.project_id.trim() != project_id.trim()
+                    || parsed.schema_version.trim().is_empty()
                     || parsed.unit_kind != unit_kind.trim()
                     || !parsed.commit_sha.eq_ignore_ascii_case(commit_sha.trim())
                     || parsed.unit_key != unit_key.trim()
@@ -993,6 +1126,22 @@ impl ObservationReadback {
                         "unit observation readback subject does not match query",
                     ));
                 }
+                if let Some(expected_org) = organization_id.as_deref() {
+                    if parsed.organization_id.trim() != expected_org.trim() {
+                        return Err(DactylError::adapter_with_code(
+                            AdapterErrorKind::Corrupt,
+                            "outcome_integrity_failed",
+                            "unit observation readback organization_id does not match query",
+                        ));
+                    }
+                }
+                validate_git_sha40(&parsed.tree_sha, "tree_sha").map_err(|_| {
+                    DactylError::adapter_with_code(
+                        AdapterErrorKind::Corrupt,
+                        "outcome_integrity_failed",
+                        "unit observation readback returned malformed tree_sha",
+                    )
+                })?;
                 if let Some(expected_tree) = expected_tree_sha.as_deref() {
                     if !parsed.tree_sha.eq_ignore_ascii_case(expected_tree.trim()) {
                         return Err(DactylError::adapter_with_code(
@@ -1009,6 +1158,21 @@ impl ObservationReadback {
                         "unit observation readback returned malformed content_digest",
                     )
                 })?;
+                let actual_payload_digest = compute_observation_payload_digest(&parsed.payload)
+                    .map_err(|_| {
+                        DactylError::adapter_with_code(
+                            AdapterErrorKind::Corrupt,
+                            "outcome_integrity_failed",
+                            "unit observation readback payload is not a valid JSON object",
+                        )
+                    })?;
+                if !actual_payload_digest.eq_ignore_ascii_case(&parsed.content_digest) {
+                    return Err(DactylError::adapter_with_code(
+                        AdapterErrorKind::Corrupt,
+                        "outcome_integrity_failed",
+                        "unit observation readback payload disagrees with content_digest",
+                    ));
+                }
                 Ok(Self::Unit(parsed))
             }
         }

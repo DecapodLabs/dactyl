@@ -172,7 +172,7 @@ impl CleanupTarget {
                 ),
             ));
         }
-        if self.target_id.is_empty()
+        if self.target_id.trim().is_empty()
             || self.target_id.len() > MAX_TARGET_ID_BYTES
             || self.target_id.bytes().any(|b| b < 0x20 || b == 0x7F)
         {
@@ -190,7 +190,7 @@ impl CleanupTarget {
                     "local preflight: LocalScratchFs target requires authorized_root",
                 ));
             };
-            if root.is_empty()
+            if root.trim().is_empty()
                 || root.len() > MAX_TARGET_ID_BYTES
                 || root.bytes().any(|b| b < 0x20 || b == 0x7F)
             {
@@ -668,7 +668,7 @@ impl CleanupEffectReceipt {
 }
 
 fn validate_tag_field(field: &str, value: &str) -> Result<(), DactylError> {
-    if value.is_empty()
+    if value.trim().is_empty()
         || value.len() > MAX_TAG_FIELD_BYTES
         || value.bytes().any(|b| b < 0x20 || b == 0x7F)
     {
