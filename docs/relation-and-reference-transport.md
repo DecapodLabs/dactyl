@@ -55,21 +55,60 @@ references across SQLite persistence, transient-connection retirement readback,
 and signed Cloud gateway streaming. Live hosted Propodus v2 round-trip
 qualification remains external to offline driver tests.
 
-## 4. Proof Scope & Non-Proven Boundaries
+## 4. Paired-Reference Transport Conformance (`#168` / `DecapodLabs/decapod#2394`)
 
-- **`local_sqlite` (`tests/relation_and_reference_transport_166_168.rs`)**:
+`tests/paired_reference_conformance_168.rs` qualifies Dactyl's existing read-only
+envelopes (`StorageContext`, `Operation::read`, coherent read-only SQLite
+`Connection::atomic`, `Connection::visit_rows`, `CloudConnector::control_request_with_attempt_async`,
+`stream_action_receipts_async`, `reconcile_action_receipt_async`, and
+`read_observation_async`) with **zero public API changes** because no envelope
+incompatibility was reproduced:
+
+- **Interleaved same-label / distinct-revision fixture**: Interleaves bounded
+  pages for two exact immutable references sharing the identical display label
+  (`src/auth/policy.rs`) with distinct revisions (`REV_A`, `REV_B`) against a
+  serial baseline oracle on both `local_sqlite` and `synthetic_http` (`supabase`).
+- **Delay, cancellation, and observation generation transition**: Delays Ref A's
+  page 2 while cancelling Ref B's in-flight retrieval (`visit_rows` early stop on
+  SQLite yielding `ScanOutcome { complete: false }`; Tokio future cancellation on
+  Cloud releasing the `ResourceBudget` HTTP pool permit under `max_in_flight = 2`),
+  then advances observation generation (`1 -> 2`) and points the shared display
+  label at a newer `REV_C` before resuming.
+- **Fail-closed resume and exact restart verification**: Resuming Ref A's `gen = 1`
+  cursor under `gen = 2` fails closed (`StaleGeneration` on SQLite; `409
+  generation_mismatch` -> `AdapterErrorKind::Conflict` / `InspectAndDecide` /
+  `StaleStateRequiresFreshRead` with zero auto-retries even under
+  `ReadRetryPolicy::bounded()` on Cloud). Cross-scope cursors
+  (`cursor_scope_mismatch`), missing bases (`projection_base_missing`),
+  delayed/reordered wrong-stream receipt pages (`receipt_cursor_mismatch`), and
+  revoked grants (`grant_revoked`) fail closed without touching a retained local
+  SQLite database. Fresh restart reads pinned to exact `REV_A` and `REV_B` match
+  the serial oracle byte-for-byte with zero implicit latest substitution to `REV_C`
+  and zero cross-reference mixing, and exact historical receipts survive transient
+  writer retirement.
+
+## 5. Proof Scope & Non-Proven Boundaries
+
+- **`local_sqlite` (`tests/relation_and_reference_transport_166_168.rs`, `tests/paired_reference_conformance_168.rs`)**:
   Verified against host SQLite C-ABI — concurrent-writer read-only `atomic()`
   snapshot coherence, 16-node / dense / cyclic bounded adjacency keyset
   pagination, tight `ResourceBudget` and `SnapshotLimits` enforcement, atomic
-  graph+event rollback and dual-stream `(stream, seq)` isolation, and historical
-  readback/tamper detection for v1/v2 opaque resource-reference receipts.
-- **`synthetic_http` (`tests/relation_and_reference_transport_166_168.rs`)**:
+  graph+event rollback and dual-stream `(stream, seq)` isolation, interleaved
+  paired-reference delay/cancel/generation-change conformance against serial
+  reads, and historical readback/tamper detection for v1/v2 opaque
+  resource-reference receipts.
+- **`synthetic_http` (`tests/relation_and_reference_transport_166_168.rs`, `tests/paired_reference_conformance_168.rs`)**:
   Verified against loopback DPoP-authenticated Cloud gateway fixtures — all 12
   portable `#166`/`#168` error codes with `ReadRetryPolicy::bounded()` (zero
   auto-retries, zero SQLite fallback), commit-before-ack socket drop on atomic
   graph+event writes (`Uncertain` -> `Reconcile` via `ServerReadback` with zero
-  replay), and exact-numeric v2 receipt append/stream/tamper rejection.
-- **`live_propodus`, `hosted_supabase`, `local_postgres`, and released `decapod` CLI/RPC end-to-end acceptance**:
+  replay), async interleaved paired-reference delay/cancellation/generation-change
+  conformance with HTTP pool permit release and exact observation/receipt
+  readback, and exact-numeric v2 receipt append/stream/tamper rejection.
+- **Released Decapod CLI/RPC consumer (`DecapodLabs/decapod#2338`, merged `339e71d7`, shipped in `decapod v0.188.0+`)**:
+  Consumes published `dactyl-db = "=0.26.0"` and qualifies bounded graph reads,
+  mutation+event writes, read-only `atomic()` snapshot coherence, and all 12
+  portable `#166`/`#168` error dispositions through `decapod` CLI/RPC.
+- **`live_propodus`, `hosted_supabase`, `local_postgres`**:
   **Explicitly unavailable / not attested here.** Successful local driver and
-  loopback fixtures never substitute for released Decapod consumer readback or
-  live hosted service qualification.
+  loopback fixtures never substitute for live hosted service qualification.

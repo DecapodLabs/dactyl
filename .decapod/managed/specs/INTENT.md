@@ -1,5 +1,10 @@
 # Intent
 
+## Paired-reference transport conformance and bounded resource-reference receipt integrity (issue #168)
+
+- **Existing envelope sufficiency & zero API expansion (`tests/paired_reference_conformance_168.rs`, `docs/relation-and-reference-transport.md`)**: Qualifies Dactyl's existing read-only transport, receipt, and observation envelopes (`StorageContext`, `Operation::read`, coherent read-only SQLite `Connection::atomic`, `Connection::visit_rows`, `CloudConnector::{control_request_with_attempt_async, stream_action_receipts_async, reconcile_action_receipt_async, read_observation_async}`, `ResourceBudget`, `ReadRetryPolicy`, and `OperationalDisposition`) for `DecapodLabs/dactyl#168` and `DecapodLabs/decapod#2394` with zero public API changes because no transport envelope incompatibility was reproduced.
+- **Interleaved same-label / distinct-revision conformance across delay, cancellation, and generation change**: Exercises two exact immutable references sharing the identical display label (`src/auth/policy.rs`) with distinct revisions (`REV_A`, `REV_B`) against a serial baseline oracle across both local SQLite and signed Cloud HTTP/RPC backends. Verifies delayed responses, explicit mid-flight cancellation (with `ScanOutcome.complete == false` on SQLite and clean HTTP pool permit release under `max_in_flight = 2` on Cloud), fail-closed stale-generation refusal after advancing the observation generation and display-label pointer to `REV_C`, zero implicit latest substitution, zero cross-reference mixing, zero auto-retries on conflict/auth/stale codes, historical receipt survival across transient writer retirement, and byte-for-byte preservation of retained local SQLite files on Cloud refusals.
+
 ## First-party Cloud origin cutover, unactivated-repository enrollment diagnostics, MFA contract, and zero-SQLite round-trips (issue #165)
 
 - **First-party default Cloud origin cutover (`src/connector.rs`, `src/cloud.rs`)**: Live read-only probe of `GET https://api.decapodlabs.ai/functions/v1/decapod-onboarding/config` (HTTP `200`, verified `2026-12-10` and `2026-12-14`) advertises `"version":1,"project_origin":"https://api.decapodlabs.ai","schema":"dactyl_api"`. `DEFAULT_CLOUD_ORIGIN` now binds directly to `FIRST_PARTY_CLOUD_ORIGIN` (`"https://api.decapodlabs.ai"`) so fresh `backend = "cloud"` repositories discover `https://api.decapodlabs.ai` consistently with automatic `#167` strict DPoP enforcement on protected requests and zero fallback to legacy hostnames (`goyxpcmxetztjlrrcwew.supabase.co`) or local SQLite.
@@ -318,16 +323,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 81 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (26), `tests/` (42), `tools/` (5)
-- Core modules: 18 | Workflows: 4 | Integration targets: 39
+- Tracked significant codebase files: 82 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (26), `tests/` (43), `tools/` (5)
+- Core modules: 18 | Workflows: 4 | Integration targets: 40
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (42 files), `tools/` (5 files)
+- Repository signal fingerprint: `7a3777444f0f4c87b3667783e2fc216b6dda412decd65e74e1c684057a5f256b`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (43 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

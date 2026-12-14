@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "4fe7e1014d896a228ebc8fd5dca5bf3b53f0a1aa",
+    "accepted_commit": "da53a5e5a9375b967fcb2c31b670c07ffaecd1dc",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -156,36 +156,34 @@
     }
   },
   "change": {
-    "id": "change_01M9T10WV8R30X82YT07S35M5Z",
-    "base_commit": "4fe7e1014d896a228ebc8fd5dca5bf3b53f0a1aa",
+    "id": "change_01M9T2CTK7RDPX18YNKE00XYWN",
+    "base_commit": "da53a5e5a9375b967fcb2c31b670c07ffaecd1dc",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-165-first-party-origin-enrollment-mfa": {
-      "statement": "DEFAULT_CLOUD_ORIGIN binds directly to FIRST_PARTY_CLOUD_ORIGIN (https://api.decapodlabs.ai) with automatic #167 strict DPoP enforcement, structured CloudEnrollmentDiagnostic pointing to https://decapodlabs.ai/signup/ with requires_reauthentication=false for unactivated repositories (never on 401/429/503/timeout), fail-closed header-vs-JSON denial and operation_id agreement (provenance_conflict on mismatch), secret-redacted human-bearer MFA factor transport, and zero local SQLite fallback.",
-      "falsifier": "Any test in cloud_origin_enrollment_165, first_party_dpop_167, cloud_connector, logical_connector, transport_fault_reconciliation_143, or tools/proof/check.py fails, any legacy hostname or SQLite fallback occurs, or any MFA secret/token leaks in Debug or errors.",
+    "claim-168-paired-reference-conformance": {
+      "statement": "Dactyl existing read-only transport, receipt, and observation envelopes satisfy paired-reference transport conformance (#168 / decapod#2394) across local SQLite and signed Cloud HTTP/RPC with zero public API expansion: interleaved same-label/distinct-revision pages, delayed responses, explicit mid-flight cancellation (releasing SQLite read locks and HTTP pool permits), fail-closed stale-generation refusal after advancing observation generation, zero implicit latest substitution, zero cross-reference mixing, zero auto-retries on conflict/auth/stale codes, historical receipt readback after transient writer retirement, and zero local SQLite fallback.",
+      "falsifier": "Any test in tests/paired_reference_conformance_168.rs or tools/proof/check.py fails, any mixed-generation or cross-reference page is accepted, cancellation leaks an HTTP pool permit or reports complete=true, any stale/conflict/auth refusal auto-retries, or Cloud refusal modifies a retained local SQLite file.",
       "status": "supported",
       "proof_refs": [
-        "tests/cloud_connector.rs",
-        "tests/cloud_origin_enrollment_165.rs",
-        "tests/first_party_dpop_167.rs",
-        "tests/logical_connector.rs"
+        "docs/relation-and-reference-transport.md",
+        "tests/paired_reference_conformance_168.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-165-cloud-origin-enrollment-mfa",
-      "summary": "Cut over default Cloud origin to api.decapodlabs.ai, add structured enrollment diagnostics, header/JSON denial agreement, MFA transport, and zero-SQLite proof (#165)",
-      "input_digest": "sha256:e3f9615b8d5febcb81f54b03058c5415b4fb2c833333ddbcaef70bb5162beb7b",
+      "id": "cp-168-paired-reference-conformance",
+      "summary": "Add paired-reference transport conformance suite across SQLite and signed Cloud HTTP/RPC with delay, cancellation, and generation-change qualification (#168)",
+      "input_digest": "sha256:b4adce3d059021243d72bd4ab5cf6147a77b37adfc304c519e35ba9e4abe001e",
       "proof_refs": [
-        "tests/cloud_origin_enrollment_165.rs",
-        "tests/first_party_dpop_167.rs"
+        "docs/relation-and-reference-transport.md",
+        "tests/paired_reference_conformance_168.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M9T10WV8R30X82YT07S35M5Z": {
+    "intent:change_01M9T2CTK7RDPX18YNKE00XYWN": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -195,14 +193,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
+      "id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Verify first-party Cloud origin discovery, enrollment diagnostics, MFA transport, and zero-SQLite round-trips (#165)",
-      "refined_intent": "Verify first-party Cloud origin discovery, enrollment diagnostics, MFA transport, and zero-SQLite round-trips (#165)",
+      "raw_intent": "Qualify paired-reference transport conformance and bounded resource-reference receipt integrity (#168)",
+      "refined_intent": "Qualify paired-reference transport conformance and bounded resource-reference receipt integrity (#168)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -215,7 +213,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Verify first-party Cloud origin discovery, enrollment diagnostics, MFA transport, and zero-SQLite round-trips (#165)",
+      "intent": "Qualify paired-reference transport conformance and bounded resource-reference receipt integrity (#168)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -223,56 +221,56 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented #165 first-party default origin cutover, canonical signup routing, header-vs-JSON denial/operation_id agreement, and stateless human-bearer MFA transport.",
-          "reviewed_code_fingerprint": "13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83",
-          "reviewed_diff_fingerprint": "5953616a2be9b1a7128c49a11c661dfa26be4ea061f02e7158fcfe81569a9b04",
+          "reason": "No architecture or runtime transport changes; existing StorageContext, read-only SQLite atomic/visit_rows, CloudConnector async control/receipt/observation, and ResourceBudget envelopes satisfy #168 paired-reference conformance without modification.",
+          "reviewed_code_fingerprint": "7a3777444f0f4c87b3667783e2fc216b6dda412decd65e74e1c684057a5f256b",
+          "reviewed_diff_fingerprint": "0c489acb4543e23584827b16be72313ceab8417163aec87ab63a91a38c74396d",
           "spec_material_hash": "87f5ea79e907323dfb62d8d0946ab8fb2b481f4b8e8e2fb8c9d7faa59829318e"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented #165 DEFAULT_CLOUD_ORIGIN cutover, signup URL/enrollment diagnostic exports, operation_id accessors, MFA types/methods, and allowlisted Cloud/MFA wire codes.",
-          "reviewed_code_fingerprint": "13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83",
-          "reviewed_diff_fingerprint": "5953616a2be9b1a7128c49a11c661dfa26be4ea061f02e7158fcfe81569a9b04",
+          "reason": "No public Rust library API or wire envelope changes; existing envelopes were qualified first per #168 and no incompatibility was reproduced.",
+          "reviewed_code_fingerprint": "7a3777444f0f4c87b3667783e2fc216b6dda412decd65e74e1c684057a5f256b",
+          "reviewed_diff_fingerprint": "0c489acb4543e23584827b16be72313ceab8417163aec87ab63a91a38c74396d",
           "spec_material_hash": "29f5b2283b7fba007e3e032c9756bb265bf22cd47b07d2d3364a82cfa6dcdede"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No new operational daemons, release workflows, or proof command changes; scope is strictly Cloud connector origin cutover, diagnostics, header/JSON agreement, and MFA transport (#165).",
-          "reviewed_code_fingerprint": "13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83",
-          "reviewed_diff_fingerprint": "5953616a2be9b1a7128c49a11c661dfa26be4ea061f02e7158fcfe81569a9b04",
+          "reason": "No operational daemon, workflow, or proof command changes; scope is strictly paired-reference transport conformance tests and qualification documentation (#168).",
+          "reviewed_code_fingerprint": "7a3777444f0f4c87b3667783e2fc216b6dda412decd65e74e1c684057a5f256b",
+          "reviewed_diff_fingerprint": "0c489acb4543e23584827b16be72313ceab8417163aec87ab63a91a38c74396d",
           "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented #165 origin pinning, zero legacy/SQLite fallback, fail-closed provenance_conflict header-vs-JSON agreement, MFA secret redaction, and transient outage non-escalation.",
-          "reviewed_code_fingerprint": "13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83",
-          "reviewed_diff_fingerprint": "5953616a2be9b1a7128c49a11c661dfa26be4ea061f02e7158fcfe81569a9b04",
+          "reason": "No trust boundary or auth policy changes; paired-reference tests assert existing DPoP, cross-scope refusal, grant revocation, and zero-SQLite-fallback boundaries (#168).",
+          "reviewed_code_fingerprint": "7a3777444f0f4c87b3667783e2fc216b6dda412decd65e74e1c684057a5f256b",
+          "reviewed_diff_fingerprint": "0c489acb4543e23584827b16be72313ceab8417163aec87ab63a91a38c74396d",
           "spec_material_hash": "b77552f5ea869aacfab215e8341e91d599263c3dd89c9cec0eb0ff53387eae8e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Verify first-party Cloud origin discovery, enrollment diagnostics, MFA transport, and zero-SQLite round-trips (#165)",
+      "title": "Qualify paired-reference transport conformance and bounded resource-reference receipt integrity (#168)",
       "todo_ids": [
-        "data_01m9t0yr9ww5503r"
+        "code_01m9t2avhf5p7qby"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797243876Z"
+      "updated_at": "1797245528Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:4f11fd9b29238488da711556b9bc83f43f9adf25ad42ac1a96742c544db5d98c",
+      "artifact_hash": "sha256:5617bf274bc58971d04f5524cd3c2ea8315499d5f6c42ea757a1177412a5bd8f",
       "checks": [
         {
-          "name": "live-readonly-onboarding-config-api-decapodlabs-ai",
+          "name": "existing-envelope-sufficiency-audit",
           "status": "passed"
         }
       ],
@@ -281,20 +279,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
+            "intent_id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
+            "intent_id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9T10WZVTP41PH7KG23KM75Y",
+            "detail": "trajectory:branch_01M9T2CTNANA0C464D7DE6RH8Y",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
+            "intent_id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -303,38 +301,26 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9T10WZVTP41PH7KG23KM75Y": {
+          "branch_01M9T2CTNANA0C464D7DE6RH8Y": {
             "evidence_only": true,
-            "id": "branch_01M9T10WZVTP41PH7KG23KM75Y",
-            "intent_id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
+            "id": "branch_01M9T2CTNANA0C464D7DE6RH8Y",
+            "intent_id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/connector.rs",
-                  "src/cloud.rs",
-                  "src/http_pool.rs",
-                  "tests/first_party_dpop_167.rs",
-                  "src/adapter/supabase.rs",
-                  "src/cloud.rs",
-                  "src/connector.rs",
-                  "src/error.rs",
-                  "src/http_pool.rs",
-                  "src/lib.rs",
-                  "tests/cloud_connector.rs",
-                  "tests/cloud_origin_enrollment_165.rs",
-                  "tests/first_party_dpop_167.rs",
-                  "tests/logical_connector.rs",
-                  "tests/transport_fault_reconciliation_143.rs",
+                  "tests/relation_and_reference_transport_166_168.rs",
+                  "docs/relation-and-reference-transport.md",
+                  "src/budget.rs",
+                  "src/inspection.rs",
+                  "tests/paired_reference_conformance_168.rs",
+                  "docs/relation-and-reference-transport.md",
                   ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/SECURITY.md",
                   ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "live-readonly-onboarding-config-api-decapodlabs-ai"
+                  "existing-envelope-sufficiency-audit"
                 ],
                 "scope": [
                   "root"
@@ -350,29 +336,17 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        "src/cloud.rs",
-        "src/connector.rs",
-        "src/http_pool.rs",
-        "tests/first_party_dpop_167.rs"
+        "docs/relation-and-reference-transport.md",
+        "src/budget.rs",
+        "src/inspection.rs",
+        "tests/relation_and_reference_transport_166_168.rs"
       ],
-      "intent_id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
+      "intent_id": "intent:change_01M9T2CTK7RDPX18YNKE00XYWN",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "src/adapter/supabase.rs",
-        "src/cloud.rs",
-        "src/connector.rs",
-        "src/error.rs",
-        "src/http_pool.rs",
-        "src/lib.rs",
-        "tests/cloud_connector.rs",
-        "tests/cloud_origin_enrollment_165.rs",
-        "tests/first_party_dpop_167.rs",
-        "tests/logical_connector.rs",
-        "tests/transport_fault_reconciliation_143.rs"
+        "docs/relation-and-reference-transport.md",
+        "tests/paired_reference_conformance_168.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -380,10 +354,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9T10WZVTP41PH7KG23KM75Y",
+      "run_id": "branch_01M9T2CTNANA0C464D7DE6RH8Y",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "data_01m9t0yr9ww5503r",
+      "task_id": "code_01m9t2avhf5p7qby",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

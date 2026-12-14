@@ -1,5 +1,13 @@
 # Validation
 
+## Paired-reference transport conformance and bounded reference receipt proof (issue #168)
+
+- **Paired-reference conformance suite (`tests/paired_reference_conformance_168.rs`, `docs/relation-and-reference-transport.md`)**:
+  - `unconditional_paired_reference_envelope_identity_and_disposition_contract` runs across all 8 Cargo feature combinations (including `--no-default-features`) and MSRV `1.85.0`, verifying distinct canonical digests for same-label/different-revision envelopes, cross-stream cursor rejection (`receipt_cursor_mismatch`), partial-claiming-complete rejection (`receipt_stream_truncated`), cross-revision observation receipt rejection (`outcome_integrity_failed`), and non-retryable `InspectAndDecide` / `StaleStateRequiresFreshRead` classification across stale/generation/missing-base error codes.
+  - `sqlite_paired_reference_interleaved_delay_cancel_generation_change_matches_serial_oracle` verifies interleaved bounded reads for two exact revisions sharing `src/auth/policy.rs`, delayed Ref A page 2 vs cancelled Ref B `visit_rows` (`complete == false`), observation generation `1 -> 2` advancing the shared label to `REV_C`, fail-closed `StaleGeneration` refusal on `gen = 1` resume, byte-for-byte serial oracle match on exact-revision restarts, and historical v2 receipt readback after writer retirement.
+  - `cloud_paired_reference_async_interleaved_delay_cancel_generation_change_conforms_to_serial_oracle` verifies concurrent DPoP-authenticated async loopback reads under tight `max_in_flight = 2` + `ReadRetryPolicy::bounded()`, real async delay on Ref A page 2 + real future cancellation on Ref B page 2 (releasing the HTTP pool permit cleanly), `409 generation_mismatch` with zero auto-retries on `gen = 1` resume under `gen = 2`, cross-scope (`cursor_scope_mismatch`), missing-base (`projection_base_missing`), reordered wrong-stream receipt (`receipt_cursor_mismatch`), and `grant_revoked` refusals, exact restart parity with the serial oracle, distinct `read_observation_async` readbacks, and byte-for-byte preservation of a retained local SQLite file.
+- **Evidence boundary**: Offline local SQLite, async loopback Cloud HTTP/RPC, full 8-feature matrix, `fmt`, `clippy -D warnings`, MSRV `1.85.0`, and `decapod validate` pass inside `localhost/dactyl-proof:0.183.0-debian`; live hosted Propodus reference/cursor round-trips remain external (`unavailable` offline).
+
 ## First-party Cloud origin discovery, enrollment diagnostics, MFA, and zero-SQLite proof (issue #165)
 
 - **Origin, enrollment, header/JSON, MFA, and zero-SQLite suite (`tests/cloud_origin_enrollment_165.rs`, `tests/first_party_dpop_167.rs`, `tests/cloud_connector.rs`, `tests/logical_connector.rs`, `tests/transport_fault_reconciliation_143.rs`)**: Verifies `DEFAULT_CLOUD_ORIGIN == FIRST_PARTY_CLOUD_ORIGIN` (`https://api.decapodlabs.ai`) with automatic `#167` strict DPoP enforcement, legacy hostname mismatch rejection, `canonical_signup_url` validation, `CloudEnrollmentDiagnostic` emission strictly for unactivated repositories (and never on `401` or `429`/`503`/timeout), header-vs-JSON denial & `operation_id` agreement and `provenance_conflict` fail-closed refusal, redacted human-bearer MFA lifecycle (`list`, `enroll`, `challenge`, `verify`, `unenroll`, rejected/expired codes, fresh retry, `Uncertain` on post-send drop), and zero local SQLite artifact creation across all 8 Cargo feature combinations and Rust `1.85.0` MSRV.
@@ -416,15 +424,15 @@ Generated capability obligations: `public-api` is declared for this project. The
 ## Codebase Contract Snapshot
 
 - CI workflows (4): `.github/workflows/decapod-validate.yml`, `.github/workflows/pages.yml`, `.github/workflows/release.yml`, `.github/workflows/rust-contract.yml`
-- Integration test targets (39): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/bounded_service_transitions_183.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cleanup_receipts_and_runners_164.rs`, `tests/cloud_connector.rs`, `tests/cloud_origin_enrollment_165.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/first_party_dpop_167.rs`, `tests/forge_observation_164.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, (+23 more)
+- Integration test targets (40): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/bounded_service_transitions_183.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cleanup_receipts_and_runners_164.rs`, `tests/cloud_connector.rs`, `tests/cloud_origin_enrollment_165.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/first_party_dpop_167.rs`, `tests/forge_observation_164.rs`, `tests/http_pool_async.rs`, `tests/logical_connector.rs`, (+24 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (42 files), `tools/` (5 files)
+- Repository signal fingerprint: `7a3777444f0f4c87b3667783e2fc216b6dda412decd65e74e1c684057a5f256b`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (43 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
