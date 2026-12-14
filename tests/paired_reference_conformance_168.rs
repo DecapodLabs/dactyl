@@ -1073,7 +1073,7 @@ mod cloud_paired_reference_conformance {
 
                         match function.as_str() {
                             "dactyl_ref_page_read_v1" => {
-                                let params = &parsed["params"];
+                                let params = &parsed["request"];
                                 let scope = params["repo_scope"].as_str().unwrap_or("");
                                 if scope != "org:acme/repo:dactyl" {
                                     write_json_response(
@@ -1170,7 +1170,8 @@ mod cloud_paired_reference_conformance {
                                 .await;
                             }
                             "dactyl_receipt_reconcile_v1" => {
-                                let stream_id = parsed["stream_id"].as_str().unwrap_or("");
+                                let stream_id =
+                                    parsed["request"]["stream_id"].as_str().unwrap_or("");
                                 let out = if stream_id.ends_with("/ref-a") {
                                     ActionReceiptReconciliation::Found(st.receipt_env_a.clone())
                                 } else if stream_id.ends_with("/ref-b") {
@@ -1188,7 +1189,10 @@ mod cloud_paired_reference_conformance {
                                 .await;
                             }
                             "dactyl_receipt_stream_v1" => {
-                                let stream_id = parsed["stream_id"].as_str().unwrap_or("");
+                                let stream_id = parsed["request"]["cursor"]["stream_id"]
+                                    .as_str()
+                                    .or_else(|| parsed["request"]["stream_id"].as_str())
+                                    .unwrap_or("");
                                 if st.reordered_stale_stream_once.swap(false, Ordering::AcqRel) {
                                     // Adversarial delayed/reordered page belonging to Ref B returned for Ref A!
                                     let mixed = ActionReceiptPage {
@@ -1230,7 +1234,8 @@ mod cloud_paired_reference_conformance {
                                 .await;
                             }
                             "dactyl_observation_read_v1" => {
-                                let commit_sha = parsed["params"]["commit_sha"].as_str().unwrap_or("");
+                                let commit_sha =
+                                    parsed["request"]["commit_sha"].as_str().unwrap_or("");
                                 let (tree, label_tag) = if commit_sha == REV_A {
                                     (TREE_A, "ref-a")
                                 } else {
@@ -1371,15 +1376,16 @@ mod cloud_paired_reference_conformance {
 
             let mut meta_a2 = CloudResponseMetadata::default();
             let att_a2 = OperationAttempt::new("att-int-a-p2-delayed").unwrap();
+            let body_a2 = json!({
+                "repo_scope": "org:acme/repo:dactyl",
+                "display_label": SHARED_DISPLAY_LABEL,
+                "immutable_revision": REV_A,
+                "page": 2,
+                "expected_generation": 1
+            });
             let fut_a2 = connector.control_request_with_attempt_async(
                 "dactyl_ref_page_read_v1",
-                &json!({
-                    "repo_scope": "org:acme/repo:dactyl",
-                    "display_label": SHARED_DISPLAY_LABEL,
-                    "immutable_revision": REV_A,
-                    "page": 2,
-                    "expected_generation": 1
-                }),
+                &body_a2,
                 Some("dpc_at_paired_168"),
                 None,
                 OperationKind::Read,
@@ -1390,15 +1396,16 @@ mod cloud_paired_reference_conformance {
 
             let mut meta_b2 = CloudResponseMetadata::default();
             let att_b2 = OperationAttempt::new("att-int-b-p2-cancel").unwrap();
+            let body_b2 = json!({
+                "repo_scope": "org:acme/repo:dactyl",
+                "display_label": SHARED_DISPLAY_LABEL,
+                "immutable_revision": REV_B,
+                "page": 2,
+                "expected_generation": 1
+            });
             let fut_b2 = connector.control_request_with_attempt_async(
                 "dactyl_ref_page_read_v1",
-                &json!({
-                    "repo_scope": "org:acme/repo:dactyl",
-                    "display_label": SHARED_DISPLAY_LABEL,
-                    "immutable_revision": REV_B,
-                    "page": 2,
-                    "expected_generation": 1
-                }),
+                &body_b2,
                 Some("dpc_at_paired_168"),
                 None,
                 OperationKind::Read,
