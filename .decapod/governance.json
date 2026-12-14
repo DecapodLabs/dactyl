@@ -1,8 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "101dd91bf708c461f18eab396457254c153184e7",
-    "release": "v0.28.0",
+    "accepted_commit": "4fe7e1014d896a228ebc8fd5dca5bf3b53f0a1aa",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -157,43 +156,36 @@
     }
   },
   "change": {
-    "id": "change_01M9SWSDTJD1BNY1TKH9SV0KE3",
-    "base_commit": "101dd91bf708c461f18eab396457254c153184e7",
+    "id": "change_01M9T10WV8R30X82YT07S35M5Z",
+    "base_commit": "4fe7e1014d896a228ebc8fd5dca5bf3b53f0a1aa",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-173-release-qualification": {
-      "statement": "tools/release/qualify_release_candidate.py, tools/release/test_qualify_release_candidate.py, tests/release_configuration.rs, and docs/release-qualification.md provide a fail-closed, zero-bypass workflow to qualify metadata-only Release Please PRs with governed living specs, refreshed projections, 4-spec reviews, and checkpointed history without altering Rust library source or release.yml publish authority.",
-      "falsifier": "Any unit/integration test in tools/release/test_qualify_release_candidate.py or tests/release_configuration.rs fails, any bypass token is emitted, Cargo.toml/Cargo.lock/CHANGELOG.md bytes mutate, or decapod validate fails.",
+    "claim-165-first-party-origin-enrollment-mfa": {
+      "statement": "DEFAULT_CLOUD_ORIGIN binds directly to FIRST_PARTY_CLOUD_ORIGIN (https://api.decapodlabs.ai) with automatic #167 strict DPoP enforcement, structured CloudEnrollmentDiagnostic pointing to https://decapodlabs.ai/signup/ with requires_reauthentication=false for unactivated repositories (never on 401/429/503/timeout), fail-closed header-vs-JSON denial and operation_id agreement (provenance_conflict on mismatch), secret-redacted human-bearer MFA factor transport, and zero local SQLite fallback.",
+      "falsifier": "Any test in cloud_origin_enrollment_165, first_party_dpop_167, cloud_connector, logical_connector, transport_fault_reconciliation_143, or tools/proof/check.py fails, any legacy hostname or SQLite fallback occurs, or any MFA secret/token leaks in Debug or errors.",
       "status": "supported",
       "proof_refs": [
-        "docs/release-qualification.md",
-        "tests/release_configuration.rs",
-        "tools/release/test_qualify_release_candidate.py"
+        "tests/cloud_connector.rs",
+        "tests/cloud_origin_enrollment_165.rs",
+        "tests/first_party_dpop_167.rs",
+        "tests/logical_connector.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-173-release-qualification",
-      "summary": "Add fail-closed Release Please qualification tool, tests, runbook, living specs, and v0.28.0 proof digest reconciliation (#173)",
-      "input_digest": "sha256:57ae3d68ecf6afa7e4acadb85f268a9540f8e79e2854cb98d556dd01ce2cf0de",
+      "id": "cp-165-cloud-origin-enrollment-mfa",
+      "summary": "Cut over default Cloud origin to api.decapodlabs.ai, add structured enrollment diagnostics, header/JSON denial agreement, MFA transport, and zero-SQLite proof (#165)",
+      "input_digest": "sha256:e3f9615b8d5febcb81f54b03058c5415b4fb2c833333ddbcaef70bb5162beb7b",
       "proof_refs": [
-        "tests/release_configuration.rs",
-        "tools/release/test_qualify_release_candidate.py"
-      ]
-    },
-    {
-      "id": "cp-173-plan-approved",
-      "summary": "Approve plan state for #173 full validation",
-      "input_digest": "sha256:e06763c651263a668cf913c0fd22d21b3fc8b1adfb697d28f2ebde9378789586",
-      "proof_refs": [
-        "tests/release_configuration.rs"
+        "tests/cloud_origin_enrollment_165.rs",
+        "tests/first_party_dpop_167.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3": {
+    "intent:change_01M9T10WV8R30X82YT07S35M5Z": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -203,14 +195,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
+      "id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Qualify Release Please candidates with governed living specs (#173)",
-      "refined_intent": "Qualify Release Please candidates with governed living specs (#173)",
+      "raw_intent": "Verify first-party Cloud origin discovery, enrollment diagnostics, MFA transport, and zero-SQLite round-trips (#165)",
+      "refined_intent": "Verify first-party Cloud origin discovery, enrollment diagnostics, MFA transport, and zero-SQLite round-trips (#165)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -223,7 +215,7 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Qualify Release Please candidates with governed living specs (#173)",
+      "intent": "Verify first-party Cloud origin discovery, enrollment diagnostics, MFA transport, and zero-SQLite round-trips (#165)",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -231,56 +223,56 @@
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "No Rust library architecture or runtime transport changes; scope is strictly release qualification tooling, tests, docs, and proof inventory reconciliation (#173).",
-          "reviewed_code_fingerprint": "a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df",
-          "reviewed_diff_fingerprint": "069d25fc3ad247b7433f48b0537bc3f24b70b0863e3413b409a3e617de7b177f",
-          "spec_material_hash": "688960980eca698846df460b0903ffd0a39cfc327427cdce4d43f05f336e2c96"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public Rust library API or wire protocol surface changes; scope is strictly release qualification helper, tests, and runbook (#173).",
-          "reviewed_code_fingerprint": "a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df",
-          "reviewed_diff_fingerprint": "069d25fc3ad247b7433f48b0537bc3f24b70b0863e3413b409a3e617de7b177f",
-          "spec_material_hash": "6413443ed1209c1c9acafb5194ff50025559dfa05e2cb3b3089e98542c8659f1"
+          "reason": "Documented #165 first-party default origin cutover, canonical signup routing, header-vs-JSON denial/operation_id agreement, and stateless human-bearer MFA transport.",
+          "reviewed_code_fingerprint": "13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83",
+          "reviewed_diff_fingerprint": "5953616a2be9b1a7128c49a11c661dfa26be4ea061f02e7158fcfe81569a9b04",
+          "spec_material_hash": "87f5ea79e907323dfb62d8d0946ab8fb2b481f4b8e8e2fb8c9d7faa59829318e"
         },
         {
           "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented governed Release Please qualification protocol, session-native boundary, v0.28.0 baseline ledger, and v0.183.0 proof container alignment (#173).",
-          "reviewed_code_fingerprint": "a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df",
-          "reviewed_diff_fingerprint": "069d25fc3ad247b7433f48b0537bc3f24b70b0863e3413b409a3e617de7b177f",
-          "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Documented #165 DEFAULT_CLOUD_ORIGIN cutover, signup URL/enrollment diagnostic exports, operation_id accessors, MFA types/methods, and allowlisted Cloud/MFA wire codes.",
+          "reviewed_code_fingerprint": "13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83",
+          "reviewed_diff_fingerprint": "5953616a2be9b1a7128c49a11c661dfa26be4ea061f02e7158fcfe81569a9b04",
+          "spec_material_hash": "29f5b2283b7fba007e3e032c9756bb265bf22cd47b07d2d3364a82cfa6dcdede"
         },
         {
           "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "No new operational daemons, release workflows, or proof command changes; scope is strictly Cloud connector origin cutover, diagnostics, header/JSON agreement, and MFA transport (#165).",
+          "reviewed_code_fingerprint": "13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83",
+          "reviewed_diff_fingerprint": "5953616a2be9b1a7128c49a11c661dfa26be4ea061f02e7158fcfe81569a9b04",
+          "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
+        },
+        {
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No trust boundary widening or credential/publish authority changes; release.yml release_created gate and Decapod validation gates remain strictly preserved (#173).",
-          "reviewed_code_fingerprint": "a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df",
-          "reviewed_diff_fingerprint": "069d25fc3ad247b7433f48b0537bc3f24b70b0863e3413b409a3e617de7b177f",
-          "spec_material_hash": "9c2e1066f3ee0e9dfc3575333a0e01f3b356eff0b0afede590a523379a25a481"
+          "reason": "Documented #165 origin pinning, zero legacy/SQLite fallback, fail-closed provenance_conflict header-vs-JSON agreement, MFA secret redaction, and transient outage non-escalation.",
+          "reviewed_code_fingerprint": "13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83",
+          "reviewed_diff_fingerprint": "5953616a2be9b1a7128c49a11c661dfa26be4ea061f02e7158fcfe81569a9b04",
+          "spec_material_hash": "b77552f5ea869aacfab215e8341e91d599263c3dd89c9cec0eb0ff53387eae8e"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Qualify Release Please candidates with governed living specs (#173)",
+      "title": "Verify first-party Cloud origin discovery, enrollment diagnostics, MFA transport, and zero-SQLite round-trips (#165)",
       "todo_ids": [
-        "test_01m9swp98j4hnj7p"
+        "data_01m9t0yr9ww5503r"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797240223Z"
+      "updated_at": "1797243876Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:95e2d909356cf0763dc33108b5305275b1bb9fd67a0e78e4e0052ddf696142f3",
+      "artifact_hash": "sha256:4f11fd9b29238488da711556b9bc83f43f9adf25ad42ac1a96742c544db5d98c",
       "checks": [
         {
-          "name": "python-unittest-release-qualification",
+          "name": "live-readonly-onboarding-config-api-decapodlabs-ai",
           "status": "passed"
         }
       ],
@@ -289,20 +281,20 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
+            "intent_id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
+            "intent_id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9SWSE1V3QTZQCFRN4SZ9FY0",
+            "detail": "trajectory:branch_01M9T10WZVTP41PH7KG23KM75Y",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
+            "intent_id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -311,29 +303,38 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9SWSE1V3QTZQCFRN4SZ9FY0": {
+          "branch_01M9T10WZVTP41PH7KG23KM75Y": {
             "evidence_only": true,
-            "id": "branch_01M9SWSE1V3QTZQCFRN4SZ9FY0",
-            "intent_id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
+            "id": "branch_01M9T10WZVTP41PH7KG23KM75Y",
+            "intent_id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".decapod/config.toml",
-                  ".github/workflows/release.yml",
-                  "tests/release_configuration.rs",
-                  "tools/release/qualify_release_candidate.py",
-                  "tools/release/test_qualify_release_candidate.py",
-                  "tests/release_configuration.rs",
-                  "docs/release-qualification.md",
-                  ".decapod/config.toml",
+                  "src/connector.rs",
+                  "src/cloud.rs",
+                  "src/http_pool.rs",
+                  "tests/first_party_dpop_167.rs",
+                  "src/adapter/supabase.rs",
+                  "src/cloud.rs",
+                  "src/connector.rs",
+                  "src/error.rs",
+                  "src/http_pool.rs",
+                  "src/lib.rs",
+                  "tests/cloud_connector.rs",
+                  "tests/cloud_origin_enrollment_165.rs",
+                  "tests/first_party_dpop_167.rs",
+                  "tests/logical_connector.rs",
+                  "tests/transport_fault_reconciliation_143.rs",
                   ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/SECURITY.md",
                   ".decapod/managed/specs/VALIDATION.md"
                 ],
                 "proof_refs": [
-                  "python-unittest-release-qualification"
+                  "live-readonly-onboarding-config-api-decapodlabs-ai"
                 ],
                 "scope": [
                   "root"
@@ -349,20 +350,29 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
-        ".decapod/config.toml",
-        ".github/workflows/release.yml",
-        "tests/release_configuration.rs"
+        "src/cloud.rs",
+        "src/connector.rs",
+        "src/http_pool.rs",
+        "tests/first_party_dpop_167.rs"
       ],
-      "intent_id": "intent:change_01M9SWSDTJD1BNY1TKH9SV0KE3",
+      "intent_id": "intent:change_01M9T10WV8R30X82YT07S35M5Z",
       "modified_files": [
-        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
         ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/SECURITY.md",
         ".decapod/managed/specs/VALIDATION.md",
-        "docs/release-qualification.md",
-        "tests/release_configuration.rs",
-        "tools/release/qualify_release_candidate.py",
-        "tools/release/test_qualify_release_candidate.py"
+        "src/adapter/supabase.rs",
+        "src/cloud.rs",
+        "src/connector.rs",
+        "src/error.rs",
+        "src/http_pool.rs",
+        "src/lib.rs",
+        "tests/cloud_connector.rs",
+        "tests/cloud_origin_enrollment_165.rs",
+        "tests/first_party_dpop_167.rs",
+        "tests/logical_connector.rs",
+        "tests/transport_fault_reconciliation_143.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -370,10 +380,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9SWSE1V3QTZQCFRN4SZ9FY0",
+      "run_id": "branch_01M9T10WZVTP41PH7KG23KM75Y",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "test_01m9swp98j4hnj7p",
+      "task_id": "data_01m9t0yr9ww5503r",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

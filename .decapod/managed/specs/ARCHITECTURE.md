@@ -1,5 +1,11 @@
 # Architecture
 
+## First-party Cloud origin cutover, enrollment diagnostics, header/JSON agreement, and MFA transport (issue #165)
+
+- **Default origin binding & canonical signup routing (`src/connector.rs`, `src/cloud.rs`, `src/error.rs`)**: `DEFAULT_CLOUD_ORIGIN` aliases `FIRST_PARTY_CLOUD_ORIGIN` (`"https://api.decapodlabs.ai"`), eliminating legacy `goyxpcmxetztjlrrcwew.supabase.co` defaults while keeping origin-pinned `DeploymentProfile` matching (`profile.project_origin == selected_origin`), automatic `#167` strict DPoP enforcement on first-party protected routes, no-redirect HTTP policies, and zero SQLite fallback. `canonical_signup_url` and `CloudConnector`/`LogicalConnector::canonical_signup_url` validate `<org>/<repo>` segments via `validate_canonical_path_segment` before formatting `https://decapodlabs.ai/signup/?repo=<org>%2F<repo>` (or falling back safely to `https://decapodlabs.ai/signup/`). `OperationalDisposition::enrollment_diagnostic` gates `CloudEnrollmentDiagnostic` strictly on `ServiceOutcomeClass::DeniedOrCapacityLimited`, `error_kind != Some(AdapterErrorKind::Authentication)`, and `is_unactivated_repository_code(code)`, ensuring `TransientUnavailable`, `StaleStateRequiresFreshRead`, `UncertainOutcome`, and `Authentication` failures never misroute into enrollment or re-login.
+- **Header-vs-JSON denial & `operation_id` agreement (`src/http_pool.rs`, `src/cloud.rs`, `src/adapter/supabase.rs`)**: `parse_header_provenance`, `parse_json_provenance`, `raw_json_error_code`, `raw_json_operation_id`, and `bind_response_provenance` cross-check `Decapod-Cloud-Error-Code`, `Decapod-Cloud-Reason-Code`, JSON `provenance.reason_code`, and non-2xx JSON error envelope codes alongside `Decapod-Cloud-Attempt-Id`, `Decapod-Cloud-Operation-Id`, JSON `provenance.{attempt_id,operation_id}`, and JSON `{operation_id, error.operation_id}`. Agreeing headers and JSON preserve the typed denial and record `operation_id` on `CloudResponseMetadata::operation_id()` and `OperationalDisposition::operation_id()`; any disagreement fails closed with `AdapterErrorKind::Protocol` (`provenance_conflict`) while still preserving the caller's `OperationAttempt` identifier for read-only reconciliation.
+- **Stateless human-bearer MFA transport (`src/connector.rs`, `src/cloud.rs`)**: Routes `list_mfa_factors*` (`GET /auth/v1/user`), `enroll_mfa_totp*` (`POST /auth/v1/factors`), `challenge_mfa_factor*` (`POST /auth/v1/factors/{id}/challenge`), `verify_mfa_challenge*` (`POST /auth/v1/factors/{id}/verify`), and `unenroll_mfa_factor*` (`DELETE /auth/v1/factors/{id}`) exclusively through `RequestAuthPolicy::human_bearer()` (rejecting `dpc_at_` device tokens and invalid OTP codes before dispatch), keeping mutating challenge/verify/enroll/unenroll calls non-retrying (`allow_read_retry = false`) with `MutationOutcome::Uncertain` on post-send transport loss so callers reconcile before replaying.
+
 ## Bounded revision-bound observation transport boundary (issue #193)
 
 - **Zero-dependency preflight & digest verification core (`src/observation.rs`)**: Reuses `src/action_receipt.rs::{write_canonical_json, sha256_prefixed}` so canonical payload digesting, request digesting, strict 40-hex `commit_sha`/`tree_sha`/`predecessor_sha` validation, embedded subject consistency (`commit_sha_mismatch`, `tree_sha_mismatch`), and 256 KiB payload / 4 KiB completeness bounds run identically across all Cargo feature sets including `--no-default-features` and `sqlite` (zero network/HTTP/crypto crate leakage).
@@ -361,8 +367,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (41 files), `tools/` (5 files)
+- Repository signal fingerprint: `13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (42 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

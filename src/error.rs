@@ -7,7 +7,8 @@ use crate::budget::{
     LOCAL_RESULT_PREFIX, LOCAL_ROLLBACK_PREFIX, REMOTE_UNCERTAIN_PREFIX,
 };
 use crate::connector::{
-    parse_retry_after_seconds_now, CloudRecoveryFacts, CloudResponseMetadata, EffectStatus,
+    canonical_signup_url, is_unactivated_repository_code, parse_retry_after_seconds_now,
+    CloudEnrollmentDiagnostic, CloudRecoveryFacts, CloudResponseMetadata, EffectStatus,
     ExecutionPhase, ObservationSource, OperationAttempt, RecoveryActionCategory,
 };
 use crate::contract::OperationKind;
@@ -163,6 +164,12 @@ impl OperationalDisposition {
         self.attempt_id.as_deref()
     }
 
+    /// Retained operation/attempt correlation identifier for read-only
+    /// reconciliation, when available (`#165`).
+    pub fn operation_id(&self) -> Option<&str> {
+        self.attempt_id.as_deref()
+    }
+
     /// Caller-supplied or server-echoed request digest, when available.
     pub fn request_digest(&self) -> Option<&str> {
         self.request_digest.as_deref()
@@ -188,6 +195,36 @@ impl OperationalDisposition {
     /// from [`CloudResponseMetadata::recovery`], when captured.
     pub fn recovery_facts(&self) -> Option<&CloudRecoveryFacts> {
         self.recovery.as_ref()
+    }
+
+    /// Return a structured [`CloudEnrollmentDiagnostic`] pointing to
+    /// `https://decapodlabs.ai/signup/` when this disposition represents an
+    /// unactivated or unenrolled repository under a valid Cloud session (`#165`).
+    ///
+    /// Returns `None` for authentication failures (`401` / expired / revoked /
+    /// invalid sessions), transient service unavailability (`429` / `503` /
+    /// timeouts / transport faults), stale-state conflicts, and uncertain
+    /// mutation outcomes so temporary service transitions never trigger
+    /// redundant enrollment or re-authentication.
+    pub fn enrollment_diagnostic(
+        &self,
+        repository: Option<&str>,
+    ) -> Option<CloudEnrollmentDiagnostic> {
+        if self.outcome_class != ServiceOutcomeClass::DeniedOrCapacityLimited
+            || self.error_kind == Some(AdapterErrorKind::Authentication)
+        {
+            return None;
+        }
+        let code = self.code.as_deref()?;
+        if !is_unactivated_repository_code(code) {
+            return None;
+        }
+        Some(CloudEnrollmentDiagnostic::new(
+            code.to_owned(),
+            canonical_signup_url(repository),
+            self.attempt_id.clone(),
+            self.request_id.clone(),
+        ))
     }
 }
 
@@ -413,6 +450,20 @@ impl DactylError {
         self.operational_disposition_with_context(operation_kind, None, None)
     }
 
+    /// Return a structured [`CloudEnrollmentDiagnostic`] pointing to
+    /// `https://decapodlabs.ai/signup/` when this error represents an
+    /// unactivated Cloud repository under a valid human session (`#165`).
+    ///
+    /// Never emits an enrollment diagnostic for `Authentication` errors,
+    /// transient service unavailability, or uncertain mutation outcomes.
+    pub fn enrollment_diagnostic(
+        &self,
+        repository: Option<&str>,
+    ) -> Option<CloudEnrollmentDiagnostic> {
+        self.operational_disposition(OperationKind::Read)
+            .enrollment_diagnostic(repository)
+    }
+
     /// Compute one machine-readable [`OperationalDisposition`] combining typed
     /// error facts with optional attempt correlation and bounded
     /// [`CloudResponseMetadata`] provenance and retry hints.
@@ -447,6 +498,7 @@ impl DactylError {
         let attempt_id = provenance
             .and_then(|p| p.attempt_id())
             .or_else(|| attempt.map(|a| a.attempt_id()))
+            .or_else(|| metadata.and_then(|m| m.operation_id()))
             .or_else(|| recovery.as_ref().and_then(|r| r.attempt_ref()))
             .map(str::to_owned);
         let request_digest = provenance

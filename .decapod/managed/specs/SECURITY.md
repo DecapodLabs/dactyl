@@ -1,5 +1,12 @@
 # Security
 
+## First-party origin cutover, header/JSON denial agreement, MFA secret redaction, and zero-SQLite invariants (issue #165)
+
+- **Origin pinning & zero legacy/SQLite fallback (`src/connector.rs`, `src/cloud.rs`, `tests/cloud_origin_enrollment_165.rs`)**: `DEFAULT_CLOUD_ORIGIN` binds directly to `https://api.decapodlabs.ai`. `CloudConnector::discover_with_metadata*` rejects legacy `goyxpcmxetztjlrrcwew.supabase.co` `project_origin` advertisements, refuses HTTP `3xx` redirects, and never creates or falls back to local SQLite files across discovery failures, unactivated repositories, stale/foreign/revoked sessions, or unsupported backends.
+- **Fail-closed header-vs-JSON agreement (`src/http_pool.rs`)**: Any disagreement between `Decapod-Cloud-Error-Code` / `Decapod-Cloud-Reason-Code` headers, JSON `provenance.reason_code`, and non-2xx JSON error envelope codes — or between `Decapod-Cloud-Attempt-Id` / `Decapod-Cloud-Operation-Id` headers and JSON `operation_id` / `provenance.attempt_id` — fails closed with `AdapterErrorKind::Protocol` (`provenance_conflict`) rather than silently trusting one side, while preserving the caller's `operation_id` for read-only reconciliation.
+- **MFA secret custody & anti-replay (`src/connector.rs`, `src/cloud.rs`)**: `MfaTotpEnrollment`, `MfaChallenge`, and `MfaFactorSummary` redact factor IDs, challenge IDs, TOTP setup keys (`secret`), `otpauth://` URIs, and QR payloads in `Debug`. `verify_mfa_challenge*` validates 6–12 ASCII digits locally without echoing invalid codes, rejects `dpc_at_` device tokens locally before dispatch (`RequestAuthPolicy::human_bearer()`), never auto-replays rejected/expired verifications, and marks post-send transport drops `MutationOutcome::Uncertain` (`OperationalAction::Reconcile`) so callers reconcile via `list_mfa_factors*` before retrying with a fresh explicit `challenge_mfa_factor*`.
+- **Non-escalation of transient outages (`src/error.rs`)**: `OperationalDisposition::enrollment_diagnostic` strictly excludes `TransientUnavailable`, `StaleStateRequiresFreshRead`, `UncertainOutcome`, and `AdapterErrorKind::Authentication`, preventing temporary `429`/`503` service transitions or revoked/expired sessions from triggering redundant enrollment or re-authentication loops.
+
 ## First-party fail-closed DPoP enforcement and retry anti-downgrade (issue #167)
 
 - **Fail-closed first-party API origin policy (`src/connector.rs`, `src/supabase_rpc.rs`, `src/adapter/supabase.rs`, `src/cloud.rs`)**: `is_first_party_cloud_origin` matches `FIRST_PARTY_CLOUD_ORIGIN` (`https://api.decapodlabs.ai`, case-insensitive host, optional default `:443`, rejecting spoofed suffixes, userinfo, non-HTTPS, and non-443 ports). `SupabaseRpcConfig::requires_request_proof()`, `CloudConnector::requires_request_proof()`, and `LogicalConnector::requires_request_proof()` return `true` automatically on `FIRST_PARTY_CLOUD_ORIGIN` and whenever `.with_strict_request_proof()` is explicitly opted in (and always `false` on local SQLite connectors). When active, every protected route — `DatastoreRoute::supabase_rpc` and raw `DatastoreRoute::supabase` data calls, `control_request*`, `reconcile_operation*`, `append_action_receipt*` / `reconcile_action_receipt*` / `stream_action_receipts*`, all 21 `AccountOperation`s, and `revoke_session*` — fails closed at local preflight (`AdapterErrorKind::Authentication`, code `"device_proof_required"`, `MutationOutcome::NotAttempted`, `OperationalAction::Stop`, zero TCP traffic) if no `RequestProofSigner` is configured or the signer returns `RequestProof::bearer()`. Unauthenticated bootstrap/discovery/OAuth token-exchange routes (`discover*`, `start_authentication*`, `authentication_status*`, `exchange_authentication_code*`, `exchange_session*`, `refresh_session*`) remain compatible without requiring a DPoP signer so login/onboarding availability is preserved.
@@ -246,8 +253,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a24650e7edf34a773ea81933496e3f4f56d7acfb6172eb314d49f8bb65cda4df`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (41 files), `tools/` (5 files)
+- Repository signal fingerprint: `13c37693ed706c7a563f34d561ea484ddd3f261213999fd52997f77a9a8d3b83`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (42 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

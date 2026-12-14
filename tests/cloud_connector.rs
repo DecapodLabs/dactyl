@@ -1047,10 +1047,7 @@ fn dpop_rejections_and_http_error_matrix_map_deterministically_without_leaks() {
 
 #[test]
 fn billing_overage_policy_quota_codes_and_retry_after_are_preserved_with_default_origin() {
-    assert_eq!(
-        DEFAULT_CLOUD_ORIGIN,
-        "https://goyxpcmxetztjlrrcwew.supabase.co"
-    );
+    assert_eq!(DEFAULT_CLOUD_ORIGIN, "https://api.decapodlabs.ai");
     assert!(AccountOperation::BillingOveragePolicy.is_mutating());
     assert!(!AccountOperation::DeviceKeys.is_mutating());
     assert!(!AccountOperation::DeviceSessions.is_mutating());

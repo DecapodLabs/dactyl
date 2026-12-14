@@ -24,6 +24,7 @@ const KEY: &str = "sb_publishable_dpop_167_fixture";
 fn first_party_origin_enables_strict_request_proof_automatically() {
     for first_party in [
         FIRST_PARTY_CLOUD_ORIGIN,
+        DEFAULT_CLOUD_ORIGIN,
         "https://api.decapodlabs.ai/",
         "HTTPS://API.DECAPODLABS.AI",
         "https://api.decapodlabs.ai:443",
@@ -41,7 +42,7 @@ fn first_party_origin_enables_strict_request_proof_automatically() {
     }
 
     for non_first_party in [
-        DEFAULT_CLOUD_ORIGIN,
+        "https://goyxpcmxetztjlrrcwew.supabase.co",
         "http://api.decapodlabs.ai",
         "https://api.decapodlabs.ai:8443",
         "https://api.decapodlabs.ai.attacker.example",
