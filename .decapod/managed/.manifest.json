@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1798206385Z",
+  "generated_at": "1798206735Z",
   "repo_signal_fingerprint": "34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9",
   "declared_capabilities": [
     "authentication",
@@ -15,32 +15,32 @@
     "secrets-handling"
   ],
   "capability_definition_version": "1.0.0",
-  "config_input_hash": "37ffbd13bf7c43d5ca2db8a4fb8c7d962357dd6b61519d9450097132c2d5a65c",
+  "config_input_hash": "f2305cfc25acddb7045e5de758c18600b9fa0b813ea4fc97fe5f6e067da297f7",
   "spec_input_hash": "e583e61a317ad49f3c34f331666e3f154b11d4ff9d31d820445c060955c409dd",
   "decapod_release": "0.203.2",
   "entrypoints": [
     {
       "path": "AGENTS.md",
       "template_hash": "6347c6bbed4be1d390c5ca60a52863883fcca1eda0b0380d84f84c0b900c2d0a",
-      "content_hash": "8c5a7a3c1a9f5068a9f25ab851386282d4d4184c1cbf9fa966a3d489b24da4b4",
+      "content_hash": "6347c6bbed4be1d390c5ca60a52863883fcca1eda0b0380d84f84c0b900c2d0a",
       "fingerprint": "7f9f5445529208d90ddb0359582753d9969cd3c34222c5fea1e7cbd315975ced"
     },
     {
       "path": "CLAUDE.md",
       "template_hash": "a847ea34a0279779cf5fd7314e3d2d9f47357cfd0458bb9fa25f91c0358f6a08",
-      "content_hash": "6f996db1ffbee674429142eab05909981c069326a176fb0fd640e21a3dd1d010",
+      "content_hash": "a847ea34a0279779cf5fd7314e3d2d9f47357cfd0458bb9fa25f91c0358f6a08",
       "fingerprint": "6f6af65912e0db2b25c99375bf54ee968637f14e3ec22fd63f0d3935c2e8848d"
     },
     {
       "path": "GEMINI.md",
       "template_hash": "d8cba96156abe4b19555940523945cb518dbbd9b4919446b0084268c67473fda",
-      "content_hash": "e9ff368c147e98bcaf1a33c5139253c9861e55449549364cae57e3b2b62fb91c",
+      "content_hash": "d8cba96156abe4b19555940523945cb518dbbd9b4919446b0084268c67473fda",
       "fingerprint": "9b012abea0f47580d84bb70e4691f84f029c2a8f471247d24b37e32d0121bb75"
     },
     {
       "path": "CODEX.md",
       "template_hash": "99d4d2454dc4d8b4f95b2a8a5ba57b4929352085b726773ea459a2b76184eff5",
-      "content_hash": "20eae44599249ee7dcf2ef50bc35c543b7532b697db6129ca088bfbb3d884ab5",
+      "content_hash": "99d4d2454dc4d8b4f95b2a8a5ba57b4929352085b726773ea459a2b76184eff5",
       "fingerprint": "f446302d13038b8762db50bb3d12acf8f6a5c3a6c38abf71ee2f993e0fd4d548"
     }
   ],

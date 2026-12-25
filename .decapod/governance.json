@@ -185,6 +185,11 @@
       "id": "chk-dactyl-readme-crypto-vectors",
       "summary": "Capability-first README front door, cryptographic reference-vector qualification tests, and v0.203.2 proof-container alignment",
       "input_digest": "sha256:0734d01ccac7f568c4bec6ca1cb7a7236dba0db77e1590340dcd724903e46aa9"
+    },
+    {
+      "id": "chk-dactyl-v02032-projections",
+      "summary": "Refresh v0.203.2 entrypoints, memoria gitignore rules, and v0.30.0 reviewed_sources_digest",
+      "input_digest": "sha256:7d341459354430b3e643978f1df424771f37449b9a53d8c5bf76c6196419d5b4"
     }
   ],
   "intents": {
@@ -226,33 +231,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for unconditional pure-Rust vs supabase-gated cryptographic vector qualification preserving local sqlite zero-egress isolation and immutable v0.203.2 proof-container digest parity",
+          "reason": "Updated ARCHITECTURE.md for unconditional pure-Rust vs supabase-gated cryptographic vector qualification preserving local sqlite zero-egress isolation and v0.203.2 controller parity",
           "reviewed_code_fingerprint": "34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9",
-          "reviewed_diff_fingerprint": "deec080ffbb427ac0bb9f93ee6d884111f3d914e0c7dbb2ab9d240c3501ce2b5",
+          "reviewed_diff_fingerprint": "f2a8c40d8ae0a9f408b638d907bd113a7949651ec4a0dc5408d01fdb1bddf00c",
           "spec_material_hash": "84783da4aeaa0eab319ffb202e5492ebeb9bb84bedc995301d5ecefa8e9707a5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for capability-first README front door, tests/crypto_reference_vectors.rs reference-vector & tamper qualification suite, and v0.203.2 proof-container pin with zero runtime API changes",
+          "reason": "Updated INTERFACES.md for capability-first README front door, tests/crypto_reference_vectors.rs cryptographic qualification suite, and v0.203.2 proof-container & entrypoint alignment",
           "reviewed_code_fingerprint": "34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9",
-          "reviewed_diff_fingerprint": "deec080ffbb427ac0bb9f93ee6d884111f3d914e0c7dbb2ab9d240c3501ce2b5",
+          "reviewed_diff_fingerprint": "f2a8c40d8ae0a9f408b638d907bd113a7949651ec4a0dc5408d01fdb1bddf00c",
           "spec_material_hash": "59d219f0cf0e9604711447dffa37ae347640ca7e3b9a6c8ff5c13b77cdefec59"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md: tools/proof/Containerfile advances only the pinned immutable Decapod controller digest to v0.203.2 while preserving tools/proof/check.py, [[proof.commands]], and local maintenance policy untouched",
+          "reason": "Reviewed OPERATIONS.md: aligned tools/proof/Containerfile and release-bound entrypoints to v0.203.2, added v0.203.2 memoria .gitignore rules, and reconciled reviewed_sources_digest for v0.30.0 base without changing tools/proof/check.py or [[proof.commands]]",
           "reviewed_code_fingerprint": "34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9",
-          "reviewed_diff_fingerprint": "deec080ffbb427ac0bb9f93ee6d884111f3d914e0c7dbb2ab9d240c3501ce2b5",
+          "reviewed_diff_fingerprint": "f2a8c40d8ae0a9f408b638d907bd113a7949651ec4a0dc5408d01fdb1bddf00c",
           "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md: zero changes to src/, Cargo.toml, or runtime security boundaries; tests/crypto_reference_vectors.rs adds pure-Rust FIPS 180-4 / RFC 4648 / hash-chain / numeric-v2 / decapod_req v1 negative controls without relaxing any existing check",
+          "reason": "Reviewed SECURITY.md: zero runtime source or dependency changes; tests/crypto_reference_vectors.rs adds pure-Rust FIPS 180-4 / RFC 4648 / receipt hash-chain / numeric-v2 / decapod_req v1 controls while preserving reviewed_commands_digest unchanged",
           "reviewed_code_fingerprint": "34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9",
-          "reviewed_diff_fingerprint": "deec080ffbb427ac0bb9f93ee6d884111f3d914e0c7dbb2ab9d240c3501ce2b5",
+          "reviewed_diff_fingerprint": "f2a8c40d8ae0a9f408b638d907bd113a7949651ec4a0dc5408d01fdb1bddf00c",
           "spec_material_hash": "69db9f07b2145dd395f24d58a88701ef414a944d4962d092ad1dbfef9fde8189"
         }
       ],
@@ -264,7 +269,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798206414Z"
+      "updated_at": "1798206775Z"
     },
     "trajectory": {
       "active_boundaries": [
