@@ -178,6 +178,11 @@
       "id": "ckpt-memoria-transport-210",
       "summary": "Implement unconditional Memoria S3-style object, ledger, archive, and CAS-ref cloud transport (#210) with pure-Rust SHA-256/base64 verification, allowlisted error codes, CloudConnector/LogicalConnector methods, loopback wire suite, and living specs.",
       "input_digest": "sha256:1cd4e3d2684785a2ccf1851f3d676dbad6efae835eed704c0d52d44f10eb2cc6"
+    },
+    {
+      "id": "ckpt-memoria-210-0183",
+      "summary": "Align managed specs, Dockerfile, and spec reviews with 0.183.0 proof container (#210)",
+      "input_digest": "sha256:9e9eb09284c0f6e577f25b1b62f2245286c4eb422104f369e5a0423ce0bc794c"
     }
   ],
   "intents": {
@@ -205,7 +210,6 @@
   },
   "sections": {
     "plan": {
-      "accepted_user_outcome": "Add unconditional memoria.object-store.v1 (compatible with memoria.supabase-native.v1) wire types, pure-Rust SHA-256/base64 verification, allowlisted Memoria error codes, CloudConnector/LogicalConnector commit/read/reconcile methods, and comprehensive unconditional plus loopback wire tests in dactyl-db without adding Cargo dependencies or weakening existing zero-egress/MSRV/security invariants.",
       "constraints": {
         "file_touch_budget": null,
         "forbidden_paths": []
@@ -367,7 +371,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented src/memoria_transport.rs pure-Rust verification core, action_receipt::sha256_bytes reuse, CloudConnector/LogicalConnector RPC wiring, closed allowlist, and MemoriaCommitReconciliation readback architecture.",
           "reviewed_code_fingerprint": "1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639",
-          "reviewed_diff_fingerprint": "b3ec2993fe9ee72b9a7e612735c38a5a270c00383fa5d0bae0222cfd0211850a",
+          "reviewed_diff_fingerprint": "f127f98c8e5ed92cc485157fcc692f06fd656cb553ce6ff176cd389954c1e37d",
           "spec_material_hash": "0e74c5f6d7b9d3637859fe3bc13a137e2d110821dc6edeb04ecf313e34e46e58"
         },
         {
@@ -375,7 +379,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented all new unconditional memoria_transport exports, CloudConnector/LogicalConnector memoria_commit/read/reconcile methods, and allowlisted Memoria error codes.",
           "reviewed_code_fingerprint": "1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639",
-          "reviewed_diff_fingerprint": "b3ec2993fe9ee72b9a7e612735c38a5a270c00383fa5d0bae0222cfd0211850a",
+          "reviewed_diff_fingerprint": "f127f98c8e5ed92cc485157fcc692f06fd656cb553ce6ff176cd389954c1e37d",
           "spec_material_hash": "2f6a147aed770aeeb994ed918bffd614a8183d5add8267e0b2493f5f6d4ed046"
         },
         {
@@ -383,7 +387,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No changes to repository operational runbooks, deployment workflows, or release procedures.",
           "reviewed_code_fingerprint": "1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639",
-          "reviewed_diff_fingerprint": "b3ec2993fe9ee72b9a7e612735c38a5a270c00383fa5d0bae0222cfd0211850a",
+          "reviewed_diff_fingerprint": "f127f98c8e5ed92cc485157fcc692f06fd656cb553ce6ff176cd389954c1e37d",
           "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
         },
         {
@@ -391,7 +395,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Existing zero-egress, redirect-blocking, DPoP request-integrity, and closed error-code allowlist policies remain intact with additive Memoria codes and zero new transport/env callsites.",
           "reviewed_code_fingerprint": "1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639",
-          "reviewed_diff_fingerprint": "b3ec2993fe9ee72b9a7e612735c38a5a270c00383fa5d0bae0222cfd0211850a",
+          "reviewed_diff_fingerprint": "f127f98c8e5ed92cc485157fcc692f06fd656cb553ce6ff176cd389954c1e37d",
           "spec_material_hash": "69db9f07b2145dd395f24d58a88701ef414a944d4962d092ad1dbfef9fde8189"
         }
       ],
@@ -403,7 +407,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798193853Z"
+      "updated_at": "1798194257Z"
     },
     "trajectory": {
       "active_boundaries": [
