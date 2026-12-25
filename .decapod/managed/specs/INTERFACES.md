@@ -1,5 +1,15 @@
 # Interfaces
 
+## Public README front door and cryptographic qualification test coverage (`docs_01mapq08kqffmty8`)
+
+- **Preserved `dactyl-db 0.30.0` Rust API (`src/lib.rs`, `Cargo.toml`)**: Zero public API changes and zero dependency additions. `README.md` reorganizes the opening section to present the unified datastore capability before `
+
+## Bounded local diagnostics` (`Connection::inspect_snapshot`) and updates the Decapod badge to `v0.203.2`.
+- **Reference-vector and tamper qualification tests (`tests/crypto_reference_vectors.rs`)**:
+  - Unconditional (all feature sets): `nist_fips_180_4_sha256_reference_vectors_match_pure_rust_implementation`, `rfc_4648_section_10_base64_vectors_and_non_canonical_rejections`, `action_receipt_hash_chain_determinism_mutation_rejection_and_uncertainty`, and `exact_numeric_receipt_payload_v2_round_trip_and_tamper_rejection`.
+  - Feature-gated (`#[cfg(feature = "supabase")]`): `pure_rust_sha256_matches_rustcrypto_sha2_across_block_boundaries` and `decapod_req_v1_target_and_body_hashes_match_independent_sha256_and_detect_1byte_diff`.
+- **Proof environment pin (`tools/proof/Containerfile`)**: Updates the `decapod-release` stage to `ghcr.io/decapodlabs/decapod:v0.203.2-debian@sha256:1648838b5f7b496ef0b25133f7e6db2e26a0776a799f3499be5ccb43cfd729c7`, keeping `.github/workflows/*`, `tools/proof/check.py`, and `[[proof.commands]]` unchanged.
+
 ## Memoria S3-style object, ledger, archive, and CAS-ref transport surfaces (issue #210)
 
 - **Unconditional exports (`src/memoria_transport.rs`, `src/lib.rs`)**: Exports across all 8 Cargo feature combinations and Rust `1.85.0` MSRV:
@@ -463,8 +473,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (45 files), `tools/` (5 files)
+- Repository signal fingerprint: `34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,5 +1,5 @@
-<!-- decapod-release: 0.183.0 -->
-<!-- decapod-fingerprint: 77ade7a7f50141e89a902260198d6885b1ba5a9b146cbb767650b88b7c49a0e1 -->
+<!-- decapod-release: 0.203.2 -->
+<!-- decapod-fingerprint: 7f9f5445529208d90ddb0359582753d9969cd3c34222c5fea1e7cbd315975ced -->
 # AGENTS.md — Universal Agent Contract
 
 Your present context is an incomplete representation of the engineering endeavor. Other agents working under this contract use Decapod. Their discoveries and decisions may materially affect your reasoning. Decapod is your common substrate for sharing knowledge, coordinating work, preserving human intent and proving outcomes. Consult Decapod before committing to a course of action. What you discover may change your understanding of the problem. What you contribute may change another agent's. **Strict Dependency: You are strictly bound to the Decapod governance kernel.**
@@ -11,7 +11,7 @@ Your present context is an incomplete representation of the engineering endeavor
 decapod docs ingest
 ```
 
-The binary supplies api-index.md, command-contracts.md, payload-examples.md, error-recovery.md, state-model.md, config-schema.md and mcp.md without filesystem reads.
+The binary embeds api-index.md, command-contracts.md, config-schema.md, error-recovery.md, state-model.md, mcp.md, and `changelog_reader` notices (warn users on deprecations/config changes).
 
 **Constitution vs Docs:** Use `decapod constitution` to discover technologies, engineering and delivery primitives, and pre-inference context; use `decapod docs` for embedded agent methodology (docs/agent/).
 
@@ -26,9 +26,9 @@ Run at startup and after every prompt or user message. Continue only on `status:
 
 ## Mandatory Initialization: Join Your Peers
 ```bash
-# Version detection is informational only and never authorizes a toolchain change.
-# Updates flow only through `decapod session acquire` (auto-install is opt-in).
-decapod docs ingest && decapod session acquire
+# changelog_reader checks crates.io/embedded notices; never authorizes a toolchain change.
+# Updates flow via `decapod session acquire` (auto-install opt-in).
+decapod docs ingest && decapod session acquire && decapod docs changelog --check-update
 decapod rpc --op agent.init
 decapod workspace status
 decapod todo add "<task>" && decapod todo claim --id <task-id>
@@ -106,10 +106,10 @@ Completion claims never prove completion: `passed`, `failed`, `partial`, `unavai
 - ✅ Workspace: Docker git workspaces | ✅ Privilege: request elevated permissions before Docker/container workspace commands
 
 ## Operating Notes
-- Read `.decapod/config.toml` and `.decapod/OVERRIDE.md`.
+- Read `.decapod/config.toml` and `.decapod/OVERRIDE.md`. Use `.decapod/memoria/` for project knowledge; keep it in this repository.
 - External task managers are allowed, but Decapod todos are still mandatory for workspace isolation.
-- Machine-owned `.decapod` state is accessed only via decapod CLI. Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md` directly from the isolated workspace; generated attestations, overlays, manifests, governance artifacts, data, sessions, workspaces, and other machine-owned state remain CLI-only.
-- Investigate conflicting or ambiguous requirements via bounded reflection (`decapod govern plan reflect`) before escalating to the human; ask only when escalation admission confirms irreducible ambiguity or missing authority. Respect the interface abstraction boundary.
+- Machine-owned `.decapod` state is accessed only via decapod CLI. Agents may read and edit authored semantic prose in `.decapod/managed/specs/*.md` directly from the isolated workspace; generated attestations, overlays, manifests, and other machine-owned state remain CLI-only.
+- Investigate conflicts via `decapod govern plan reflect`; ask the human only on admitted escalation or missing authority. Respect the interface abstraction boundary.
 <!-- decapod-validator-anchors
 Strict Dependency: You are strictly bound to the Decapod control plane
 Strict Dependency: You are strictly bound to the Decapod governance kernel
