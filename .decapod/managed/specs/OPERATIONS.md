@@ -1,5 +1,10 @@
 # Operations
 
+## Cross-repo release cascade emission and release-only PR CI operations (`cicd_01maqagthrk9s10n`)
+
+- **Post-publish cascade dispatch (`.github/workflows/release.yml`)**: Following `cargo publish`, `Release (Publish)` automatically notifies `DecapodLabs/memoria` and `DecapodLabs/decapod` via `repository_dispatch` (`upstream-release-published`, `decapodlabs.release_cascade.v1`). Operators may re-emit a cascade manually through `workflow_dispatch` (with optional `tag` input). If cross-repo GitHub App credentials (`CASCADE_APP_ID`/`CASCADE_APP_PRIVATE_KEY` or `GH_APP_ID`/`GH_APP_PRIVATE_KEY`) lack installation on a target repository, the workflow records `skipped_unconfigured` / `::notice::` in the job summary without failing crate publication, and downstream scheduled reconciliation workflows still converge independently from crates.io and GitHub Releases.
+- **Automated `release-please` PR validation (`.github/workflows/decapod-validate.yml`)**: Metadata-only `release-please--*` / `release-plz-*` PRs modifying strictly `{Cargo.toml, Cargo.lock, CHANGELOG.md, .release-please-manifest.json}` now clear `Decapod Validate` without hitting `SPEC_REVIEW_DISPOSITION_MISMATCH`, while `Rust Contract` still tests the exact crate changes and any mixed-file or ordinary feature PR stays under strict immutable `pull_request` governance and zero-drift checks.
+
 ## Disposable Linux recovery executor semantics and controller alignment (issue #189)
 
 - **Required disposable recovery filesystem contract (`tools/proof/check.py`, `src/adapter/sqlite/recovery/tests.rs`)**: Full local and CI Rust contract qualification requires an independently maintained Linux executor whose disposable temporary filesystem (`TMPDIR` / `/tmp`) provides plain unlabelled metadata (zero kernel-injected `security.*`, `trusted.*`, or unsupported `system.*` xattrs), preserves directory `setgid` (`0o2770`) and regular file modes (`0o600`/`0o640`/`0o660`), supports `fchown` ownership preservation and atomic `renameat2(..., RENAME_NOREPLACE)`, and supports `user.*`, `system.posix_acl_access`, and `system.posix_acl_default` extended attributes for negative custody verification.
@@ -269,7 +274,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (5 files)
+- Repository signal fingerprint: `1bc1c7a92fa95547fd952d992fd2fa7be67a61f02208f1a0949917a47e2e2a0d`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

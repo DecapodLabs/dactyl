@@ -1,5 +1,11 @@
 # Intent
 
+## Cross-repo release cascade emission and immutable release-only PR validation (`cicd_01maqagthrk9s10n`)
+
+- **Post-publish cross-repo release cascade emitter (`.github/workflows/release.yml`)**: Extends `Release (Publish)` immediately after `Publish to crates.io` succeeds (when `steps.release.outputs.release_created == 'true'`, and also runnable manually via `workflow_dispatch`) to mint a scoped GitHub App token (`CASCADE_APP_*` -> `GH_APP_*`, `repositories: memoria,decapod`) and dispatch `repository_dispatch` (`event_type: "upstream-release-published"`) to `DecapodLabs/memoria` and `DecapodLabs/decapod` carrying `{ schema_version: "decapodlabs.release_cascade.v1", source_repo: "DecapodLabs/dactyl", package: "dactyl-db", tag, version, commit_sha }`. Missing credentials or cross-repo dispatch permission denials emit clean `::notice::` diagnostics and never fail crate publication.
+- **Immutable-diff release-only PR handling (`.github/workflows/decapod-validate.yml`)**: Resolves the `SPEC_REVIEW_DISPOSITION_MISMATCH` failure observed on metadata-only `release-please` PR `#212` (`chore(main): release 0.30.0`) by classifying `release_only` from the immutable `CHANGE_BASE..CHANGE_HEAD` Git diff: strictly `true` only when the PR branch starts with `release-please--` or `release-plz-` (or carries the `release` label) AND every changed path is a regular (`100644`) file within `{Cargo.toml, Cargo.lock, CHANGELOG.md, .release-please-manifest.json}`. Verified release-only PRs validate under `CHANGE_EVENT=push` + `DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES=1` while `Rust Contract` still tests the crate changes and normal PRs enforce strict `CHANGE_EVENT=pull_request` + `DECAPOD_VALIDATE_REQUIRE_CHANGE_CONTEXT=1` + zero-drift checks.
+- **Workflow contract and classifier verification (`tools/release/test_release_workflows.py`, `tests/release_configuration.rs`, `.decapod/config.toml`)**: Verifies YAML validity, non-blocking cascade invariants, expression-injection hygiene, and positive/negative immutable-diff classifier behavior without modifying any Rust runtime source or weakening `[[proof.commands]]`.
+
 ## Capability-first README front door, cryptographic reference-vector qualification, and v0.203.2 proof-container alignment (`docs_01mapq08kqffmty8`)
 
 - **Capability-first public onboarding (`README.md`)**: Leads `README.md` with a plain-English statement of what `dactyl-db` provides—one small Rust datastore surface over local SQLite, Vercel Neon, and managed Supabase HTTP/RPC with explicit resource budgets and truthful mutation-outcome classification—before exposing `Connection::inspect_snapshot(SnapshotLimits, callback)` API mechanics under `
@@ -337,7 +343,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 86 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (27), `tests/` (46), `tools/` (5)
+- Tracked significant codebase files: 87 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (27), `tests/` (46), `tools/` (6)
 - Core modules: 19 | Workflows: 4 | Integration targets: 43
 <!-- decapod:codebase-contract:end -->
 
@@ -345,8 +351,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (5 files)
+- Repository signal fingerprint: `1bc1c7a92fa95547fd952d992fd2fa7be67a61f02208f1a0949917a47e2e2a0d`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,5 +1,11 @@
 # Architecture
 
+## Cross-repo release cascade and immutable-diff release-only CI classification (`cicd_01maqagthrk9s10n`)
+
+- **Non-blocking release cascade emission (`.github/workflows/release.yml`)**: Keeps `googleapis/release-please-action@v4` and `cargo publish` strictly gated on `steps.release.outputs.release_created`. Adds credential detection (`CASCADE_APP_ID`/`CASCADE_APP_PRIVATE_KEY` with fallback to `GH_APP_ID`/`GH_APP_PRIVATE_KEY`), `continue-on-error: true` App token minting via `actions/create-github-app-token@v2` (`owner: DecapodLabs`, `repositories: memoria,decapod`), and a stdlib Python emitter executing after `Publish to crates.io` (or on `workflow_dispatch`) that resolves strict semver release metadata and POSTs `upstream-release-published` dispatches to `DecapodLabs/memoria` and `DecapodLabs/decapod` without interpolating `${{ inputs.* }}` or `${{ github.event.* }}` into shell strings and without ever failing the release job if cross-repo permissions are absent.
+- **Fail-closed release-only PR classifier (`.github/workflows/decapod-validate.yml`)**: Adds `Classify release-only PR diff` ahead of `Decapod Validate` inspecting `git diff --no-ext-diff --no-textconv --no-renames --raw "${CHANGE_BASE}..${CHANGE_HEAD}"`. Any non-empty diff outside `{Cargo.toml, Cargo.lock, CHANGELOG.md, .release-please-manifest.json}`, any non-`100644` file mode (e.g. symlink or executable bit), any status outside `M`/`A`, or any PR lacking both an eligible branch prefix (`release-please--*` / `release-plz-*`) and `release` label classifies `release_only=false` and enforces strict `CHANGE_EVENT=pull_request` + `DECAPOD_VALIDATE_REQUIRE_CHANGE_CONTEXT=1` + zero-drift checks. Only verified metadata-only release PRs bind local `main` to `CHANGE_HEAD` and validate under `CHANGE_EVENT=push` + `DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES=1`, preserving `Rust Contract` execution and zero runtime library changes.
+- **Proof-profile reconciliation (`.decapod/config.toml`)**: Reconciles `[proof.required_profile].reviewed_sources_digest` for the updated `.github/workflows/{release,decapod-validate}.yml` while keeping `[proof.repository_contract].reviewed_commands_digest`, `[[proof.commands]]`, `tools/proof/check.py`, and `[[proof.repository_contract.source_coverage]]` unchanged.
+
 ## Cryptographic reference-vector qualification and proof-container controller parity (`docs_01mapq08kqffmty8`)
 
 - **Zero runtime library or dependency changes (`tests/crypto_reference_vectors.rs`)**: Exercises Dactyl's existing unconditional pure-Rust SHA-256/base64, action-receipt hash-chain, and exact-numeric v2 codecs across all 8 Cargo feature combinations (`--no-default-features`, `sqlite`, `neon`, `supabase`, pairwise, `--all-features`) and Rust `1.85.0` MSRV, while gating independent `sha2`/`base64` cross-implementation and `decapod_req` v1 wire-binding checks behind `#[cfg(feature = "supabase")]` to preserve local `sqlite` zero-egress and zero-HTTP crate isolation.
@@ -384,8 +390,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (5 files)
+- Repository signal fingerprint: `1bc1c7a92fa95547fd952d992fd2fa7be67a61f02208f1a0949917a47e2e2a0d`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

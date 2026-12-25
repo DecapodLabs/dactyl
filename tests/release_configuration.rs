@@ -3,6 +3,7 @@ const DATABASE_MANIFEST: &str = include_str!("../Cargo.toml");
 const DATABASE_LOCK: &str = include_str!("../Cargo.lock");
 const CHANGELOG: &str = include_str!("../CHANGELOG.md");
 const RELEASE_WORKFLOW: &str = include_str!("../.github/workflows/release.yml");
+const DECAPOD_VALIDATE_WORKFLOW: &str = include_str!("../.github/workflows/decapod-validate.yml");
 const DECAPOD_CONFIG: &str = include_str!("../.decapod/config.toml");
 const PROOF_CONTAINERFILE: &str = include_str!("../tools/proof/Containerfile");
 const QUALIFY_RELEASE_TOOL: &str = include_str!("../tools/release/qualify_release_candidate.py");
@@ -262,4 +263,55 @@ fn release_qualification_tool_and_doc_enforce_fail_closed_contract() {
     assert!(RELEASE_QUALIFICATION_DOC.contains("tools/release/qualify_release_candidate.py"));
     assert!(RELEASE_QUALIFICATION_DOC.contains("decapod govern policy consume"));
     assert!(RELEASE_QUALIFICATION_DOC.contains(".github/workflows/release.yml"));
+}
+
+#[test]
+fn release_workflow_emits_non_blocking_cross_repo_cascade() {
+    let publish_pos = RELEASE_WORKFLOW
+        .find("Publish to crates.io")
+        .expect("Publish to crates.io step");
+    let cascade_pos = RELEASE_WORKFLOW
+        .find("Emit upstream-release-published cascade")
+        .expect("Emit upstream-release-published cascade step");
+    assert!(
+        cascade_pos > publish_pos,
+        "release cascade step must execute after Publish to crates.io"
+    );
+    for required in [
+        "CASCADE_APP_ID",
+        "CASCADE_APP_PRIVATE_KEY",
+        "GH_APP_ID",
+        "GH_APP_PRIVATE_KEY",
+        "repositories: memoria,decapod",
+        "upstream-release-published",
+        "DecapodLabs/memoria",
+        "DecapodLabs/decapod",
+        "decapodlabs.release_cascade.v1",
+        "continue-on-error: true",
+    ] {
+        assert!(
+            RELEASE_WORKFLOW.contains(required),
+            "release.yml missing cascade contract token: {required}"
+        );
+    }
+}
+
+#[test]
+fn decapod_validate_workflow_classifies_release_only_prs_from_immutable_diff() {
+    for required in [
+        "Classify release-only PR diff",
+        "CHANGE_BASE",
+        "CHANGE_HEAD",
+        "CHANGE_EVENT",
+        "DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES",
+        "DECAPOD_VALIDATE_REQUIRE_CHANGE_CONTEXT=1",
+        "release-please--*|release-plz-*",
+        "Cargo.toml|Cargo.lock|CHANGELOG.md|.release-please-manifest.json",
+        "steps.classify.outputs.release_only != 'true'",
+    ] {
+        assert!(
+            DECAPOD_VALIDATE_WORKFLOW.contains(required),
+            "decapod-validate.yml missing release-only classification contract token: {required}"
+        );
+    }
 }
