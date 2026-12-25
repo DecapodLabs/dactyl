@@ -1,5 +1,13 @@
 # Intent
 
+## Capability-first README front door, cryptographic reference-vector qualification, and v0.203.2 proof-container alignment (`docs_01mapq08kqffmty8`)
+
+- **Capability-first public onboarding (`README.md`)**: Leads `README.md` with a plain-English statement of what `dactyl-db` provides—one small Rust datastore surface over local SQLite, Vercel Neon, and managed Supabase HTTP/RPC with explicit resource budgets and truthful mutation-outcome classification—before exposing `Connection::inspect_snapshot(SnapshotLimits, callback)` API mechanics under `
+
+## Bounded local diagnostics`, and updates the Decapod release badge to `v0.203.2`.
+- **Independent cryptographic reference-vector and mutation qualification (`tests/crypto_reference_vectors.rs`)**: Qualifies Dactyl's unconditional pure-Rust SHA-256 (`memoria_sha256_hex`), strict RFC 4648 base64 (`memoria_base64_encode`/`memoria_base64_decode`), append-only action-receipt hash chains (`ActionReceiptAppendRequest`, `ActionReceiptEnvelope`, `GENESIS_RECEIPT_CHAIN_HASH`), exact-numeric v2 receipt codec (`encode_receipt_numeric_payload_v2`/`decode_receipt_numeric_payload_v2`), and (`supabase`) `decapod_req` v1 request-binding hashes against NIST FIPS 180-4 and RFC 4648 Section 10 test vectors, dual-implementation `sha2::Sha256` cross-checks across block boundaries, and single-field tamper/mutation negative controls with zero runtime API changes and zero new dependencies.
+- **Proof-container release alignment (`tools/proof/Containerfile`)**: Advances the pinned immutable Decapod controller digest in `tools/proof/Containerfile` to `ghcr.io/decapodlabs/decapod:v0.203.2-debian@sha256:1648838b5f7b496ef0b25133f7e6db2e26a0776a799f3499be5ccb43cfd729c7` while preserving `tools/proof/check.py` and `[[proof.commands]]` untouched.
+
 ## Memoria S3-style object, ledger, archive, and CAS-ref cloud transport (issue #210)
 
 - **First-class `<data handler>` transport for Memoria object, ledger, archive, and CAS-ref workflows (`src/memoria_transport.rs`, `src/cloud.rs`, `src/connector.rs`, `src/http_pool.rs`, `src/lib.rs`)**: Equips `dactyl-db` with an unconditional, zero-extra-dependency `memoria.object-store.v1` wire contract (backward-compatible with `memoria.supabase-native.v1`) so Memoria cloud persistence moves through typed S3-style binary objects (up to `1 MiB` per object), atomic CAS ref mutations (`refs/...`), append-only hash-chained ledgers, sealed chunked archives (`mmba0002`, `mmba0001`, `tar.gz`, `snapshot_v1`), indexed record lookups, and version-monotonic adjacency edges without turning Dactyl into a memory state machine, policy engine, or silent SQLite fallback.
@@ -329,16 +337,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 85 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (27), `tests/` (45), `tools/` (5)
-- Core modules: 19 | Workflows: 4 | Integration targets: 42
+- Tracked significant codebase files: 86 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (27), `tests/` (46), `tools/` (5)
+- Core modules: 19 | Workflows: 4 | Integration targets: 43
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (45 files), `tools/` (5 files)
+- Repository signal fingerprint: `34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

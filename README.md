@@ -1,20 +1,15 @@
 # dactyl
 
-Bounded local diagnostics use `Connection::inspect_snapshot(SnapshotLimits,
-callback)`. Open a dedicated read-only SQLite connection, then use
-`SnapshotReader::read` or its incremental `visit` method within the callback.
-All queries share one snapshot and resource budget. Early stop is explicit;
-budget exhaustion returns an error. Remote adapters currently reject this
-capability without issuing a request. See [snapshot inspection](docs/snapshot-inspection.md)
-for guarantees and limits.
+[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.203.2-dc2626)](https://github.com/DecapodLabs/decapod)
 
-[![🦀 Decapod](https://img.shields.io/badge/🦀%20Decapod-v0.164.1-dc2626)](https://github.com/DecapodLabs/decapod)
+One small Rust datastore surface over local SQLite, Vercel Neon, and managed
+Supabase HTTP/RPC — without rewriting driver code per backend or guessing
+whether a remote write landed.
 
-`dactyl-db` is a lightweight application-layer datastore for read/write-heavy
-apps that need the same small Rust surface over a local store, Vercel Neon, and an opt-in Supabase-backed service.
-It binds values, normalizes returned rows, and exposes explicit physical
-atomicity so the application does not need separate driver code for each
-backend.
+`dactyl-db` binds typed values, normalizes returned rows, executes
+all-or-nothing atomic batches, enforces explicit per-call resource budgets, and
+classifies every failure so applications know whether a mutation was never
+attempted, cleanly rolled back, or requires readback reconciliation.
 
 Dactyl is deliberately not database-administration tooling. Callers own schema
 design, migration ids and ordering, grouping policy, retries, analytics, and
@@ -74,6 +69,16 @@ shared SQLite library at runtime; Dactyl does not compile or bundle SQLite,
 and does not duplicate SQLite's file format, parser, pager, journal, or query
 planner. The route name and `DATASTORE=sqlite` setting therefore mean what
 they say: the requested path is an ordinary SQLite database.
+
+## Bounded local diagnostics
+
+Bounded local diagnostics use `Connection::inspect_snapshot(SnapshotLimits,
+callback)`. Open a dedicated read-only SQLite connection, then use
+`SnapshotReader::read` or its incremental `visit` method within the callback.
+All queries share one snapshot and resource budget. Early stop is explicit;
+budget exhaustion returns an error. Remote adapters currently reject this
+capability without issuing a request. See [snapshot inspection](docs/snapshot-inspection.md)
+for guarantees and limits.
 
 ## Logical local SQLite and Decapod Cloud connectors
 

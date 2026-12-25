@@ -1,5 +1,10 @@
 # Architecture
 
+## Cryptographic reference-vector qualification and proof-container controller parity (`docs_01mapq08kqffmty8`)
+
+- **Zero runtime library or dependency changes (`tests/crypto_reference_vectors.rs`)**: Exercises Dactyl's existing unconditional pure-Rust SHA-256/base64, action-receipt hash-chain, and exact-numeric v2 codecs across all 8 Cargo feature combinations (`--no-default-features`, `sqlite`, `neon`, `supabase`, pairwise, `--all-features`) and Rust `1.85.0` MSRV, while gating independent `sha2`/`base64` cross-implementation and `decapod_req` v1 wire-binding checks behind `#[cfg(feature = "supabase")]` to preserve local `sqlite` zero-egress and zero-HTTP crate isolation.
+- **Immutable `v0.203.2` proof controller parity (`tools/proof/Containerfile`)**: Pins `tools/proof/Containerfile` to the published multi-arch OCI index digest of `ghcr.io/decapodlabs/decapod:v0.203.2-debian` (`sha256:1648838b5f7b496ef0b25133f7e6db2e26a0776a799f3499be5ccb43cfd729c7`) so `.github/workflows/decapod-validate.yml` evaluates the candidate with the exact same Decapod release that generated the repository's entrypoints, manifest, and living-spec attestations.
+
 ## Memoria object, ledger, archive, and CAS-ref transport boundary (issue #210)
 
 - **Zero-dependency unconditional verification core (`src/memoria_transport.rs`, `src/action_receipt.rs`)**: Exposes `pub(crate) fn sha256_bytes` from `src/action_receipt.rs` and implements strict RFC 4648 standard base64 encoding/decoding (rejecting whitespace, URL-safe alphabets, invalid lengths, misplaced padding, and non-canonical trailing pad bits) directly in `src/memoria_transport.rs` with zero `reqwest`, `std::net`, `std::env`, `sha2`, `base64`, or `libloading` imports. Every binary object (`MemoriaObject::decode_verified_bytes`) and every ledger entry/page (`compute_memoria_ledger_entry_sha256`, `MemoriaLedgerEntry::verify_integrity`, `MemoriaLedgerPage::verify_against_query`) is verified client-side before returning data to callers, failing closed with `AdapterErrorKind::Corrupt` (`content_digest_mismatch` or `ledger_chain_mismatch`) on any discrepancy.
@@ -379,8 +384,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (45 files), `tools/` (5 files)
+- Repository signal fingerprint: `34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
