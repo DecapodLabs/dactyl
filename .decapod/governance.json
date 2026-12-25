@@ -188,6 +188,11 @@
       "id": "ckpt-memoria-210-reconcile-v029",
       "summary": "Reconcile reviewed_sources_digest for v0.29.0 base with 0.183.0 proof container (#210)",
       "input_digest": "sha256:989f82ebbcec4d0466e8a2d2d43eaee8c2a88a93e682a06cb5aa82c534bc7ddf"
+    },
+    {
+      "id": "ckpt-memoria-210-fix-ref-ops",
+      "summary": "Emit schema-matched ref_ops keys in MemoriaRefCasOp::to_control_value without serde alias collision and run sync test parity on blocking thread (#210)",
+      "input_digest": "sha256:31e469597ac94f2a7d2ae65ffe048874f4ba9b83a10c1504b6c2baaf3d0cad53"
     }
   ],
   "intents": {
@@ -374,33 +379,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented src/memoria_transport.rs pure-Rust verification core, action_receipt::sha256_bytes reuse, CloudConnector/LogicalConnector RPC wiring, closed allowlist, and MemoriaCommitReconciliation readback architecture.",
-          "reviewed_code_fingerprint": "1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639",
-          "reviewed_diff_fingerprint": "79ac3202942c0f8bc0e012dbcf93ffdc1aab6fb23c17d7b648a366c00163dedc",
+          "reason": "Documented unconditional memoria_transport module, wire allowlist, and CloudConnector/LogicalConnector delegation (#210)",
+          "reviewed_code_fingerprint": "e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a",
+          "reviewed_diff_fingerprint": "3799ad3932b40f4524a745868778e987bd1a8bb3bff3e035445bfdc3afa2497d",
           "spec_material_hash": "0e74c5f6d7b9d3637859fe3bc13a137e2d110821dc6edeb04ecf313e34e46e58"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented all new unconditional memoria_transport exports, CloudConnector/LogicalConnector memoria_commit/read/reconcile methods, and allowlisted Memoria error codes.",
-          "reviewed_code_fingerprint": "1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639",
-          "reviewed_diff_fingerprint": "79ac3202942c0f8bc0e012dbcf93ffdc1aab6fb23c17d7b648a366c00163dedc",
+          "reason": "Documented memoria.object-store.v1 / memoria.supabase-native.v1 public wire types, constants, helpers, and connector APIs (#210)",
+          "reviewed_code_fingerprint": "e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a",
+          "reviewed_diff_fingerprint": "3799ad3932b40f4524a745868778e987bd1a8bb3bff3e035445bfdc3afa2497d",
           "spec_material_hash": "2f6a147aed770aeeb994ed918bffd614a8183d5add8267e0b2493f5f6d4ed046"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No changes to operational runbooks or proof commands; reconciled reviewed_sources_digest for v0.29.0 base.",
-          "reviewed_code_fingerprint": "1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639",
-          "reviewed_diff_fingerprint": "79ac3202942c0f8bc0e012dbcf93ffdc1aab6fb23c17d7b648a366c00163dedc",
+          "reason": "No operational runbook, deployment, or lifecycle changes introduced by #210; proof container and offline validation remain unchanged",
+          "reviewed_code_fingerprint": "e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a",
+          "reviewed_diff_fingerprint": "3799ad3932b40f4524a745868778e987bd1a8bb3bff3e035445bfdc3afa2497d",
           "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Existing zero-egress, redirect-blocking, DPoP request-integrity, and closed error-code allowlist policies remain intact with additive Memoria codes and zero new transport/env callsites.",
-          "reviewed_code_fingerprint": "1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639",
-          "reviewed_diff_fingerprint": "79ac3202942c0f8bc0e012dbcf93ffdc1aab6fb23c17d7b648a366c00163dedc",
+          "reason": "Zero-egress boundary, strict DPoP/decapod_req v1, and closed wire error allowlist invariants are preserved unchanged (#210)",
+          "reviewed_code_fingerprint": "e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a",
+          "reviewed_diff_fingerprint": "3799ad3932b40f4524a745868778e987bd1a8bb3bff3e035445bfdc3afa2497d",
           "spec_material_hash": "69db9f07b2145dd395f24d58a88701ef414a944d4962d092ad1dbfef9fde8189"
         }
       ],
@@ -412,14 +417,47 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798194751Z"
+      "updated_at": "1798197027Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:438b5643641bf5ba30bb04dd6cd8e7002861d238f7c24a7bbb93f2ca741c7436",
-      "checks": [],
+      "artifact_hash": "sha256:ab121fe5ce1b18f58f67e198b8489f02560a458e9aaf44cac00889a50f373b0a",
+      "checks": [
+        {
+          "name": "cargo_clippy_all_features",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_no_default_features",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "memoria_transport_all_features",
+          "status": "passed"
+        },
+        {
+          "name": "memoria_transport_msrv_1_85_0",
+          "status": "passed"
+        },
+        {
+          "name": "memoria_transport_no_default_features",
+          "status": "passed"
+        },
+        {
+          "name": "release_configuration",
+          "status": "passed"
+        },
+        {
+          "name": "trust_and_egress",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
@@ -448,10 +486,17 @@
             "intent_id": "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
             "kind": "trajectory_step_recorded",
             "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAPAB31150983YYKT04GZ5ZX",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAPAB31150983YYKT04GZ5ZX": {
@@ -505,6 +550,29 @@
                   "root"
                 ],
                 "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/memoria_transport.rs",
+                  "tests/memoria_transport.rs"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_features",
+                  "cargo_clippy_no_default_features",
+                  "memoria_transport_all_features",
+                  "memoria_transport_no_default_features",
+                  "memoria_transport_msrv_1_85_0",
+                  "trust_and_egress",
+                  "release_configuration"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
                 "validation_findings": []
               }
             ]

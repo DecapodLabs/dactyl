@@ -728,20 +728,17 @@ impl MemoriaRefCasOp {
         Ok(())
     }
 
-    fn to_control_value(&self) -> Value {
+    fn to_control_value(&self, compat_native: bool) -> Value {
         let mut map = serde_json::Map::new();
         map.insert("op".to_owned(), Value::from(self.op.as_str()));
         map.insert("ref_name".to_owned(), Value::from(self.ref_name.as_str()));
         if let Some(expected_oid) = &self.expected_target_oid {
-            map.insert(
-                "expected_target_oid".to_owned(),
-                Value::from(expected_oid.as_str()),
-            );
-            // Native compatibility alias for memoria.supabase-native.v1 servers.
-            map.insert(
-                "expected_oid".to_owned(),
-                Value::from(expected_oid.as_str()),
-            );
+            let key = if compat_native {
+                "expected_oid"
+            } else {
+                "expected_target_oid"
+            };
+            map.insert(key.to_owned(), Value::from(expected_oid.as_str()));
         }
         if let Some(expected_generation) = self.expected_generation {
             map.insert(
@@ -750,9 +747,12 @@ impl MemoriaRefCasOp {
             );
         }
         if let Some(new_oid) = &self.new_target_oid {
-            map.insert("new_target_oid".to_owned(), Value::from(new_oid.as_str()));
-            // Native compatibility alias for memoria.supabase-native.v1 servers.
-            map.insert("new_oid".to_owned(), Value::from(new_oid.as_str()));
+            let key = if compat_native {
+                "new_oid"
+            } else {
+                "new_target_oid"
+            };
+            map.insert(key.to_owned(), Value::from(new_oid.as_str()));
         }
         Value::Object(map)
     }
@@ -1795,12 +1795,13 @@ impl MemoriaCommitRequest {
             "objects".to_owned(),
             serde_json::to_value(&self.objects).unwrap_or(Value::Array(Vec::new())),
         );
+        let compat_native = self.schema_version == MEMORIA_NATIVE_COMPAT_SCHEMA_VERSION;
         map.insert(
             "ref_ops".to_owned(),
             Value::Array(
                 self.ref_ops
                     .iter()
-                    .map(MemoriaRefCasOp::to_control_value)
+                    .map(|op| op.to_control_value(compat_native))
                     .collect(),
             ),
         );

@@ -463,7 +463,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639`
+- Repository signal fingerprint: `e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (45 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

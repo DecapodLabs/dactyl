@@ -465,10 +465,90 @@ fn validators_commit_bounds_config_and_error_classification() {
     let body = commit.to_control_body();
     assert_eq!(body["project_id"], "org/repo");
     assert_eq!(body["repository_scope"], "org/repo");
-    assert_eq!(body["ref_ops"][0]["expected_oid"], "oid-0");
     assert_eq!(body["ref_ops"][0]["expected_target_oid"], "oid-0");
-    assert_eq!(body["ref_ops"][0]["new_oid"], "oid-1");
     assert_eq!(body["ref_ops"][0]["new_target_oid"], "oid-1");
+    // Canonical control body deserializes cleanly back into MemoriaCommitRequest.
+    let roundtrip: MemoriaCommitRequest = serde_json::from_value(body.clone()).unwrap();
+    assert_eq!(roundtrip.ref_ops, commit.ref_ops);
+
+    // Native compat schema emits expected_oid/new_oid and also round-trips cleanly.
+    let mut native_commit = commit.clone();
+    native_commit.schema_version = MEMORIA_NATIVE_COMPAT_SCHEMA_VERSION.to_owned();
+    let native_body: Value = native_commit.to_control_body();
+    assert_eq!(native_body["ref_ops"][0]["expected_oid"], "oid-0");
+    assert_eq!(native_body["ref_ops"][0]["new_oid"], "oid-1");
+    let native_rt: MemoriaCommitRequest = serde_json::from_value(native_body).unwrap();
+    assert_eq!(native_rt.ref_ops, commit.ref_ops);
+
+    // Exercise unconditional validation on archive record, index row/query, and edge record/query.
+    let archive_rec = MemoriaArchiveRecord {
+        archive_id: "arch-val-1".to_owned(),
+        archive_format: MemoriaArchiveFormat::SnapshotV1,
+        manifest_object_key: "archives/v1/manifest.json".to_owned(),
+        ledger_object_key: None,
+        chunk_keys: vec!["archives/v1/chunk-0.bin".to_owned()],
+        archive_sha256: MEMORIA_LEDGER_GENESIS_SHA256.to_owned(),
+        ledger_sha256: None,
+        record_count: 1,
+        total_bytes: 16,
+        min_record_id: None,
+        max_record_id: None,
+        metadata: None,
+        sealed_by: None,
+        sealed_at: None,
+        outcome: None,
+    };
+    archive_rec.validate().unwrap();
+    let idx_row = MemoriaRecordIndexRow {
+        record_id: "000000000000000000000000000000aa".to_owned(),
+        plane: "control_plane".to_owned(),
+        sensitivity: Some(2),
+        metadata_bits: 0,
+        metadata_present: 0,
+        status: "active".to_owned(),
+        valid_from_unix: None,
+        valid_until_unix: None,
+        recorded_at_unix: 1,
+        redacted: false,
+        writer_id: "writer-1".to_owned(),
+        entry_id: None,
+        scope: None,
+        merge_key: None,
+        supersedes_id: None,
+        object_key: "glacier/v2/seg.bin".to_owned(),
+        block_idx: 0,
+        overflow_sha256: None,
+        title: "t".to_owned(),
+        search_terms: vec![],
+        labels: vec![],
+    };
+    idx_row.validate().unwrap();
+    let rec_q = MemoriaRecordQuery {
+        required_plane: Some("control_plane".to_owned()),
+        max_sensitivity: Some(3),
+        limit: Some(10),
+        ..MemoriaRecordQuery::default()
+    };
+    rec_q.validate().unwrap();
+    let edge = MemoriaEdgeRecord {
+        src: 1,
+        dst: 2,
+        kind: "cites".to_owned(),
+        version: 1,
+        active: true,
+        source_revision: String::new(),
+        asserted_by: String::new(),
+        evidence_ref: String::new(),
+    };
+    edge.validate().unwrap();
+    let edge_q = MemoriaEdgeQuery {
+        active_only: Some(true),
+        src: Some(1),
+        dst: None,
+        kind: Some("cites".to_owned()),
+        limit: Some(10),
+    };
+    edge_q.validate().unwrap();
 
     // Error classification covers Conflict, Denied, Unavailable, and Unknown cleanly.
     let attempt = OperationAttempt::new("att-cls")
@@ -2460,60 +2540,79 @@ mod supabase_wire_qualification {
                 if code == "memoria_backend_unavailable"
         ));
 
-        // 6. Synchronous LogicalConnector::memoria_commit / memoria_read / memoria_reconcile_commit.
-        let sync_conn = LogicalConnector::cloud_with_config(
-            SupabaseRpcConfig::v1(&srv.origin, PUB_KEY).with_strict_request_proof(),
-        )
-        .unwrap()
-        .with_proof_signer(signer.clone());
-        let mut sync_commit = MemoriaCommitRequest::new("acme/repo", "att-sync-1");
-        sync_commit.objects.push(
-            MemoriaObject::from_bytes("k/sync", MemoriaObjectKind::FrontierState, b"sync-bytes")
+        // Clear leftover 503 injection before exercising synchronous LogicalConnector parity.
+        srv.state.lock().unwrap().fail_writes_with_503 = 0;
+
+        // 6. Synchronous LogicalConnector::memoria_commit / memoria_read / memoria_reconcile_commit
+        //    (executed on a blocking thread so the single-threaded tokio test runtime can
+        //    continue serving the loopback server without starving).
+        let sync_origin = srv.origin.clone();
+        let sync_signer = signer.clone();
+        tokio::task::spawn_blocking(move || {
+            let sync_conn = LogicalConnector::cloud_with_config(
+                SupabaseRpcConfig::v1(&sync_origin, PUB_KEY).with_strict_request_proof(),
+            )
+            .unwrap()
+            .with_proof_signer(sync_signer);
+            let mut sync_meta = CloudResponseMetadata::default();
+            let mut sync_commit = MemoriaCommitRequest::new("acme/repo", "att-sync-1");
+            sync_commit.objects.push(
+                MemoriaObject::from_bytes(
+                    "k/sync",
+                    MemoriaObjectKind::FrontierState,
+                    b"sync-bytes",
+                )
                 .unwrap(),
-        );
-        let sync_disp = sync_conn
-            .memoria_commit(
-                DEFAULT_MEMORIA_WRITE_RPC,
-                &sync_commit,
-                Some(BEARER),
-                Some("nonce-210-alpha"),
-                &OperationAttempt::new("att-sync-1").unwrap(),
-                ResourceBudget::v1(),
-                &mut meta,
-            )
-            .unwrap();
-        assert!(sync_disp.is_confirmed());
+            );
+            let sync_disp = sync_conn
+                .memoria_commit(
+                    DEFAULT_MEMORIA_WRITE_RPC,
+                    &sync_commit,
+                    Some(BEARER),
+                    Some("nonce-210-alpha"),
+                    &OperationAttempt::new("att-sync-1").unwrap(),
+                    ResourceBudget::v1(),
+                    &mut sync_meta,
+                )
+                .unwrap();
+            assert!(
+                sync_disp.is_confirmed(),
+                "expected confirmed sync commit, got {sync_disp:?}"
+            );
 
-        let mut sync_read = MemoriaReadRequest::new("acme/repo");
-        sync_read.object_keys = vec!["k/sync".to_owned()];
-        let sync_read_resp = sync_conn
-            .memoria_read(
-                DEFAULT_MEMORIA_READ_RPC,
-                &sync_read,
-                Some(BEARER),
-                Some("nonce-210-alpha"),
-                ResourceBudget::v1(),
-                &mut meta,
-            )
-            .unwrap();
-        assert_eq!(
-            sync_read_resp.objects[0].decode_verified_bytes().unwrap(),
-            b"sync-bytes"
-        );
+            let mut sync_read = MemoriaReadRequest::new("acme/repo");
+            sync_read.object_keys = vec!["k/sync".to_owned()];
+            let sync_read_resp = sync_conn
+                .memoria_read(
+                    DEFAULT_MEMORIA_READ_RPC,
+                    &sync_read,
+                    Some(BEARER),
+                    Some("nonce-210-alpha"),
+                    ResourceBudget::v1(),
+                    &mut sync_meta,
+                )
+                .unwrap();
+            assert_eq!(
+                sync_read_resp.objects[0].decode_verified_bytes().unwrap(),
+                b"sync-bytes"
+            );
 
-        let sync_rec = sync_conn
-            .memoria_reconcile_commit(
-                DEFAULT_MEMORIA_READ_RPC,
-                &sync_commit,
-                Some(BEARER),
-                Some("nonce-210-alpha"),
-                ResourceBudget::v1(),
-                &mut meta,
-            )
-            .unwrap();
-        assert!(matches!(
-            sync_rec,
-            MemoriaCommitReconciliation::Committed(_)
-        ));
+            let sync_rec = sync_conn
+                .memoria_reconcile_commit(
+                    DEFAULT_MEMORIA_READ_RPC,
+                    &sync_commit,
+                    Some(BEARER),
+                    Some("nonce-210-alpha"),
+                    ResourceBudget::v1(),
+                    &mut sync_meta,
+                )
+                .unwrap();
+            assert!(matches!(
+                sync_rec,
+                MemoriaCommitReconciliation::Committed(_)
+            ));
+        })
+        .await
+        .unwrap();
     }
 }
