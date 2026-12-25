@@ -10,6 +10,10 @@ use std::sync::Arc;
 
 use serde::{Deserialize, Serialize};
 
+use crate::memoria_transport::{
+    MemoriaCommitDisposition, MemoriaCommitReconciliation, MemoriaCommitRequest,
+    MemoriaReadRequest, MemoriaReadResponse,
+};
 use crate::{
     AdapterErrorKind, Backend, Connection, DactylError, DatastoreRoute, OpenOptions, OperationKind,
     ResourceBudget, StorageContext, SupabaseRpcConfig,
@@ -3084,6 +3088,221 @@ impl LogicalConnector {
             #[cfg(feature = "supabase")]
             ConnectorKind::Cloud(connector) => {
                 connector.unenroll_mfa_factor_async(factor_id, bearer).await
+            }
+        }
+    }
+
+    /// Atomically commit Memoria binary objects, CAS ref mutations, hash-chained
+    /// ledger appends, sealed archives, indexed records, and adjacency edges
+    /// (`DecapodLabs/dactyl#210`).
+    ///
+    /// Fails closed locally with `AdapterErrorKind::Capability`
+    /// (`cloud_connector_required`) and zero egress on local SQLite connectors.
+    #[allow(clippy::too_many_arguments)]
+    pub fn memoria_commit(
+        &self,
+        function: &str,
+        req: &MemoriaCommitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        attempt: &OperationAttempt,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaCommitDisposition, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (
+                    function,
+                    req,
+                    bearer,
+                    dpop_nonce,
+                    attempt,
+                    budget,
+                    metadata_out,
+                );
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => connector.memoria_commit(
+                function,
+                req,
+                bearer,
+                dpop_nonce,
+                attempt,
+                budget,
+                metadata_out,
+            ),
+        }
+    }
+
+    /// Asynchronously commit Memoria objects, CAS refs, ledger appends, sealed
+    /// archives, indexed records, and edges (`DecapodLabs/dactyl#210`).
+    ///
+    /// Fails closed locally with `AdapterErrorKind::Capability`
+    /// (`cloud_connector_required`) and zero egress on local SQLite connectors.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn memoria_commit_async(
+        &self,
+        function: &str,
+        req: &MemoriaCommitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        attempt: &OperationAttempt,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaCommitDisposition, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (
+                    function,
+                    req,
+                    bearer,
+                    dpop_nonce,
+                    attempt,
+                    budget,
+                    metadata_out,
+                );
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => {
+                connector
+                    .memoria_commit_async(
+                        function,
+                        req,
+                        bearer,
+                        dpop_nonce,
+                        attempt,
+                        budget,
+                        metadata_out,
+                    )
+                    .await
+            }
+        }
+    }
+
+    /// Read persisted Memoria objects, HEAD metadata, listings, refs, ledger
+    /// pages, sealed archives, indexed records, or edges via a strictly
+    /// read-only control RPC (`DecapodLabs/dactyl#210`).
+    ///
+    /// Fails closed locally with `AdapterErrorKind::Capability`
+    /// (`cloud_connector_required`) and zero egress on local SQLite connectors.
+    #[allow(clippy::too_many_arguments)]
+    pub fn memoria_read(
+        &self,
+        function: &str,
+        req: &MemoriaReadRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaReadResponse, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (function, req, bearer, dpop_nonce, budget, metadata_out);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => {
+                connector.memoria_read(function, req, bearer, dpop_nonce, budget, metadata_out)
+            }
+        }
+    }
+
+    /// Asynchronously read persisted Memoria objects, refs, ledgers, archives,
+    /// indexed records, or edges (`DecapodLabs/dactyl#210`).
+    ///
+    /// Fails closed locally with `AdapterErrorKind::Capability`
+    /// (`cloud_connector_required`) and zero egress on local SQLite connectors.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn memoria_read_async(
+        &self,
+        function: &str,
+        req: &MemoriaReadRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaReadResponse, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (function, req, bearer, dpop_nonce, budget, metadata_out);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => {
+                connector
+                    .memoria_read_async(function, req, bearer, dpop_nonce, budget, metadata_out)
+                    .await
+            }
+        }
+    }
+
+    /// Independently read back server refs, object heads/digests, ledger tips,
+    /// and sealed archives to reconcile an uncertain [`MemoriaCommitRequest`]
+    /// without replaying the write (`DecapodLabs/dactyl#210`).
+    ///
+    /// Fails closed locally with `AdapterErrorKind::Capability`
+    /// (`cloud_connector_required`) and zero egress on local SQLite connectors.
+    #[allow(clippy::too_many_arguments)]
+    pub fn memoria_reconcile_commit(
+        &self,
+        read_function: &str,
+        req: &MemoriaCommitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaCommitReconciliation, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (read_function, req, bearer, dpop_nonce, budget, metadata_out);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => connector.memoria_reconcile_commit(
+                read_function,
+                req,
+                bearer,
+                dpop_nonce,
+                budget,
+                metadata_out,
+            ),
+        }
+    }
+
+    /// Asynchronously reconcile an uncertain [`MemoriaCommitRequest`] via
+    /// independent server readback (`DecapodLabs/dactyl#210`).
+    ///
+    /// Fails closed locally with `AdapterErrorKind::Capability`
+    /// (`cloud_connector_required`) and zero egress on local SQLite connectors.
+    #[allow(clippy::too_many_arguments)]
+    pub async fn memoria_reconcile_commit_async(
+        &self,
+        read_function: &str,
+        req: &MemoriaCommitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaCommitReconciliation, DactylError> {
+        match &self.inner {
+            ConnectorKind::Local { .. } => {
+                let _ = (read_function, req, bearer, dpop_nonce, budget, metadata_out);
+                Err(local_cloud_capability_error())
+            }
+            #[cfg(feature = "supabase")]
+            ConnectorKind::Cloud(connector) => {
+                connector
+                    .memoria_reconcile_commit_async(
+                        read_function,
+                        req,
+                        bearer,
+                        dpop_nonce,
+                        budget,
+                        metadata_out,
+                    )
+                    .await
             }
         }
     }

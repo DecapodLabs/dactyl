@@ -1,5 +1,11 @@
 # Validation
 
+## Memoria S3-style object, ledger, archive, and CAS-ref transport proof (issue #210)
+
+- **Unconditional unit & zero-egress verification (`tests/memoria_transport.rs`, `src/http_pool.rs`, `tests/trust_and_egress.rs`)**: Runs across all 8 Cargo feature combinations (`""`, `sqlite`, `neon`, `supabase`, `sqlite,neon`, `sqlite,supabase`, `neon,supabase`, `--all-features`) and Rust `1.85.0` MSRV, verifying NIST FIPS 180-4 SHA-256 and strict RFC 4648 base64 encode/decode vectors plus negative rejection of whitespace/bad padding/non-canonical trailing bits, `MemoriaObject` tamper detection (`content_digest_mismatch`) and redacted `Debug`, pinned deterministic `compute_memoria_ledger_entry_sha256` vectors, `MemoriaLedgerPage::verify_against_query` gap/chain/payload tamper refusal, commit/list/metadata/chunk bounds, `MemoriaCommitDisposition` error classification, `MemoriaCommitReconciliation::{Committed, NotApplied, Diverged}` verification, allowlisted Memoria error-code mappings in `src/http_pool.rs`, zero transport/env markers in `src/memoria_transport.rs`, and `LogicalConnector::local` fail-closed zero-egress refusal (`cloud_connector_required`) across sync and async paths.
+- **Loopback wire qualification (`tests/memoria_transport.rs::supabase_wire_qualification`, `#[cfg(feature = "supabase")]`)**: Exercises full S3-style object put/HEAD/paginated LIST/GET by key and SHA-256, `if_none_match="*"` `object_already_exists` conflict, server-injected object byte tamper refusal (`Corrupt` / `content_digest_mismatch`), atomic CAS ref create/update/`409 ref_cas_conflict`/native `200 cas_conflict: true`, hash-chained ledger append + `DuplicateIdempotent` replay + `ledger_idempotency_conflict` + chain tamper refusal, sealed chunked `mmba0002` archive reassembly + `archive_conflict` + indexed record/edge round-trips, strict `with_strict_request_proof()` preflight refusal (`device_proof_required`, zero traffic), payload-bound DPoP (`decapod_req` v1) + `401 use_dpop_nonce` retry, post-send socket drop after/before commit (`Unknown`, zero write replay) recovered via `memoria_reconcile_commit*` (`Committed` vs `NotApplied`), bounded `ReadRetryPolicy` retry strictly on `memoria_read*` (`503 memoria_backend_unavailable`) with zero write replay on `memoria_commit*`, and sync `LogicalConnector` cloud parity.
+- **Evidence boundary**: Offline unit, loopback HTTP/RPC, 8-feature matrix, `fmt`, `clippy -D warnings`, MSRV `1.85.0`, clean consumer, and `decapod validate` proofs run locally; live hosted cloud service execution remains explicitly external (`unavailable` offline).
+
 ## Paired-reference transport conformance and bounded reference receipt proof (issue #168)
 
 - **Paired-reference conformance suite (`tests/paired_reference_conformance_168.rs`, `docs/relation-and-reference-transport.md`)**:
@@ -424,15 +430,15 @@ Generated capability obligations: `public-api` is declared for this project. The
 ## Codebase Contract Snapshot
 
 - CI workflows (4): `.github/workflows/decapod-validate.yml`, `.github/workflows/pages.yml`, `.github/workflows/release.yml`, `.github/workflows/rust-contract.yml`
-- Integration test targets (41): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/bounded_service_transitions_183.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cleanup_receipts_and_runners_164.rs`, `tests/cloud_connector.rs`, `tests/cloud_origin_enrollment_165.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/evidence_integrity_audit.rs`, `tests/first_party_dpop_167.rs`, `tests/forge_observation_164.rs`, `tests/http_pool_async.rs`, (+25 more)
+- Integration test targets (42): `tests/action_receipt_transport_163.rs`, `tests/backend_contract.rs`, `tests/bounded_service_transitions_183.rs`, `tests/catalog_capabilities.rs`, `tests/catalog_predicates.rs`, `tests/cleanup_receipts_and_runners_164.rs`, `tests/cloud_connector.rs`, `tests/cloud_origin_enrollment_165.rs`, `tests/conformance.rs`, `tests/control_rpc.rs`, `tests/differential_contract.rs`, `tests/effect_provenance.rs`, `tests/evidence_integrity_audit.rs`, `tests/first_party_dpop_167.rs`, `tests/forge_observation_164.rs`, `tests/http_pool_async.rs`, (+26 more)
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (44 files), `tools/` (5 files)
+- Repository signal fingerprint: `1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (45 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

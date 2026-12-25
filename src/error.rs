@@ -582,6 +582,7 @@ impl DactylError {
                     | "snapshot_stale"
                     | "generation_mismatch"
                     | "receipt_cursor_mismatch"
+                    | "ref_cas_conflict"
             )
         );
         // Permission denials, expired/revoked authority, capacity/quota limits,

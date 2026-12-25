@@ -1,5 +1,11 @@
 # Intent
 
+## Memoria S3-style object, ledger, archive, and CAS-ref cloud transport (issue #210)
+
+- **First-class `<data handler>` transport for Memoria object, ledger, archive, and CAS-ref workflows (`src/memoria_transport.rs`, `src/cloud.rs`, `src/connector.rs`, `src/http_pool.rs`, `src/lib.rs`)**: Equips `dactyl-db` with an unconditional, zero-extra-dependency `memoria.object-store.v1` wire contract (backward-compatible with `memoria.supabase-native.v1`) so Memoria cloud persistence moves through typed S3-style binary objects (up to `1 MiB` per object), atomic CAS ref mutations (`refs/...`), append-only hash-chained ledgers, sealed chunked archives (`mmba0002`, `mmba0001`, `tar.gz`, `snapshot_v1`), indexed record lookups, and version-monotonic adjacency edges without turning Dactyl into a memory state machine, policy engine, or silent SQLite fallback.
+- **End-to-end pure-Rust content and chain verification with zero new Cargo crates**: Reuses `src/action_receipt.rs`'s pure-Rust FIPS 180-4 SHA-256 alongside a strict pure-Rust RFC 4648 base64 codec inside `src/memoria_transport.rs` so `MemoriaObject::decode_verified_bytes`, `MemoriaLedgerEntry::verify_integrity`, `MemoriaLedgerPage::verify_against_query`, and `MemoriaReadResponse::from_control_response` fail closed on any tampered byte, length mismatch, or broken hash chain across all 8 Cargo feature combinations and Rust `1.85.0` MSRV while keeping `Cargo.toml`, `Cargo.lock`, and local SQLite zero-egress isolation intact.
+- **Explicit write/readback/reconciliation separation**: Commits (`memoria_commit*`) execute as `OperationKind::Write` (`ObservationSource::DirectResponse`) with zero automatic write replays and classify outcomes into `MemoriaCommitDisposition::{Committed, DuplicateIdempotent, Conflict, Denied, Retryable, Unavailable, Unknown}`; reads (`memoria_read*`) and post-uncertainty readbacks (`memoria_reconcile_commit*`) execute as `OperationKind::Read` (`ObservationSource::ServerReadback`) eligible for opt-in `ReadRetryPolicy` retries; and `LogicalConnector::local` refuses all cloud Memoria calls locally with `AdapterErrorKind::Capability` (`cloud_connector_required`) and zero network egress.
+
 ## Paired-reference transport conformance and bounded resource-reference receipt integrity (issue #168)
 
 - **Existing envelope sufficiency & zero API expansion (`tests/paired_reference_conformance_168.rs`, `docs/relation-and-reference-transport.md`)**: Qualifies Dactyl's existing read-only transport, receipt, and observation envelopes (`StorageContext`, `Operation::read`, coherent read-only SQLite `Connection::atomic`, `Connection::visit_rows`, `CloudConnector::{control_request_with_attempt_async, stream_action_receipts_async, reconcile_action_receipt_async, read_observation_async}`, `ResourceBudget`, `ReadRetryPolicy`, and `OperationalDisposition`) for `DecapodLabs/dactyl#168` and `DecapodLabs/decapod#2394` with zero public API changes because no transport envelope incompatibility was reproduced.
@@ -323,16 +329,16 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 83 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (26), `tests/` (44), `tools/` (5)
-- Core modules: 18 | Workflows: 4 | Integration targets: 41
+- Tracked significant codebase files: 85 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `examples/` (1), `src/` (27), `tests/` (45), `tools/` (5)
+- Core modules: 19 | Workflows: 4 | Integration targets: 42
 <!-- decapod:codebase-contract:end -->
 
 <!-- decapod:codebase-attestation:start -->
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (44 files), `tools/` (5 files)
+- Repository signal fingerprint: `1b13b49946477d56e202308a72c7e0204999e85aa90301bcb7aaebe564544639`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (45 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

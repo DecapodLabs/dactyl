@@ -19,6 +19,7 @@ mod forge_observation;
 #[cfg(any(feature = "neon", feature = "supabase"))]
 mod http_pool;
 mod inspection;
+mod memoria_transport;
 mod observation;
 mod receipt_numeric_v2;
 mod rows;
@@ -73,6 +74,23 @@ pub use crate::forge_observation::{
     FORGE_OBSERVATION_RECEIPT_KIND, FORGE_OBSERVATION_SCHEMA_VERSION, MAX_FORGE_OBSERVATION_PAGES,
 };
 pub use crate::inspection::{ScanOutcome, SnapshotLimits, SnapshotReader};
+pub use crate::memoria_transport::{
+    classify_memoria_commit_error, compute_memoria_ledger_entry_sha256, memoria_base64_decode,
+    memoria_base64_encode, memoria_sha256_hex, validate_hex64, validate_memoria_archive_id,
+    validate_memoria_ledger_name, validate_memoria_object_key, validate_memoria_ref_name,
+    MemoriaArchiveFormat, MemoriaArchiveListQuery, MemoriaArchiveRecord, MemoriaArchiveSealRequest,
+    MemoriaCommitDisposition, MemoriaCommitReconciliation, MemoriaCommitRequest,
+    MemoriaCommitResponse, MemoriaEdgeQuery, MemoriaEdgeRecord, MemoriaLedgerAppendRequest,
+    MemoriaLedgerEntry, MemoriaLedgerPage, MemoriaLedgerReadQuery, MemoriaObject,
+    MemoriaObjectHead, MemoriaObjectKind, MemoriaObjectListQuery, MemoriaReadRequest,
+    MemoriaReadResponse, MemoriaRecordIndexRow, MemoriaRecordQuery, MemoriaRefCasOp,
+    MemoriaRefState, MemoriaTransportConfig, DEFAULT_MEMORIA_READ_RPC, DEFAULT_MEMORIA_WRITE_RPC,
+    MAX_MEMORIA_ARCHIVE_CHUNKS, MAX_MEMORIA_ARCHIVE_SEALS_PER_COMMIT,
+    MAX_MEMORIA_LEDGER_APPENDS_PER_COMMIT, MAX_MEMORIA_LEDGER_PAYLOAD_BYTES,
+    MAX_MEMORIA_LIST_LIMIT, MAX_MEMORIA_METADATA_BYTES, MAX_MEMORIA_OBJECTS_PER_COMMIT,
+    MAX_MEMORIA_OBJECT_BYTES, MAX_MEMORIA_REF_OPS_PER_COMMIT, MEMORIA_LEDGER_GENESIS_SHA256,
+    MEMORIA_NATIVE_COMPAT_SCHEMA_VERSION, MEMORIA_OBJECT_STORE_CONTRACT_VERSION,
+};
 pub use crate::observation::{
     classify_observation_publish_error, compute_observation_payload_digest,
     ObservationLatestReadback, ObservationPublishDisposition, ObservationPublishReceipt,

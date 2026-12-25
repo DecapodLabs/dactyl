@@ -31,6 +31,11 @@ use crate::http_pool::{
     request_integrity, AsyncBodyError, AuthHeaders, BoundedRetrySpec, HttpOutcome,
     ProvenanceCheckContext, SharedHttpClient,
 };
+use crate::memoria_transport::{
+    classify_memoria_commit_error, response_is_duplicate_idempotent, MemoriaCommitDisposition,
+    MemoriaCommitReconciliation, MemoriaCommitRequest, MemoriaCommitResponse, MemoriaReadRequest,
+    MemoriaReadResponse,
+};
 use crate::observation::{
     classify_observation_publish_error, ObservationPublishDisposition, ObservationPublishReceipt,
     ObservationPublishStatus, ObservationReadQuery, ObservationReadback, ObservationUnitReadback,
@@ -1652,6 +1657,225 @@ impl CloudConnector {
             Err(err) if is_observation_not_found(&err) => Ok(None),
             Err(err) => Err(err),
         }
+    }
+
+    /// Atomically commit Memoria binary objects, CAS ref updates/deletes,
+    /// hash-chained ledger appends, sealed archive records, indexed records,
+    /// and adjacency edges over an authenticated control RPC
+    /// (`DecapodLabs/dactyl#210`).
+    ///
+    /// Performs strict local preflight validation (key safety, byte limits,
+    /// SHA-256/base64 verification) before network dispatch, binds
+    /// [`OperationAttempt`] identity and DPoP/request-integrity proofs when
+    /// configured, never auto-retries unsafe writes, validates the response
+    /// integrity against the request, and returns an explicit
+    /// [`MemoriaCommitDisposition`].
+    #[allow(clippy::too_many_arguments)]
+    pub fn memoria_commit(
+        &self,
+        function: &str,
+        req: &MemoriaCommitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        attempt: &OperationAttempt,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaCommitDisposition, DactylError> {
+        let request_digest = req.request_digest()?;
+        let bound_attempt = if attempt.request_digest().is_some() {
+            attempt.clone()
+        } else {
+            attempt.clone().with_request_digest(&request_digest)?
+        };
+        let body = req.to_control_body();
+        match self.control_request_internal(
+            function,
+            &body,
+            bearer,
+            dpop_nonce,
+            OperationKind::Write,
+            budget,
+            Some(&bound_attempt),
+            ObservationSource::DirectResponse,
+            metadata_out,
+        ) {
+            Ok(raw) => Ok(finalize_memoria_commit(
+                req,
+                &bound_attempt,
+                &raw,
+                metadata_out,
+            )),
+            Err(err) => Ok(classify_memoria_commit_error(
+                &err,
+                &bound_attempt,
+                Some(metadata_out),
+            )),
+        }
+    }
+
+    /// Asynchronously commit Memoria objects, CAS refs, ledger appends, sealed
+    /// archives, indexed rows, and edges over an authenticated control RPC
+    /// (`DecapodLabs/dactyl#210`).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn memoria_commit_async(
+        &self,
+        function: &str,
+        req: &MemoriaCommitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        attempt: &OperationAttempt,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaCommitDisposition, DactylError> {
+        let request_digest = req.request_digest()?;
+        let bound_attempt = if attempt.request_digest().is_some() {
+            attempt.clone()
+        } else {
+            attempt.clone().with_request_digest(&request_digest)?
+        };
+        let body = req.to_control_body();
+        match self
+            .control_request_internal_async(
+                function,
+                &body,
+                bearer,
+                dpop_nonce,
+                OperationKind::Write,
+                budget,
+                Some(&bound_attempt),
+                ObservationSource::DirectResponse,
+                metadata_out,
+            )
+            .await
+        {
+            Ok(raw) => Ok(finalize_memoria_commit(
+                req,
+                &bound_attempt,
+                &raw,
+                metadata_out,
+            )),
+            Err(err) => Ok(classify_memoria_commit_error(
+                &err,
+                &bound_attempt,
+                Some(metadata_out),
+            )),
+        }
+    }
+
+    /// Read persisted Memoria objects, HEAD metadata, listings, refs,
+    /// hash-chained ledger pages, sealed archives, indexed records, or edges
+    /// via a strictly read-only control RPC (`DecapodLabs/dactyl#210`).
+    ///
+    /// Eligible for bounded [`ReadRetryPolicy`] retries on transient failures;
+    /// automatically fails closed on any tampered object SHA-256 or broken
+    /// ledger hash chain.
+    #[allow(clippy::too_many_arguments)]
+    pub fn memoria_read(
+        &self,
+        function: &str,
+        req: &MemoriaReadRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaReadResponse, DactylError> {
+        req.validate()?;
+        let body = req.to_control_body();
+        let raw = self.control_request_internal(
+            function,
+            &body,
+            bearer,
+            dpop_nonce,
+            OperationKind::Read,
+            budget,
+            None,
+            ObservationSource::ServerReadback,
+            metadata_out,
+        )?;
+        MemoriaReadResponse::from_control_response(&raw, req)
+    }
+
+    /// Asynchronously read persisted Memoria objects, refs, ledgers, archives,
+    /// indexed records, or edges via a strictly read-only control RPC
+    /// (`DecapodLabs/dactyl#210`).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn memoria_read_async(
+        &self,
+        function: &str,
+        req: &MemoriaReadRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaReadResponse, DactylError> {
+        req.validate()?;
+        let body = req.to_control_body();
+        let raw = self
+            .control_request_internal_async(
+                function,
+                &body,
+                bearer,
+                dpop_nonce,
+                OperationKind::Read,
+                budget,
+                None,
+                ObservationSource::ServerReadback,
+                metadata_out,
+            )
+            .await?;
+        MemoriaReadResponse::from_control_response(&raw, req)
+    }
+
+    /// Independently read back server refs, object heads/digests, ledger tips,
+    /// and archive records to reconcile an uncertain [`MemoriaCommitRequest`]
+    /// without replaying the write (`DecapodLabs/dactyl#210`).
+    #[allow(clippy::too_many_arguments)]
+    pub fn memoria_reconcile_commit(
+        &self,
+        read_function: &str,
+        req: &MemoriaCommitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaCommitReconciliation, DactylError> {
+        let read_req = MemoriaReadRequest::for_commit_reconciliation(req)?;
+        let readback = self.memoria_read(
+            read_function,
+            &read_req,
+            bearer,
+            dpop_nonce,
+            budget,
+            metadata_out,
+        )?;
+        Ok(MemoriaCommitReconciliation::verify_readback(req, readback))
+    }
+
+    /// Asynchronously read back server state to reconcile an uncertain
+    /// [`MemoriaCommitRequest`] without replaying the write
+    /// (`DecapodLabs/dactyl#210`).
+    #[allow(clippy::too_many_arguments)]
+    pub async fn memoria_reconcile_commit_async(
+        &self,
+        read_function: &str,
+        req: &MemoriaCommitRequest,
+        bearer: Option<&str>,
+        dpop_nonce: Option<&str>,
+        budget: ResourceBudget,
+        metadata_out: &mut CloudResponseMetadata,
+    ) -> Result<MemoriaCommitReconciliation, DactylError> {
+        let read_req = MemoriaReadRequest::for_commit_reconciliation(req)?;
+        let readback = self
+            .memoria_read_async(
+                read_function,
+                &read_req,
+                bearer,
+                dpop_nonce,
+                budget,
+                metadata_out,
+            )
+            .await?;
+        Ok(MemoriaCommitReconciliation::verify_readback(req, readback))
     }
 
     pub fn start_authentication(
@@ -3986,6 +4210,36 @@ async fn request_async<T: for<'de> Deserialize<'de> + Send + 'static>(
         .await;
     *metadata_out = captured_meta.unwrap_or_default();
     res
+}
+
+fn finalize_memoria_commit(
+    req: &MemoriaCommitRequest,
+    attempt: &OperationAttempt,
+    raw: &serde_json::Value,
+    metadata: &CloudResponseMetadata,
+) -> MemoriaCommitDisposition {
+    match MemoriaCommitResponse::from_control_response(raw) {
+        Ok(resp) => match resp.validate_against_request(req) {
+            Ok(()) => {
+                if response_is_duplicate_idempotent(raw) {
+                    MemoriaCommitDisposition::DuplicateIdempotent(resp)
+                } else {
+                    MemoriaCommitDisposition::Committed(resp)
+                }
+            }
+            Err(err) => {
+                let uncertain = mark_remote_uncertain(err);
+                classify_memoria_commit_error(&uncertain, attempt, Some(metadata))
+            }
+        },
+        Err(err) if err.adapter_code() == Some("ref_cas_conflict") => {
+            classify_memoria_commit_error(&err, attempt, Some(metadata))
+        }
+        Err(err) => {
+            let uncertain = mark_remote_uncertain(err);
+            classify_memoria_commit_error(&uncertain, attempt, Some(metadata))
+        }
+    }
 }
 
 fn finalize_observation_publish(
