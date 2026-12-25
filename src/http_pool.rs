@@ -1803,6 +1803,16 @@ pub(crate) fn allowlisted_cloud_code(raw: &str) -> Option<&'static str> {
         "in_progress" => Some("in_progress"),
         "outcome_unknown" => Some("outcome_unknown"),
         "unsupported_provenance" => Some("unsupported_provenance"),
+        "content_digest_mismatch" => Some("content_digest_mismatch"),
+        "object_too_large" => Some("object_too_large"),
+        "object_already_exists" => Some("object_already_exists"),
+        "object_not_found" => Some("object_not_found"),
+        "ref_cas_conflict" => Some("ref_cas_conflict"),
+        "ledger_idempotency_conflict" => Some("ledger_idempotency_conflict"),
+        "ledger_chain_mismatch" => Some("ledger_chain_mismatch"),
+        "archive_conflict" => Some("archive_conflict"),
+        "memoria_quota_exceeded" => Some("memoria_quota_exceeded"),
+        "memoria_backend_unavailable" => Some("memoria_backend_unavailable"),
         _ => None,
     }
 }
@@ -1924,7 +1934,9 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "cursor_scope_mismatch"
         | "contributor_seat_required"
         | "reference_redacted" => Some(AdapterErrorKind::Authorization),
-        "idempotency_conflict" => Some(AdapterErrorKind::IdempotencyConflict),
+        "idempotency_conflict" | "ledger_idempotency_conflict" => {
+            Some(AdapterErrorKind::IdempotencyConflict)
+        }
         "idempotency_in_progress" | "reconciliation_not_ready" => {
             Some(AdapterErrorKind::IdempotencyInProgress)
         }
@@ -1963,11 +1975,16 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "paid_period_mismatch"
         | "merchant_identity_mismatch"
         | "statement_descriptor_invalid"
-        | "product_isolation_violation" => Some(AdapterErrorKind::Conflict),
+        | "product_isolation_violation"
+        | "object_already_exists"
+        | "ref_cas_conflict"
+        | "archive_conflict" => Some(AdapterErrorKind::Conflict),
         "receipt_cursor_gap"
         | "receipt_sequence_regression"
         | "receipt_stream_truncated"
-        | "reference_digest_mismatch" => Some(AdapterErrorKind::Corrupt),
+        | "reference_digest_mismatch"
+        | "content_digest_mismatch"
+        | "ledger_chain_mismatch" => Some(AdapterErrorKind::Corrupt),
         "repository_capacity_exhausted"
         | "repository_reservation_exhausted"
         | "seat_capacity_exceeded"
@@ -1992,7 +2009,9 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "quota_exceeded"
         | "overage_cap_exhausted"
         | "too_many_enrolled_mfa_factors"
-        | "result_limit_exceeded" => Some(AdapterErrorKind::Quota),
+        | "result_limit_exceeded"
+        | "object_too_large"
+        | "memoria_quota_exceeded" => Some(AdapterErrorKind::Quota),
         "rate_limited" => Some(AdapterErrorKind::RateLimited),
         "provenance_origin_mismatch"
         | "receipt_schema_mismatch"
@@ -2034,7 +2053,8 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "row_not_found"
         | "reference_not_found"
         | "projection_unit_not_found"
-        | "reference_expired" => Some(AdapterErrorKind::NotFound),
+        | "reference_expired"
+        | "object_not_found" => Some(AdapterErrorKind::NotFound),
         "constraint_failed"
         | "unique_violation"
         | "not_null_violation"
@@ -2050,7 +2070,8 @@ pub(crate) fn cloud_error_kind_for_code(status: u16, code: &str) -> Option<Adapt
         | "live_sale_disabled"
         | "tax_configuration_required"
         | "merchant_not_ready"
-        | "service_unavailable" => Some(AdapterErrorKind::Unavailable),
+        | "service_unavailable"
+        | "memoria_backend_unavailable" => Some(AdapterErrorKind::Unavailable),
         _ => None,
     }
 }
@@ -3658,5 +3679,45 @@ mod commercial_allowlist_tests {
             guard.origin_cooldown_remaining("https://a.example", t0 + Duration::from_secs(3)),
             None
         );
+    }
+
+    #[test]
+    fn memoria_wire_error_codes_are_allowlisted_and_typed() {
+        use super::{allowlisted_cloud_code, cloud_error_kind_for_code};
+        use crate::AdapterErrorKind;
+
+        let expected = [
+            ("content_digest_mismatch", 422, AdapterErrorKind::Corrupt),
+            ("object_too_large", 413, AdapterErrorKind::Quota),
+            ("object_already_exists", 409, AdapterErrorKind::Conflict),
+            ("object_not_found", 404, AdapterErrorKind::NotFound),
+            ("ref_cas_conflict", 409, AdapterErrorKind::Conflict),
+            (
+                "ledger_idempotency_conflict",
+                409,
+                AdapterErrorKind::IdempotencyConflict,
+            ),
+            ("ledger_chain_mismatch", 409, AdapterErrorKind::Corrupt),
+            ("archive_conflict", 409, AdapterErrorKind::Conflict),
+            ("memoria_quota_exceeded", 429, AdapterErrorKind::Quota),
+            (
+                "memoria_backend_unavailable",
+                503,
+                AdapterErrorKind::Unavailable,
+            ),
+        ];
+
+        for (code, status, kind) in expected {
+            assert_eq!(
+                allowlisted_cloud_code(code),
+                Some(code),
+                "expected `{code}` to be allowlisted"
+            );
+            assert_eq!(
+                cloud_error_kind_for_code(status, code),
+                Some(kind),
+                "expected `{code}` to map to {kind:?}"
+            );
+        }
     }
 }

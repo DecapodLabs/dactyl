@@ -1,5 +1,20 @@
 # Interfaces
 
+## Memoria S3-style object, ledger, archive, and CAS-ref transport surfaces (issue #210)
+
+- **Unconditional exports (`src/memoria_transport.rs`, `src/lib.rs`)**: Exports across all 8 Cargo feature combinations and Rust `1.85.0` MSRV:
+  - Constants: `MEMORIA_OBJECT_STORE_CONTRACT_VERSION` (`"memoria.object-store.v1"`), `MEMORIA_NATIVE_COMPAT_SCHEMA_VERSION` (`"memoria.supabase-native.v1"`), `DEFAULT_MEMORIA_WRITE_RPC` (`"propodus_memoria_write_v1"`), `DEFAULT_MEMORIA_READ_RPC` (`"propodus_memoria_read_v1"`), `MEMORIA_LEDGER_GENESIS_SHA256`, `MAX_MEMORIA_OBJECT_BYTES` (`1_048_576`), `MAX_MEMORIA_OBJECTS_PER_COMMIT` (`64`), `MAX_MEMORIA_REF_OPS_PER_COMMIT` (`64`), `MAX_MEMORIA_LEDGER_APPENDS_PER_COMMIT` (`64`), `MAX_MEMORIA_LEDGER_PAYLOAD_BYTES` (`262_144`), `MAX_MEMORIA_ARCHIVE_SEALS_PER_COMMIT` (`16`), `MAX_MEMORIA_ARCHIVE_CHUNKS` (`256`), `MAX_MEMORIA_LIST_LIMIT` (`500`), and `MAX_MEMORIA_METADATA_BYTES` (`4_096`).
+  - Helpers & validators: `MemoriaTransportConfig`, `memoria_sha256_hex`, `memoria_base64_encode`, `memoria_base64_decode`, `compute_memoria_ledger_entry_sha256`, `validate_memoria_object_key`, `validate_memoria_ref_name`, `validate_memoria_ledger_name`, `validate_memoria_archive_id`, `validate_hex64`, and `classify_memoria_commit_error`.
+  - Wire & reconciliation types: `MemoriaObjectKind`, `MemoriaObject` (`from_bytes`, `validate`, `decode_verified_bytes`, redacted `Debug`), `MemoriaObjectHead`, `MemoriaObjectListQuery`, `MemoriaRefState`, `MemoriaRefCasOp` (`update`, `delete`), `MemoriaLedgerAppendRequest` (`from_bytes`, `validate`, redacted `Debug`), `MemoriaLedgerEntry` (`decode_verified_payload`, `verify_integrity`, redacted `Debug`), `MemoriaLedgerReadQuery`, `MemoriaLedgerPage` (`verify_against_query`), `MemoriaArchiveFormat` (`Mmba0002`, `Mmba0001`, `TarGz`, `SnapshotV1`), `MemoriaArchiveSealRequest`, `MemoriaArchiveRecord`, `MemoriaArchiveListQuery`, `MemoriaRecordIndexRow`, `MemoriaRecordQuery`, `MemoriaEdgeRecord`, `MemoriaEdgeQuery`, `MemoriaCommitRequest` (`new`, `validate`, `to_control_body`, `request_digest`), `MemoriaCommitResponse` (`from_control_response`, `validate_against_request`), `MemoriaCommitDisposition` (`Committed`, `DuplicateIdempotent`, `Conflict`, `Denied`, `Retryable`, `Unavailable`, `Unknown`), `MemoriaReadRequest` (`new`, `for_commit_reconciliation`, `validate`, `to_control_body`), `MemoriaReadResponse` (`from_control_response`), and `MemoriaCommitReconciliation` (`Committed`, `NotApplied`, `Diverged`, `Uncertain`).
+- **Connector methods (`src/cloud.rs`, `src/connector.rs`)**: Exposes sync and async `memoria_commit*`, `memoria_read*`, and `memoria_reconcile_commit*` on `CloudConnector` (`#[cfg(feature = "supabase")]`) and unconditionally on `LogicalConnector` (delegating to `CloudConnector` on `Backend::Cloud` and returning `AdapterErrorKind::Capability` / `cloud_connector_required` with zero egress on `Backend::Local`).
+- **Allowlisted Memoria wire error codes (`src/http_pool.rs`, `src/error.rs`)**:
+  - `AdapterErrorKind::Corrupt`: `content_digest_mismatch`, `ledger_chain_mismatch`.
+  - `AdapterErrorKind::Quota`: `object_too_large`, `memoria_quota_exceeded`.
+  - `AdapterErrorKind::Conflict`: `object_already_exists`, `ref_cas_conflict` (also classified in `is_stale_state_code`), `archive_conflict`.
+  - `AdapterErrorKind::IdempotencyConflict`: `ledger_idempotency_conflict`.
+  - `AdapterErrorKind::NotFound`: `object_not_found`.
+  - `AdapterErrorKind::Unavailable`: `memoria_backend_unavailable`.
+
 ## Evidence-integrity readback & preflight contract hardening
 
 - **Zero public API breaking changes (`src/observation.rs`, `src/forge_observation.rs`, `src/action_receipt.rs`, `src/cleanup_receipt.rs`, `src/runner_cleanup.rs`, `src/adapter/neon/mod.rs`, `src/cloud.rs`, `src/adapter/supabase.rs`)**: Preserves all existing public signatures across `default`, `sqlite`, `neon`, `supabase`, and Rust `1.85` MSRV while tightening fail-closed validation:
@@ -448,8 +463,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (44 files), `tools/` (5 files)
+- Repository signal fingerprint: `e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (45 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

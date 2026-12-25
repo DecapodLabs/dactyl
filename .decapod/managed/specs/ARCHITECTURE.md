@@ -1,5 +1,11 @@
 # Architecture
 
+## Memoria object, ledger, archive, and CAS-ref transport boundary (issue #210)
+
+- **Zero-dependency unconditional verification core (`src/memoria_transport.rs`, `src/action_receipt.rs`)**: Exposes `pub(crate) fn sha256_bytes` from `src/action_receipt.rs` and implements strict RFC 4648 standard base64 encoding/decoding (rejecting whitespace, URL-safe alphabets, invalid lengths, misplaced padding, and non-canonical trailing pad bits) directly in `src/memoria_transport.rs` with zero `reqwest`, `std::net`, `std::env`, `sha2`, `base64`, or `libloading` imports. Every binary object (`MemoriaObject::decode_verified_bytes`) and every ledger entry/page (`compute_memoria_ledger_entry_sha256`, `MemoriaLedgerEntry::verify_integrity`, `MemoriaLedgerPage::verify_against_query`) is verified client-side before returning data to callers, failing closed with `AdapterErrorKind::Corrupt` (`content_digest_mismatch` or `ledger_chain_mismatch`) on any discrepancy.
+- **Backward-compatible `memoria.object-store.v1` / `memoria.supabase-native.v1` control-RPC wiring (`src/cloud.rs`, `src/connector.rs`, `src/http_pool.rs`, `src/error.rs`)**: `CloudConnector::{memoria_commit*, memoria_read*, memoria_reconcile_commit*}` delegates through `control_request_internal*` (`SupabaseAdapter`) to carry caller-supplied RPC identifiers (defaulting via `MemoriaTransportConfig` to `DEFAULT_MEMORIA_WRITE_RPC` / `DEFAULT_MEMORIA_READ_RPC`), `OperationAttempt` attempt/request-digest headers, payload-bound `DPoP` (`decapod_req` v1) + single pre-execution `401 use_dpop_nonce` retry, and `ResourceBudget` wire/timeout/read-retry limits. `MemoriaCommitRequest::to_control_body` and `MemoriaReadRequest::to_control_body` emit compatibility aliases (`project_id`, `expected_oid`, `new_oid`) alongside canonical `memoria.object-store.v1` fields, and `MemoriaCommitResponse::from_control_response` handles both HTTP `409 ref_cas_conflict` and native `cas_conflict: true` envelopes cleanly.
+- **Closed error allowlist, post-send reconciliation, and local zero-egress refusal**: `src/http_pool.rs` allowlists all 10 Memoria wire error codes (`content_digest_mismatch`, `object_too_large`, `object_already_exists`, `object_not_found`, `ref_cas_conflict`, `ledger_idempotency_conflict`, `ledger_chain_mismatch`, `archive_conflict`, `memoria_quota_exceeded`, `memoria_backend_unavailable`) with exact `AdapterErrorKind` mappings; `src/error.rs` includes `ref_cas_conflict` in `is_stale_state_code` so CAS conflicts never escalate to blind retry; `MemoriaCommitReconciliation::verify_readback` distinguishes `Committed`, `NotApplied`, `Diverged`, and `Uncertain` from independent readbacks without replaying writes; and `LogicalConnector` fails closed locally on `ConnectorKind::Local` with `cloud_connector_required`.
+
 ## Evidence-integrity readback, denominator, timeout, and uncertainty hardening
 
 - **Observation tenant/project/payload digest & denominator verification (`src/observation.rs`, `tests/evidence_integrity_audit.rs`)**: `ObservationPublishReceipt::validate_against_request`, `ObservationUnitReadback::{verify_matches_request, verify_matches_receipt}`, and `ObservationReadback::from_control_response` enforce `project_id` and `organization_id` matching, unconditional 40-hex `tree_sha` validation, canonical payload-against-`content_digest` SHA-256 verification, valid SHA/digest formatting across `available_revisions` and `available_units`, and denominator consistency (`returned <= revisions_total`, unpaginated `returned < revisions_total => revisions_truncated`, `next_revisions_cursor.is_some() => revisions_truncated`).
@@ -364,7 +370,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Contract Snapshot
 
-- Core modules (18): `action_receipt`, `adapter`, `budget`, `cleanup_receipt`, `cloud`, `connector`, `contract`, `error`, `forge_observation`, `http_pool`, `inspection`, `lib`, `observation`, `receipt_numeric_v2`, `rows`, `runner_cleanup`, (+2 more)
+- Core modules (19): `action_receipt`, `adapter`, `budget`, `cleanup_receipt`, `cloud`, `connector`, `contract`, `error`, `forge_observation`, `http_pool`, `inspection`, `lib`, `memoria_transport`, `observation`, `receipt_numeric_v2`, `rows`, (+3 more)
 - Plugin/extension modules (0): none detected
 - Build manifests (1): `Cargo.toml`
 <!-- decapod:codebase-contract:end -->
@@ -373,8 +379,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (26 files), `tests/` (44 files), `tools/` (5 files)
+- Repository signal fingerprint: `e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (45 files), `tools/` (5 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

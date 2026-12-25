@@ -1,7 +1,8 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "bca9272103ccad57a8ca6ef2b39e66ef24671262",
+    "accepted_commit": "5a69ca24a20546c833ca74e38fde394e849b38cb",
+    "release": "v0.29.0",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -156,32 +157,46 @@
     }
   },
   "change": {
-    "id": "change_01M9TAQXQE214RXYKNKCY42YDZ",
-    "base_commit": "bca9272103ccad57a8ca6ef2b39e66ef24671262",
+    "id": "change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
+    "base_commit": "5a69ca24a20546c833ca74e38fde394e849b38cb",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-dactyl-evidence-integrity": {
-      "statement": "Dactyl rejects cross-tenant/cross-project and tampered-payload observation readbacks, inconsistent revision denominators, whitespace-only evidence references, forge anti-spoofing bypasses and truncated/5xx check-runs, container runtime context-not-found coercion into verified absence, and misclassified post-send 5xx or tampered-receipt append uncertainty.",
-      "falsifier": "Any test in tests/evidence_integrity_audit.rs or tools/proof/check.py fails, or decapod validate reports fail>0.",
-      "status": "supported",
-      "proof_refs": [
-        "tests/evidence_integrity_audit.rs"
-      ]
+    "claim-memoria-unconditional-integrity": {
+      "statement": "src/memoria_transport.rs compiles unconditionally across all 8 Cargo feature sets on Rust 1.85.0 with zero new crates, enforcing pure-Rust SHA-256 and RFC 4648 base64 content verification, deterministic ledger hash chains, and strict request/response bounds.",
+      "falsifier": "Any feature-set build failure, MSRV 1.85 failure, new crate in Cargo.toml/Cargo.lock, or accepted tampered object/ledger payload in tests/memoria_transport.rs.",
+      "status": "open"
+    },
+    "claim-memoria-wire-and-zero-egress": {
+      "statement": "CloudConnector and LogicalConnector expose typed memoria_commit, memoria_read, and memoria_reconcile_commit (sync and async) preserving payload-bound DPoP, 401 use_dpop_nonce retry, bounded read-only retries (zero write replay), post-send Unknown reconciliation, closed Memoria error-code allowlisting, and fail-closed zero-egress refusal on LogicalConnector::local.",
+      "falsifier": "Any failing loopback wire test in tests/memoria_transport.rs, unallowlisted Memoria error code, write auto-replay, or failure in tests/trust_and_egress.rs.",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "ckpt-dactyl-evidence-integrity",
-      "summary": "Harden observation readback, forge anti-spoofing/denominators/timeouts, receipt preflight, runner cleanup classification, and post-send uncertainty",
-      "input_digest": "sha256:4e137b158f6b5ee6e71f802509e6cae85d9b6a15bfdbecd22670b731eaea4425",
-      "proof_refs": [
-        "tests/evidence_integrity_audit.rs"
-      ]
+      "id": "ckpt-memoria-transport-210",
+      "summary": "Implement unconditional Memoria S3-style object, ledger, archive, and CAS-ref cloud transport (#210) with pure-Rust SHA-256/base64 verification, allowlisted error codes, CloudConnector/LogicalConnector methods, loopback wire suite, and living specs.",
+      "input_digest": "sha256:1cd4e3d2684785a2ccf1851f3d676dbad6efae835eed704c0d52d44f10eb2cc6"
+    },
+    {
+      "id": "ckpt-memoria-210-0183",
+      "summary": "Align managed specs, Dockerfile, and spec reviews with 0.183.0 proof container (#210)",
+      "input_digest": "sha256:9e9eb09284c0f6e577f25b1b62f2245286c4eb422104f369e5a0423ce0bc794c"
+    },
+    {
+      "id": "ckpt-memoria-210-reconcile-v029",
+      "summary": "Reconcile reviewed_sources_digest for v0.29.0 base with 0.183.0 proof container (#210)",
+      "input_digest": "sha256:989f82ebbcec4d0466e8a2d2d43eaee8c2a88a93e682a06cb5aa82c534bc7ddf"
+    },
+    {
+      "id": "ckpt-memoria-210-fix-ref-ops",
+      "summary": "Emit schema-matched ref_ops keys in MemoriaRefCasOp::to_control_value without serde alias collision and run sync test parity on blocking thread (#210)",
+      "input_digest": "sha256:31e469597ac94f2a7d2ae65ffe048874f4ba9b83a10c1504b6c2baaf3d0cad53"
     }
   ],
   "intents": {
-    "intent:change_01M9TAQXQE214RXYKNKCY42YDZ": {
+    "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -191,14 +206,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
+      "id": "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Harden Dactyl observation readback, forge pagination/timeout, receipt validation, and uncertainty invariants",
-      "refined_intent": "Harden Dactyl observation readback, forge pagination/timeout, receipt validation, and uncertainty invariants",
+      "raw_intent": "Implement Memoria S3-style object, ledger, archive, and CAS-ref transport (#210)",
+      "refined_intent": "Implement Memoria S3-style object, ledger, archive, and CAS-ref transport (#210)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -210,8 +225,151 @@
         "forbidden_paths": []
       },
       "deferred_questions": [],
+      "delivery_endpoint": {
+        "accepted_main_merge": false,
+        "candidate_attempted_elevation": false,
+        "endpoint": "pull_request",
+        "explicit_narrowing": null,
+        "policy_revision": "sha256:0805efda989f8d4211cd54f4051dc8901cee830677ce8b19e80f06e211f2fa85",
+        "rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+        "remaining_steps": [
+          "verify_behavior_and_docs",
+          "decapod_validate",
+          "commit_and_push_branch",
+          "open_or_reuse_pr",
+          "await_human_pr_merge_authority"
+        ],
+        "requires_ci_checks": true,
+        "requires_pr_workflow": true,
+        "requires_review": true,
+        "standing_delegation_source": "accepted_repo_pr_workflow"
+      },
+      "delivery_phase": "planned",
+      "derived_duties": [
+        {
+          "acceptance_condition": "Acceptance criteria bind requested outcome to target interfaces.",
+          "applicability_rationale": "Outcome request requires explicit acceptance boundaries grounded in repository state.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:product:outcome_acceptance_criteria",
+          "evidence_kind": "behavior_regression_test",
+          "function": "product_research",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Add unconditional memoria.object-store.v1 (compatible with memoria.supabase-native.v1) wire types, pure-Rust SHA-256/base64 verification, allowlisted Memoria error codes, CloudConnector/LogicalConnector commit/read/reconcile methods, and comprehensive unconditional plus loopback wire tests in dactyl-db without adding Cargo dependencies or weakening existing zero-egress/MSRV/security invariants. | Implement Memoria S3-style object, ledger, archive, and CAS-ref transport (#210)",
+          "owner": "antigravity-dactyl-memoria-210",
+          "policy_revision": "sha256:0805efda989f8d4211cd54f4051dc8901cee830677ce8b19e80f06e211f2fa85",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5a69ca24a20546c833ca74e38fde394e849b38cb"
+        },
+        {
+          "acceptance_condition": "Changed interfaces and error paths maintain compatibility and invariants.",
+          "applicability_rationale": "Implementation must preserve interface compatibility and handle failure paths.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:eng:architecture_and_error_paths",
+          "evidence_kind": "behavior_regression_test",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Add unconditional memoria.object-store.v1 (compatible with memoria.supabase-native.v1) wire types, pure-Rust SHA-256/base64 verification, allowlisted Memoria error codes, CloudConnector/LogicalConnector commit/read/reconcile methods, and comprehensive unconditional plus loopback wire tests in dactyl-db without adding Cargo dependencies or weakening existing zero-egress/MSRV/security invariants. | Implement Memoria S3-style object, ledger, archive, and CAS-ref transport (#210)",
+          "owner": "antigravity-dactyl-memoria-210",
+          "policy_revision": "sha256:0805efda989f8d4211cd54f4051dc8901cee830677ce8b19e80f06e211f2fa85",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5a69ca24a20546c833ca74e38fde394e849b38cb"
+        },
+        {
+          "acceptance_condition": "Relevant regression/negative-control tests execute and cover changed behavior.",
+          "applicability_rationale": "Ordinary engineering work includes outcome-relevant tests without requiring 'test'/'fix' keywords.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:qa:behavior_relevant_tests",
+          "evidence_kind": "failing_baseline_control",
+          "function": "engineering_qa",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Add unconditional memoria.object-store.v1 (compatible with memoria.supabase-native.v1) wire types, pure-Rust SHA-256/base64 verification, allowlisted Memoria error codes, CloudConnector/LogicalConnector commit/read/reconcile methods, and comprehensive unconditional plus loopback wire tests in dactyl-db without adding Cargo dependencies or weakening existing zero-egress/MSRV/security invariants. | Implement Memoria S3-style object, ledger, archive, and CAS-ref transport (#210)",
+          "owner": "antigravity-dactyl-memoria-210",
+          "policy_revision": "sha256:0805efda989f8d4211cd54f4051dc8901cee830677ce8b19e80f06e211f2fa85",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5a69ca24a20546c833ca74e38fde394e849b38cb"
+        },
+        {
+          "acceptance_condition": "Trust/custody invariants remain verified.",
+          "applicability_rationale": "Changes touching state, auth, custody, or config must preserve fail-closed recovery and security boundaries.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:secops:trust_and_recovery_boundaries",
+          "evidence_kind": "behavior_regression_test",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Add unconditional memoria.object-store.v1 (compatible with memoria.supabase-native.v1) wire types, pure-Rust SHA-256/base64 verification, allowlisted Memoria error codes, CloudConnector/LogicalConnector commit/read/reconcile methods, and comprehensive unconditional plus loopback wire tests in dactyl-db without adding Cargo dependencies or weakening existing zero-egress/MSRV/security invariants. | Implement Memoria S3-style object, ledger, archive, and CAS-ref transport (#210)",
+          "owner": "antigravity-dactyl-memoria-210",
+          "policy_revision": "sha256:0805efda989f8d4211cd54f4051dc8901cee830677ce8b19e80f06e211f2fa85",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5a69ca24a20546c833ca74e38fde394e849b38cb"
+        },
+        {
+          "acceptance_condition": "Affected documentation and living specs match implemented interfaces.",
+          "applicability_rationale": "Affected CLI/RPC/config surfaces require synchronized docs and living specs.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:docs:affected_interface_docs",
+          "evidence_kind": "docs_alignment_check",
+          "function": "docs_support",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "inferred_professional_means",
+          "originating_outcome": "Add unconditional memoria.object-store.v1 (compatible with memoria.supabase-native.v1) wire types, pure-Rust SHA-256/base64 verification, allowlisted Memoria error codes, CloudConnector/LogicalConnector commit/read/reconcile methods, and comprehensive unconditional plus loopback wire tests in dactyl-db without adding Cargo dependencies or weakening existing zero-egress/MSRV/security invariants. | Implement Memoria S3-style object, ledger, archive, and CAS-ref transport (#210)",
+          "owner": "antigravity-dactyl-memoria-210",
+          "policy_revision": "sha256:0805efda989f8d4211cd54f4051dc8901cee830677ce8b19e80f06e211f2fa85",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5a69ca24a20546c833ca74e38fde394e849b38cb"
+        },
+        {
+          "acceptance_condition": "Reach the resolved delivery endpoint under standing authority and read back remote/target state.",
+          "applicability_rationale": "Accepted policy requires PR workflow without autonomous merge delegation; advance through validated PR without extra prompts.",
+          "check_executed": false,
+          "check_passed": false,
+          "disposition": "planned",
+          "duty_id": "duty:delivery:authorized_endpoint_readback",
+          "evidence_kind": "delivery_readback",
+          "function": "security_privacy_data_ops",
+          "negative_control_verified": false,
+          "observed_execution": false,
+          "origin": "accepted_baseline_rule",
+          "originating_outcome": "Add unconditional memoria.object-store.v1 (compatible with memoria.supabase-native.v1) wire types, pure-Rust SHA-256/base64 verification, allowlisted Memoria error codes, CloudConnector/LogicalConnector commit/read/reconcile methods, and comprehensive unconditional plus loopback wire tests in dactyl-db without adding Cargo dependencies or weakening existing zero-egress/MSRV/security invariants. | Implement Memoria S3-style object, ledger, archive, and CAS-ref transport (#210)",
+          "owner": "antigravity-dactyl-memoria-210",
+          "policy_revision": "sha256:0805efda989f8d4211cd54f4051dc8901cee830677ce8b19e80f06e211f2fa85",
+          "represented_in_plan": true,
+          "requested_behavior_covered": false,
+          "required": true,
+          "source_revision": "5a69ca24a20546c833ca74e38fde394e849b38cb"
+        }
+      ],
       "human_questions": [],
-      "intent": "Harden Dactyl observation readback, forge pagination/timeout, receipt validation, and uncertainty invariants",
+      "intent": "Add unconditional memoria.object-store.v1 (compatible with memoria.supabase-native.v1) wire types, pure-Rust SHA-256/base64 verification, allowlisted Memoria error codes, CloudConnector/LogicalConnector commit/read/reconcile methods, and comprehensive unconditional plus loopback wire tests in dactyl-db without adding Cargo dependencies or weakening existing zero-egress/MSRV/security invariants.",
+      "original_request": "Add unconditional memoria.object-store.v1 (compatible with memoria.supabase-native.v1) wire types, pure-Rust SHA-256/base64 verification, allowlisted Memoria error codes, CloudConnector/LogicalConnector commit/read/reconcile methods, and comprehensive unconditional plus loopback wire tests in dactyl-db without adding Cargo dependencies or weakening existing zero-egress/MSRV/security invariants.",
       "phases": [],
       "proof_hooks": [
         "decapod validate"
@@ -221,54 +379,82 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented observation tenant/payload/denominator verification, forge anti-spoofing/check-run denominator/timeout/304 hardening, whitespace rejection, container error classification, and post-send uncertainty",
-          "reviewed_code_fingerprint": "a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235",
-          "reviewed_diff_fingerprint": "5b7caf4fa0587ebb2669990720644b4b73e00774831a0a593c5a3510d9297b25",
-          "spec_material_hash": "bf12f474de6239d20f013926929a64b0e158c8ac7c991747aaaa9ae5491327d3"
+          "reason": "Documented unconditional memoria_transport module, wire allowlist, and CloudConnector/LogicalConnector delegation (#210)",
+          "reviewed_code_fingerprint": "e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a",
+          "reviewed_diff_fingerprint": "3799ad3932b40f4524a745868778e987bd1a8bb3bff3e035445bfdc3afa2497d",
+          "spec_material_hash": "0e74c5f6d7b9d3637859fe3bc13a137e2d110821dc6edeb04ecf313e34e46e58"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented tightened fail-closed readback and preflight invariants across observation, forge_observation, action_receipt, cleanup_receipt, runner_cleanup, neon, cloud, and supabase with zero breaking API changes",
-          "reviewed_code_fingerprint": "a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235",
-          "reviewed_diff_fingerprint": "5b7caf4fa0587ebb2669990720644b4b73e00774831a0a593c5a3510d9297b25",
-          "spec_material_hash": "1eb2d81610eda7899141aed91c4aa3e1ef8a790d65de70b391cd1c5852e515ff"
+          "reason": "Documented memoria.object-store.v1 / memoria.supabase-native.v1 public wire types, constants, helpers, and connector APIs (#210)",
+          "reviewed_code_fingerprint": "e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a",
+          "reviewed_diff_fingerprint": "3799ad3932b40f4524a745868778e987bd1a8bb3bff3e035445bfdc3afa2497d",
+          "spec_material_hash": "2f6a147aed770aeeb994ed918bffd614a8183d5add8267e0b2493f5f6d4ed046"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Build, proof-container, and release operational workflow boundaries are unchanged by transport/readback fail-closed hardening",
-          "reviewed_code_fingerprint": "a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235",
-          "reviewed_diff_fingerprint": "5b7caf4fa0587ebb2669990720644b4b73e00774831a0a593c5a3510d9297b25",
+          "reason": "No operational runbook, deployment, or lifecycle changes introduced by #210; proof container and offline validation remain unchanged",
+          "reviewed_code_fingerprint": "e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a",
+          "reviewed_diff_fingerprint": "3799ad3932b40f4524a745868778e987bd1a8bb3bff3e035445bfdc3afa2497d",
           "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
         },
         {
-          "disposition": "updated",
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented cross-tenant observation readback rejection, payload digest parity, forge anti-spoofing and check-run denominator guards, container context-not-found fail-closed handling, and post-send 5xx/tampered-receipt uncertainty",
-          "reviewed_code_fingerprint": "a45b0a17022d21b56dd9b3f7b429e8529cf8de11907c648657cf9db243f31235",
-          "reviewed_diff_fingerprint": "5b7caf4fa0587ebb2669990720644b4b73e00774831a0a593c5a3510d9297b25",
+          "reason": "Zero-egress boundary, strict DPoP/decapod_req v1, and closed wire error allowlist invariants are preserved unchanged (#210)",
+          "reviewed_code_fingerprint": "e183439827f6b9e754fe46c50a2faaaa4ff4bbdb1762ac86bdeac1ba5b5de90a",
+          "reviewed_diff_fingerprint": "3799ad3932b40f4524a745868778e987bd1a8bb3bff3e035445bfdc3afa2497d",
           "spec_material_hash": "69db9f07b2145dd395f24d58a88701ef414a944d4962d092ad1dbfef9fde8189"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Harden Dactyl observation readback, forge pagination/timeout, receipt validation, and uncertainty invariants",
+      "title": "Implement Memoria S3-style object, ledger, archive, and CAS-ref transport (#210)",
       "todo_ids": [
-        "data_01m9tapq3se5jwhj"
+        "feat_01mapa8ttg9he5ta"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1797255050Z"
+      "updated_at": "1798197027Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a151ae5905f6e79db2cc38d564637947165d966b5bf49bcdabaa23825e6d7f54",
+      "artifact_hash": "sha256:ab121fe5ce1b18f58f67e198b8489f02560a458e9aaf44cac00889a50f373b0a",
       "checks": [
         {
-          "name": "cargo-test-evidence-integrity",
+          "name": "cargo_clippy_all_features",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_clippy_no_default_features",
+          "status": "passed"
+        },
+        {
+          "name": "cargo_fmt",
+          "status": "passed"
+        },
+        {
+          "name": "memoria_transport_all_features",
+          "status": "passed"
+        },
+        {
+          "name": "memoria_transport_msrv_1_85_0",
+          "status": "passed"
+        },
+        {
+          "name": "memoria_transport_no_default_features",
+          "status": "passed"
+        },
+        {
+          "name": "release_configuration",
+          "status": "passed"
+        },
+        {
+          "name": "trust_and_egress",
           "status": "passed"
         }
       ],
@@ -277,62 +463,116 @@
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
+            "intent_id": "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
+            "intent_id": "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01M9TAQXT7FHZ5VS9SN6Z0A3GD",
+            "detail": "trajectory:branch_01MAPAB31150983YYKT04GZ5ZX",
             "event_id": "event:4",
-            "intent_id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
+            "intent_id": "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAPAB31150983YYKT04GZ5ZX",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
+          },
+          {
+            "detail": "trajectory:branch_01MAPAB31150983YYKT04GZ5ZX",
+            "event_id": "event:6",
+            "intent_id": "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
+            "kind": "trajectory_step_recorded",
+            "sequence": 6
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 6,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01M9TAQXT7FHZ5VS9SN6Z0A3GD": {
+          "branch_01MAPAB31150983YYKT04GZ5ZX": {
             "evidence_only": true,
-            "id": "branch_01M9TAQXT7FHZ5VS9SN6Z0A3GD",
-            "intent_id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
+            "id": "branch_01MAPAB31150983YYKT04GZ5ZX",
+            "intent_id": "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "src/observation.rs",
-                  "src/forge_observation.rs",
+                  "src/lib.rs",
                   "src/action_receipt.rs",
-                  "src/cleanup_receipt.rs",
-                  "src/runner_cleanup.rs",
-                  "src/adapter/neon/mod.rs",
-                  "src/cloud.rs",
-                  "src/adapter/supabase.rs",
                   "src/observation.rs",
-                  "src/forge_observation.rs",
-                  "src/action_receipt.rs",
-                  "src/cleanup_receipt.rs",
-                  "src/runner_cleanup.rs",
-                  "src/adapter/neon/mod.rs",
+                  "src/http_pool.rs",
                   "src/cloud.rs",
-                  "src/adapter/supabase.rs",
-                  "tests/evidence_integrity_audit.rs"
+                  "src/connector.rs",
+                  "src/error.rs",
+                  "src/budget.rs",
+                  "docs/trust-and-egress-inventory.md",
+                  "tests/trust_and_egress.rs",
+                  "tests/observation_transport_193.rs",
+                  "tests/first_party_dpop_167.rs"
                 ],
-                "proof_refs": [
-                  "cargo-test-evidence-integrity"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:5",
+                "observations": [
+                  "src/action_receipt.rs",
+                  "src/memoria_transport.rs",
+                  "src/http_pool.rs",
+                  "src/error.rs",
+                  "src/cloud.rs",
+                  "src/connector.rs",
+                  "src/lib.rs",
+                  "tests/memoria_transport.rs",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/VALIDATION.md"
+                ],
+                "proof_refs": [],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
+              },
+              {
+                "action": "trajectory.record",
+                "custody_event_id": "event:6",
+                "observations": [
+                  "src/memoria_transport.rs",
+                  "tests/memoria_transport.rs"
+                ],
+                "proof_refs": [
+                  "cargo_fmt",
+                  "cargo_clippy_all_features",
+                  "cargo_clippy_no_default_features",
+                  "memoria_transport_all_features",
+                  "memoria_transport_no_default_features",
+                  "memoria_transport_msrv_1_85_0",
+                  "trust_and_egress",
+                  "release_configuration"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 6,
                 "validation_findings": []
               }
             ]
@@ -343,26 +583,33 @@
       "destination": "pull request",
       "evidence": [],
       "inspected_files": [
+        "docs/trust-and-egress-inventory.md",
         "src/action_receipt.rs",
-        "src/adapter/neon/mod.rs",
-        "src/adapter/supabase.rs",
-        "src/cleanup_receipt.rs",
+        "src/budget.rs",
         "src/cloud.rs",
-        "src/forge_observation.rs",
+        "src/connector.rs",
+        "src/error.rs",
+        "src/http_pool.rs",
+        "src/lib.rs",
         "src/observation.rs",
-        "src/runner_cleanup.rs"
+        "tests/first_party_dpop_167.rs",
+        "tests/observation_transport_193.rs",
+        "tests/trust_and_egress.rs"
       ],
-      "intent_id": "intent:change_01M9TAQXQE214RXYKNKCY42YDZ",
+      "intent_id": "intent:change_01MAPAB2RK7YDZFY5BGR9Q46HZ",
       "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/VALIDATION.md",
         "src/action_receipt.rs",
-        "src/adapter/neon/mod.rs",
-        "src/adapter/supabase.rs",
-        "src/cleanup_receipt.rs",
         "src/cloud.rs",
-        "src/forge_observation.rs",
-        "src/observation.rs",
-        "src/runner_cleanup.rs",
-        "tests/evidence_integrity_audit.rs"
+        "src/connector.rs",
+        "src/error.rs",
+        "src/http_pool.rs",
+        "src/lib.rs",
+        "src/memoria_transport.rs",
+        "tests/memoria_transport.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -370,10 +617,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01M9TAQXT7FHZ5VS9SN6Z0A3GD",
+      "run_id": "branch_01MAPAB31150983YYKT04GZ5ZX",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "data_01m9tapq3se5jwhj",
+      "task_id": "feat_01mapa8ttg9he5ta",
       "tool_calls": [],
       "unresolved_assumptions": []
     }
