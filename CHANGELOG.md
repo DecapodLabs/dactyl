@@ -5,6 +5,19 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.30.0](https://github.com/DecapodLabs/dactyl/compare/v0.29.0...v0.30.0) (2026-12-25)
+
+
+### Features
+
+* **memoria:** add S3-style object, ledger, archive, and CAS-ref cloud transport ([#210](https://github.com/DecapodLabs/dactyl/issues/210)) ([0fdf2f2](https://github.com/DecapodLabs/dactyl/commit/0fdf2f284ef4355eda190384961519fe56d0c69b))
+* **memoria:** add S3-style object, ledger, archive, and CAS-ref cloud transport ([#210](https://github.com/DecapodLabs/dactyl/issues/210)) ([b13e4a4](https://github.com/DecapodLabs/dactyl/commit/b13e4a42549ff0a35d3f2923b1b3617c39059202))
+
+
+### Bug Fixes
+
+* **memoria:** emit schema-matched ref_ops keys without serde alias collision ([#210](https://github.com/DecapodLabs/dactyl/issues/210)) ([91b7a2e](https://github.com/DecapodLabs/dactyl/commit/91b7a2ea8e3f172b7094f0734db08363f6f739c5))
+
 ## [0.29.0](https://github.com/DecapodLabs/dactyl/compare/v0.28.0...v0.29.0) (2026-12-14)
 
 
