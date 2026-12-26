@@ -281,16 +281,22 @@ fn release_workflow_emits_non_blocking_cross_repo_cascade() {
         "CASCADE_APP_PRIVATE_KEY",
         "GH_APP_ID",
         "GH_APP_PRIVATE_KEY",
-        "repositories: memoria,decapod",
+        "repositories: memoria",
+        r#"TARGETS = ("DecapodLabs/memoria",)"#,
         "upstream-release-published",
         "DecapodLabs/memoria",
-        "DecapodLabs/decapod",
         "decapodlabs.release_cascade.v1",
         "continue-on-error: true",
     ] {
         assert!(
             RELEASE_WORKFLOW.contains(required),
             "release.yml missing cascade contract token: {required}"
+        );
+    }
+    for forbidden in ["repositories: memoria,decapod", "DecapodLabs/decapod"] {
+        assert!(
+            !RELEASE_WORKFLOW.contains(forbidden),
+            "release.yml must not dispatch directly to decapod: {forbidden}"
         );
     }
 }

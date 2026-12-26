@@ -85,7 +85,7 @@ jobs:
           app-id: ${{ secrets.CASCADE_APP_ID }}
           private-key: ${{ secrets.CASCADE_APP_PRIVATE_KEY }}
           owner: DecapodLabs
-          repositories: memoria,decapod
+          repositories: memoria
 
       - name: Mint cascade GitHub App token (GH_APP fallback)
         id: gh_cascade_app_token
@@ -96,7 +96,7 @@ jobs:
           app-id: ${{ secrets.GH_APP_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
           owner: DecapodLabs
-          repositories: memoria,decapod
+          repositories: memoria
 
       - name: Emit upstream-release-published cascade
         if: ${{ github.repository == 'DecapodLabs/dactyl' && (steps.release.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch') }}
@@ -119,7 +119,7 @@ jobs:
           import urllib.request
 
           SEMVER_RE = re.compile(r"^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$")
-          TARGETS = ("DecapodLabs/memoria", "DecapodLabs/decapod")
+          TARGETS = ("DecapodLabs/memoria",)
           EVENT_TYPE = "upstream-release-published"
           SUMMARY_PATH = os.environ.get("GITHUB_STEP_SUMMARY")
 
@@ -187,7 +187,7 @@ jobs:
               print(
                   "::notice::Cross-repo cascade dispatch token unavailable "
                   f"(credential source: {cred_source}); skipping repository_dispatch to "
-                  "DecapodLabs/memoria and DecapodLabs/decapod without failing release."
+                  "DecapodLabs/memoria without failing release."
               )
               append_summary([
                   "## Release Cascade",

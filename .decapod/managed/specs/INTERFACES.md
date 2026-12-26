@@ -1,5 +1,17 @@
 # Interfaces
 
+## Strict `dactyl -
+
+> memoria` release cascade dispatch interface (`cicd_01mat5hqnwhgdtd6`)
+
+- **Preserved `dactyl-db 0.30.1` Rust API (`src/lib.rs`, `Cargo.toml`)**: Zero public Rust API changes and zero Cargo dependency changes.
+- **Updated `.github/workflows/release.yml` cascade contract (supersedes dual-target dispatch from `cicd_01maqagthrk9s10n`)**:
+  - End-to-end release trigger flow: Any `feat:` or `fix:` merge on `main` triggers `googleapis/release-please-action@v4` (`release-type: rust`, `target-branch: main`); merging the generated release PR emits `steps.release.outputs.release_created == 'true'`, runs `cargo publish` (`Publish to crates.io`), and then invokes `Emit upstream-release-published cascade` (also re-emittable manually via `workflow_dispatch` with optional `tag` input).
+  - Auth precedence & least-privilege repository scope: `CASCADE_APP_ID` / `CASCADE_APP_PRIVATE_KEY` -> `GH_APP_ID` / `GH_APP_PRIVATE_KEY` via `actions/create-github-app-token@v2` scoped strictly to `owner: DecapodLabs`, `repositories: memoria` (`continue-on-error: true`).
+  - Exclusive dispatch target & payload schema: `TARGETS = ("DecapodLabs/memoria",)` emits `POST /repos/DecapodLabs/memoria/dispatches` with `event_type: "upstream-release-published"` and `client_payload: { schema_version: "decapodlabs.release_cascade.v1", source_repo: "DecapodLabs/dactyl", package: "dactyl-db", tag, version, commit_sha }`. Direct dispatch to `DecapodLabs/decapod` is removed so downstream propagation follows `dactyl -> memoria -> decapod -> darkmatter` strictly and prevents diamond `dactyl-db` version skew in `decapod`. Missing credentials or HTTP errors emit `::notice::` diagnostics naming `DecapodLabs/memoria` and exit `0` without failing crate publication.
+  - Verified by `tests/release_configuration.rs::release_workflow_emits_non_blocking_cross_repo_cascade` and `tools/release/test_release_workflows.py::TestDactylWorkflows::test_release_workflow_cascade_contract_and_safety` (both positive `memoria`-only checks and negative assertions rejecting `repositories: memoria,decapod` and `DecapodLabs/decapod`).
+- **Proof controller image interface (`tools/proof/Containerfile`)**: Pins `decapod-release` to `ghcr.io/decapodlabs/decapod:v0.204.0-debian@sha256:08a8b9349fadfd33035b49b28fb1a03a12bd0e2fb4f9d65e42581ab0627c58ea`, preserving `tools/proof/check.py` and `[[proof.commands]]`.
+
 ## Release-only PR workflow step contract (`code_01mars81vajw6v6x`)
 
 - **Preserved `dactyl-db 0.30.0` Rust API (`src/lib.rs`, `Cargo.toml`)**: Zero public Rust API changes and zero dependency changes.
@@ -502,7 +514,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `566ac72e6092397ffa5f7ade770dc63dddea2891faefe8505f00723c6c08c637`
+- Repository signal fingerprint: `9a4e0012cc3e73d49afd5762926d3fa6641e51c9de52a890cd29acfe275c9f05`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

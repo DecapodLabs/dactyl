@@ -1,5 +1,12 @@
 # Intent
 
+## Strict `dactyl -
+
+> memoria` release cascade topology (`cicd_01mat5hqnwhgdtd6`)
+
+- **Linear single-downstream cascade emission (`.github/workflows/release.yml`)**: Restricts `Release (Publish)` post-publish cascade token minting (`CASCADE_APP_*` and `GH_APP_*` fallback) strictly to `repositories: memoria` and narrows `TARGETS` exclusively to `("DecapodLabs/memoria",)`, removing direct `dactyl -> decapod` dispatch. Any `feat:` or `fix:` merge on `main` triggers `googleapis/release-please-action@v4`, merges a release PR (`steps.release.outputs.release_created == 'true'`), publishes `dactyl-db` to crates.io (`cargo publish`), and dispatches `upstream-release-published` (`decapodlabs.release_cascade.v1`) exclusively to `DecapodLabs/memoria`. `DecapodLabs/memoria` then absorbs the new `dactyl-db`, releases, and cascades into `DecapodLabs/decapod` (which cascades to `darkmatter`), preserving the strict linear `dactyl -> memoria -> decapod -> darkmatter` chain and preventing diamond `dactyl-db` version skew between `decapod`'s direct `dactyl-db` dependency and its transitive `memoria` dependency.
+- **Contract verification, proof-profile reconciliation, and `v0.204.0` controller alignment (`tests/release_configuration.rs`, `tools/release/test_release_workflows.py`, `.decapod/config.toml`, `tools/proof/Containerfile`)**: Adds positive and negative assertions confirming `repositories: memoria` and `TARGETS = ("DecapodLabs/memoria",)` while rejecting `repositories: memoria,decapod` and `DecapodLabs/decapod` in `.github/workflows/release.yml`, reconciles `[proof.required_profile].reviewed_sources_digest` without changing Rust library source or `[[proof.commands]]`, and pins `tools/proof/Containerfile` to `ghcr.io/decapodlabs/decapod:v0.204.0-debian@sha256:08a8b9349fadfd33035b49b28fb1a03a12bd0e2fb4f9d65e42581ab0627c58ea` matching the refreshed release-bound entrypoints and `.decapod/managed/Dockerfile.decapod`.
+
 ## Release-only PR validation alignment without `CHANGE_EVENT=push` spoofing (`code_01mars81vajw6v6x`)
 
 - **Truthful provider event binding in `.github/workflows/decapod-validate.yml`**: Removes the `CHANGE_EVENT=push` spoof and local `git checkout -B main` rewrite introduced earlier for `release-please` PRs, matching the verified portfolio pattern (`amnion#59`, `darkmatter#179`, `pincher#69`, `memoria#246`) because `decapod validate` (`validate.rs`) unconditionally rejects `CHANGE_EVENT=push` on a GitHub Actions `pull_request` event (`CI_CHANGE_CONTEXT_INVALID: supplied event differs from the provider event`).
@@ -357,7 +364,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `566ac72e6092397ffa5f7ade770dc63dddea2891faefe8505f00723c6c08c637`
+- Repository signal fingerprint: `9a4e0012cc3e73d49afd5762926d3fa6641e51c9de52a890cd29acfe275c9f05`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
