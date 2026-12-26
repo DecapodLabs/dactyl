@@ -2029,3 +2029,165 @@ mod cloud_receipt_tests {
         }
     }
 }
+
+#[cfg(feature = "sqlite")]
+#[test]
+fn sqlite_monotonic_custody_generation_fencing_rejects_stale_and_concurrent_workers_208() {
+    use dactyl_db::{Connection, DatastoreRoute, ServiceOutcomeClass};
+    use std::sync::{Arc, Barrier};
+    use tempfile::tempdir;
+
+    let dir = tempdir().unwrap();
+    let db_path = dir.path().join("custody_fencing_208.sqlite");
+    let route = DatastoreRoute::sqlite(db_path.to_string_lossy().into_owned());
+    let conn = Connection::open(route.clone()).unwrap();
+
+    // 1. Append initial generation-1 receipt and advance stream custody to generation 2.
+    let mut r_gen1 = make_request(
+        "stream:custody-fence:208",
+        "nonce-gen1-init",
+        "att-1",
+        ActionReceiptStatus::Admitted,
+        json!({"step": "gen1"}),
+    );
+    r_gen1.expected_custody_generation = Some(1);
+    let e1 = match conn.append_action_receipt(&r_gen1).unwrap() {
+        ActionReceiptAppendOutcome::Appended(env) => env,
+        other => panic!("expected Appended for gen1, got {other:?}"),
+    };
+    assert_eq!(e1.sequence, 1);
+
+    let mut r_gen2 = make_request(
+        "stream:custody-fence:208",
+        "nonce-gen2-handoff",
+        "att-1",
+        ActionReceiptStatus::Completed,
+        json!({"step": "gen2"}),
+    );
+    r_gen2.expected_custody_generation = Some(2);
+    let e2 = match conn.append_action_receipt(&r_gen2).unwrap() {
+        ActionReceiptAppendOutcome::Appended(env) => env,
+        other => panic!("expected Appended for gen2, got {other:?}"),
+    };
+    assert_eq!(e2.sequence, 2);
+
+    // 2. Stale worker holding generation 1 attempting a fresh nonce MUST fail closed.
+    let mut r_stale_fresh_nonce = make_request(
+        "stream:custody-fence:208",
+        "nonce-gen1-stale-fresh",
+        "att-1",
+        ActionReceiptStatus::Started,
+        json!({"step": "stale-write"}),
+    );
+    r_stale_fresh_nonce.expected_custody_generation = Some(1);
+    let stale_err = conn.append_action_receipt(&r_stale_fresh_nonce).unwrap_err();
+    assert_eq!(stale_err.adapter_kind(), Some(AdapterErrorKind::Conflict));
+    assert_eq!(stale_err.adapter_code(), Some("custody_conflict"));
+    assert_eq!(stale_err.mutation_outcome(), MutationOutcome::RolledBack);
+    let disp = stale_err.operational_disposition(OperationKind::Write);
+    assert_eq!(disp.action(), OperationalAction::InspectAndDecide);
+    assert_eq!(
+        disp.outcome_class(),
+        ServiceOutcomeClass::StaleStateRequiresFreshRead
+    );
+
+    // 3. Omitting expected_custody_generation (None) on an already-fenced stream MUST fail closed.
+    let mut r_unfenced = make_request(
+        "stream:custody-fence:208",
+        "nonce-unfenced-bypass",
+        "att-1",
+        ActionReceiptStatus::Started,
+        json!({"step": "unfenced-bypass"}),
+    );
+    r_unfenced.expected_custody_generation = None;
+    let unfenced_err = conn.append_action_receipt(&r_unfenced).unwrap_err();
+    assert_eq!(
+        unfenced_err.adapter_kind(),
+        Some(AdapterErrorKind::Conflict)
+    );
+    assert_eq!(unfenced_err.adapter_code(), Some("custody_conflict"));
+    assert_eq!(unfenced_err.mutation_outcome(), MutationOutcome::RolledBack);
+
+    // 4. Exact idempotent replay of already-committed gen-1 receipt still returns DuplicateIdempotent.
+    let replay = conn.append_action_receipt(&r_gen1).unwrap();
+    assert_eq!(replay, ActionReceiptAppendOutcome::DuplicateIdempotent(e1.clone()));
+
+    // 5. Same-generation (gen 2) continues succeeding, and an independent stream can still start at gen 1.
+    let mut r_gen2_cont = make_request(
+        "stream:custody-fence:208",
+        "nonce-gen2-next",
+        "att-1",
+        ActionReceiptStatus::Completed,
+        json!({"step": "gen2-cont"}),
+    );
+    r_gen2_cont.expected_custody_generation = Some(2);
+    let e3 = match conn.append_action_receipt(&r_gen2_cont).unwrap() {
+        ActionReceiptAppendOutcome::Appended(env) => env,
+        other => panic!("expected Appended for gen2 continuation, got {other:?}"),
+    };
+    assert_eq!(e3.sequence, 3);
+
+    let mut r_other_stream = make_request(
+        "stream:independent:208",
+        "nonce-other-gen1",
+        "att-1",
+        ActionReceiptStatus::Admitted,
+        json!({"step": "other-stream-gen1"}),
+    );
+    r_other_stream.expected_custody_generation = Some(1);
+    assert!(matches!(
+        conn.append_action_receipt(&r_other_stream).unwrap(),
+        ActionReceiptAppendOutcome::Appended(_)
+    ));
+
+    // 6. Concurrent stale workers after generation advances to 3: zero stale commits admitted.
+    let mut r_gen3 = make_request(
+        "stream:custody-fence:208",
+        "nonce-gen3-advance",
+        "att-1",
+        ActionReceiptStatus::Admitted,
+        json!({"step": "gen3"}),
+    );
+    r_gen3.expected_custody_generation = Some(3);
+    let e4 = match conn.append_action_receipt(&r_gen3).unwrap() {
+        ActionReceiptAppendOutcome::Appended(env) => env,
+        other => panic!("expected Appended for gen3, got {other:?}"),
+    };
+    assert_eq!(e4.sequence, 4);
+
+    let barrier = Arc::new(Barrier::new(4));
+    let mut handles = Vec::new();
+    for worker_idx in 0..4u64 {
+        let route_clone = route.clone();
+        let barrier_clone = Arc::clone(&barrier);
+        handles.push(std::thread::spawn(move || {
+            let c = Connection::open(route_clone).unwrap();
+            let mut stale_req = make_request(
+                "stream:custody-fence:208",
+                &format!("nonce-concurrent-stale-{worker_idx}"),
+                "att-1",
+                ActionReceiptStatus::Started,
+                json!({"worker": worker_idx}),
+            );
+            stale_req.expected_custody_generation = Some(if worker_idx % 2 == 0 { 1 } else { 2 });
+            barrier_clone.wait();
+            c.append_action_receipt(&stale_req)
+        }));
+    }
+    for handle in handles {
+        let err = handle.join().unwrap().unwrap_err();
+        assert_eq!(err.adapter_kind(), Some(AdapterErrorKind::Conflict));
+        assert_eq!(err.adapter_code(), Some("custody_conflict"));
+    }
+
+    // 7. Stream integrity verified: exactly 4 receipts, contiguous hash chain, zero stale entries.
+    let page = conn
+        .stream_action_receipts(&ReceiptCursor::start("stream:custody-fence:208"))
+        .unwrap();
+    assert_eq!(page.items.len(), 4);
+    assert_eq!(page.high_water_sequence, 4);
+    assert_eq!(page.items[0].envelope_digest, e1.envelope_digest);
+    assert_eq!(page.items[1].envelope_digest, e2.envelope_digest);
+    assert_eq!(page.items[2].envelope_digest, e3.envelope_digest);
+    assert_eq!(page.items[3].envelope_digest, e4.envelope_digest);
+}

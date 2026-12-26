@@ -104,6 +104,32 @@ pub(super) fn append_action_receipt(
             ));
         }
 
+        if let Some(max_gen) = max_observed_custody_generation(&connection, &req.stream_id)? {
+            match expected_custody_generation {
+                Some(req_gen) if req_gen >= max_gen => {}
+                Some(req_gen) => {
+                    return Err(DactylError::adapter_with_code(
+                        AdapterErrorKind::Conflict,
+                        "custody_conflict",
+                        format!(
+                            "stale expected_custody_generation {req_gen} for stream '{}' (observed generation {max_gen})",
+                            req.stream_id
+                        ),
+                    ));
+                }
+                None => {
+                    return Err(DactylError::adapter_with_code(
+                        AdapterErrorKind::Conflict,
+                        "custody_conflict",
+                        format!(
+                            "missing expected_custody_generation for custody-fenced stream '{}' (observed generation {max_gen})",
+                            req.stream_id
+                        ),
+                    ));
+                }
+            }
+        }
+
         let (next_seq, prev_chain_hash) =
             next_sequence_and_prev_hash(&connection, &req.stream_id, req.schema_version)?;
         let next_seq_i64 = i64::try_from(next_seq).map_err(|_| {
@@ -541,6 +567,38 @@ fn lookup_by_sequence(
         ],
     )?;
     rows.as_slice().first().map(decode_receipt_row).transpose()
+}
+
+fn max_observed_custody_generation(
+    connection: &SqliteConnection,
+    stream_id: &str,
+) -> Result<Option<i64>, DactylError> {
+    let sql = format!(
+        "SELECT MAX(expected_custody_generation) FROM {RECEIPTS_TABLE} \
+         WHERE stream_id = ?1 AND expected_custody_generation IS NOT NULL"
+    );
+    let rows = query_rows(connection, &sql, &[Parameter::Text(stream_id.to_owned())])?;
+    let Some(row) = rows.as_slice().first() else {
+        return Ok(None);
+    };
+    match row_value(row, 0) {
+        Some(crate::rows::Value::Null) | None => Ok(None),
+        Some(crate::rows::Value::Integer(gen)) => {
+            if *gen < 0 {
+                return Err(DactylError::adapter_with_code(
+                    AdapterErrorKind::Corrupt,
+                    "outcome_integrity_failed",
+                    "stored action receipt expected_custody_generation is negative",
+                ));
+            }
+            Ok(Some(*gen))
+        }
+        Some(_) => Err(DactylError::adapter_with_code(
+            AdapterErrorKind::Corrupt,
+            "outcome_integrity_failed",
+            "stored action receipt expected_custody_generation has unexpected type",
+        )),
+    }
 }
 
 fn next_sequence_and_prev_hash(

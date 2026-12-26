@@ -1,5 +1,13 @@
 # Interfaces
 
+## Local SQLite monotonic custody-generation fencing on action receipts (issue #208)
+
+- **Preserved `dactyl-db` public Rust API (`src/action_receipt.rs`, `src/adapter/sqlite/receipts.rs`)**: Zero breaking API changes and zero new dependencies. `Connection::append_action_receipt` on local SQLite now enforces monotonic stream-level `expected_custody_generation` fencing inside its `BEGIN IMMEDIATE` transaction after idempotency lookup (`lookup_by_idempotency_key`), achieving parity with Cloud HTTP `409 custody_conflict` semantics:
+  - Once a `stream_id` has persisted any receipt with a non-null `expected_custody_generation` (`max_observed_custody_generation`), any subsequent new append carrying `Some(gen)` with `gen < max_observed` or `None` (attempting to drop fencing) fails closed and rolls back cleanly with `AdapterErrorKind::Conflict`, code `"custody_conflict"`, `MutationOutcome::RolledBack`, `OperationalAction::InspectAndDecide`, and `ServiceOutcomeClass::StaleStateRequiresFreshRead` — even when using a fresh `(action_nonce, attempt_id)`.
+  - Exact idempotent replays of an already-committed `(stream_id, action_nonce, attempt_id)` with identical `request_digest` still return `ActionReceiptAppendOutcome::DuplicateIdempotent`, preserving dropped-acknowledgement reconciliation across custody handoffs.
+  - Same-generation continuations (`gen == max_observed`), monotonic advances (`gen > max_observed`), and independent `stream_id`s remain unaffected.
+  - Verified by `tests/action_receipt_transport_163.rs::sqlite_monotonic_custody_generation_fencing_rejects_stale_and_concurrent_workers_208`.
+
 ## Cross-repo release cascade payload and release-only CI validation contract (`cicd_01maqagthrk9s10n`)
 
 - **Preserved `dactyl-db 0.30.0` Rust API (`src/lib.rs`, `Cargo.toml`)**: Zero public Rust API changes and zero Cargo dependency changes.
@@ -485,7 +493,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3ba181dae9cee3604ecc48ee1259dc40e7aa93f43479f16b5aa939bfe294f21a`
+- Repository signal fingerprint: `7e3b748d38bc444f0842b026850cfe3619531d395422a42cfdb76d090afbee0f`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
