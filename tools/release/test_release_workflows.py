@@ -160,11 +160,11 @@ class TestDactylWorkflows(unittest.TestCase):
             "CASCADE_APP_PRIVATE_KEY",
             "GH_APP_ID",
             "GH_APP_PRIVATE_KEY",
-            "repositories: memoria,decapod",
+            "repositories: memoria",
+            'TARGETS = ("DecapodLabs/memoria",)',
             "continue-on-error: true",
             "upstream-release-published",
             "DecapodLabs/memoria",
-            "DecapodLabs/decapod",
             "decapodlabs.release_cascade.v1",
             '"source_repo": "DecapodLabs/dactyl"',
             '"package": "dactyl-db"',
@@ -174,6 +174,13 @@ class TestDactylWorkflows(unittest.TestCase):
         ]
         for needle in required_snippets:
             self.assertIn(needle, text, msg=f"release.yml missing contract token: {needle!r}")
+
+        for forbidden in ("repositories: memoria,decapod", "DecapodLabs/decapod"):
+            self.assertNotIn(
+                forbidden,
+                text,
+                msg=f"release.yml must enforce strict dactyl -> memoria cascade without direct decapod dispatch: {forbidden!r}",
+            )
 
         self.assertNotIn("pull_request:", text)
         self.assertNotIn("sys.exit(1)", text, "Cascade dispatch must be non-blocking")
@@ -204,6 +211,9 @@ class TestDactylWorkflows(unittest.TestCase):
             "if: github.event_name == 'pull_request' && steps.release_pr.outputs.release_only != 'true'",
             "Verify governance and entrypoints untouched (verified release-only PR)",
             "git diff --exit-code \"${CHANGE_BASE}\" \"${CHANGE_HEAD}\" -- .decapod AGENTS.md CLAUDE.md GEMINI.md CODEX.md",
+            'PARENT_DIR="$(dirname "$PWD")"',
+            '-v "${PARENT_DIR}:${PARENT_DIR}"',
+            '-e GIT_CONFIG_VALUE_1="${PWD}.decapod"',
         ]:
             self.assertIn(needle, text, msg=f"decapod-validate.yml missing token: {needle!r}")
 
