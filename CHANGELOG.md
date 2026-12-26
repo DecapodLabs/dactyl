@@ -5,6 +5,15 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.30.1](https://github.com/DecapodLabs/dactyl/compare/v0.30.0...v0.30.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **sqlite,receipts:** decode MAX(expected_custody_generation) via serde_json::Value ([#208](https://github.com/DecapodLabs/dactyl/issues/208)) ([d468450](https://github.com/DecapodLabs/dactyl/commit/d468450706fd02d5ec62565e6cac899681f9faf8))
+* **sqlite,receipts:** enforce monotonic expected_custody_generation fencing in append_action_receipt ([#208](https://github.com/DecapodLabs/dactyl/issues/208)) ([abcf528](https://github.com/DecapodLabs/dactyl/commit/abcf528194884f1259647e1da27800ef792797d4))
+* **sqlite,receipts:** enforce monotonic expected_custody_generation fencing in append_action_receipt ([#208](https://github.com/DecapodLabs/dactyl/issues/208)) ([c8aa5d0](https://github.com/DecapodLabs/dactyl/commit/c8aa5d070f630f76c5fb9c6efdcf66cfed5325e4))
+
 ## [0.30.0](https://github.com/DecapodLabs/dactyl/compare/v0.29.0...v0.30.0) (2026-12-25)
 
 
