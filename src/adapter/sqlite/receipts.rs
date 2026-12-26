@@ -582,22 +582,24 @@ fn max_observed_custody_generation(
         return Ok(None);
     };
     match row_value(row, 0) {
-        Some(crate::rows::Value::Null) | None => Ok(None),
-        Some(crate::rows::Value::Integer(gen)) => {
-            if *gen < 0 {
+        Some(serde_json::Value::Null) | None => Ok(None),
+        Some(value) => {
+            let gen_i64 = value.as_i64().ok_or_else(|| {
+                DactylError::adapter_with_code(
+                    AdapterErrorKind::Corrupt,
+                    "outcome_integrity_failed",
+                    "stored action receipt expected_custody_generation has unexpected type",
+                )
+            })?;
+            if gen_i64 < 0 {
                 return Err(DactylError::adapter_with_code(
                     AdapterErrorKind::Corrupt,
                     "outcome_integrity_failed",
                     "stored action receipt expected_custody_generation is negative",
                 ));
             }
-            Ok(Some(*gen))
+            Ok(Some(gen_i64))
         }
-        Some(_) => Err(DactylError::adapter_with_code(
-            AdapterErrorKind::Corrupt,
-            "outcome_integrity_failed",
-            "stored action receipt expected_custody_generation has unexpected type",
-        )),
     }
 }
 

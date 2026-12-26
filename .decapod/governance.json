@@ -199,6 +199,11 @@
       "id": "cp-dactyl-custody-208-v2",
       "summary": "Align v0.203.2 release entrypoints, rustfmt, and living spec reviews inside Dactyl proof container (#208)",
       "input_digest": "sha256:88fe1f2195e07afd8a1fa399e744c4d99fb904d29907e941d88516071010100a"
+    },
+    {
+      "id": "cp-dactyl-custody-208-v3",
+      "summary": "Fix serde_json::Value decoding in max_observed_custody_generation; verified sqlite, all-features, clippy, and MSRV 1.85 (#208)",
+      "input_digest": "sha256:c72b4c73a672d65ce61685e5c7c355819174573997a0b9efe39de78cafc76eb0"
     }
   ],
   "intents": {
@@ -242,33 +247,33 @@
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves existing SQLite receipt adapter architecture without adding tables, backends, or dependencies.",
-          "reviewed_code_fingerprint": "9e47b20b87e94a47d8e071019fbb5c38e4281b88aeb4899450fdfa98d4263a9b",
-          "reviewed_diff_fingerprint": "71f646d85d81537c71ab2c843c7fc516ae2f485e2967218824dcdb5f9a5fa339",
+          "reason": "Preserves SQLite receipt adapter architecture.",
+          "reviewed_code_fingerprint": "587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6",
+          "reviewed_diff_fingerprint": "095df8a4b723b98047601c3c5662109ce3a052b9edc050ceca22b31233c1eb8c",
           "spec_material_hash": "28827927cf7464a4cbe321143c7296ca0e5cd717156465485960340a873d8bde"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bind INTERFACES.md under v0.203.2 container controller after rustfmt and release-entrypoint alignment (#208).",
-          "reviewed_code_fingerprint": "9e47b20b87e94a47d8e071019fbb5c38e4281b88aeb4899450fdfa98d4263a9b",
-          "reviewed_diff_fingerprint": "71f646d85d81537c71ab2c843c7fc516ae2f485e2967218824dcdb5f9a5fa339",
+          "reason": "Re-bind INTERFACES.md after serde_json::Value row decode fix in max_observed_custody_generation (#208).",
+          "reviewed_code_fingerprint": "587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6",
+          "reviewed_diff_fingerprint": "095df8a4b723b98047601c3c5662109ce3a052b9edc050ceca22b31233c1eb8c",
           "spec_material_hash": "5f7198592bd010d337c39149b4cdd4db1e81dd330b0bbbcbd27ed0e32d5ba2b7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No changes to operational tooling, CI workflows, or proof profiles.",
-          "reviewed_code_fingerprint": "9e47b20b87e94a47d8e071019fbb5c38e4281b88aeb4899450fdfa98d4263a9b",
-          "reviewed_diff_fingerprint": "71f646d85d81537c71ab2c843c7fc516ae2f485e2967218824dcdb5f9a5fa339",
+          "reason": "No changes to operational tooling or proof profiles.",
+          "reviewed_code_fingerprint": "587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6",
+          "reviewed_diff_fingerprint": "095df8a4b723b98047601c3c5662109ce3a052b9edc050ceca22b31233c1eb8c",
           "spec_material_hash": "0a1455520c4ab25f22ca4152d8510e7f7529f6ecaf117536d9803b0e5db9686f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bind SECURITY.md under v0.203.2 container controller after rustfmt and release-entrypoint alignment (#208).",
-          "reviewed_code_fingerprint": "9e47b20b87e94a47d8e071019fbb5c38e4281b88aeb4899450fdfa98d4263a9b",
-          "reviewed_diff_fingerprint": "71f646d85d81537c71ab2c843c7fc516ae2f485e2967218824dcdb5f9a5fa339",
+          "reason": "Re-bind SECURITY.md after serde_json::Value row decode fix in max_observed_custody_generation (#208).",
+          "reviewed_code_fingerprint": "587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6",
+          "reviewed_diff_fingerprint": "095df8a4b723b98047601c3c5662109ce3a052b9edc050ceca22b31233c1eb8c",
           "spec_material_hash": "8b073211e71e2dd5c931fcec3eb380fb333362d58cbc3b03e4d88c615b5c5d93"
         }
       ],
@@ -280,7 +285,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798261296Z"
+      "updated_at": "1798265482Z"
     },
     "trajectory": {
       "active_boundaries": [
