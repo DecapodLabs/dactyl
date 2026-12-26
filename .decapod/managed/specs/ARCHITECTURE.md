@@ -1,5 +1,11 @@
 # Architecture
 
+## Truthful provider-event binding and release-only boundary step (`code_01mars81vajw6v6x`)
+
+- **No event spoofing in `.github/workflows/decapod-validate.yml`**: The `Classify release-only PR diff` step (`id: release_pr`) emits solely `release_only` (`true` or `false`) after checking immutable `git diff --no-ext-diff --no-textconv --no-renames --raw "${CHANGE_BASE}..${CHANGE_HEAD}"` for `old_mode == :100644` (`M`) or `:000000` (`A`), `new_mode == 100644`, and paths strictly within `{Cargo.toml, Cargo.lock, CHANGELOG.md, .release-please-manifest.json}`. `Decapod Validate` always binds `CHANGE_EVENT: ${{ github.event_name }}` and `DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES: ${{ github.event_name == 'push' && '1' || '' }}` so `decapod validate` never encounters `CI_CHANGE_CONTEXT_INVALID`.
+- **Mutual-exclusion step gating (`steps.release_pr.outputs.release_only`)**: When `release_only == 'true'`, `Verify governance and entrypoints untouched (verified release-only PR)` runs `git diff --exit-code "${CHANGE_BASE}" "${CHANGE_HEAD}" -- .decapod AGENTS.md CLAUDE.md GEMINI.md CODEX.md` while skipping the Docker proof build, `Decapod Validate`, and `Ensure no spec or entrypoint drift`; when `release_only != 'true'`, full containerized `decapod validate --refresh-specs` and (on `pull_request`) `Ensure no spec or entrypoint drift` execute as before, and `.github/workflows/rust-contract.yml` remains unconditional.
+- **Dual-root Pass-1 test boundary (`tools/release/test_release_workflows.py`, `tests/release_configuration.rs`, `.decapod/config.toml`)**: Because `decapod validate` overlays accepted-base `.github/workflows/decapod-validate.yml` during dual-root Pass-1 verification of `rust-contract`, `.github/workflows/decapod-validate.yml` contract and classifier assertions live in `tools/release/test_release_workflows.py` while `tests/release_configuration.rs` continues validating `release.yml`, `Cargo.toml`/`Cargo.lock`/`CHANGELOG.md`, `qualify_release_candidate.py`, and `.decapod/config.toml` digest well-formedness; `.decapod/config.toml` reconciles only `[proof.required_profile].reviewed_sources_digest`.
+
 ## Cross-repo release cascade and immutable-diff release-only CI classification (`cicd_01maqagthrk9s10n`)
 
 - **Non-blocking release cascade emission (`.github/workflows/release.yml`)**: Keeps `googleapis/release-please-action@v4` and `cargo publish` strictly gated on `steps.release.outputs.release_created`. Adds credential detection (`CASCADE_APP_ID`/`CASCADE_APP_PRIVATE_KEY` with fallback to `GH_APP_ID`/`GH_APP_PRIVATE_KEY`), `continue-on-error: true` App token minting via `actions/create-github-app-token@v2` (`owner: DecapodLabs`, `repositories: memoria,decapod`), and a stdlib Python emitter executing after `Publish to crates.io` (or on `workflow_dispatch`) that resolves strict semver release metadata and POSTs `upstream-release-published` dispatches to `DecapodLabs/memoria` and `DecapodLabs/decapod` without interpolating `${{ inputs.* }}` or `${{ github.event.* }}` into shell strings and without ever failing the release job if cross-repo permissions are absent.
@@ -390,7 +396,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6`
+- Repository signal fingerprint: `566ac72e6092397ffa5f7ade770dc63dddea2891faefe8505f00723c6c08c637`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,5 +1,14 @@
 # Interfaces
 
+## Release-only PR workflow step contract (`code_01mars81vajw6v6x`)
+
+- **Preserved `dactyl-db 0.30.0` Rust API (`src/lib.rs`, `Cargo.toml`)**: Zero public Rust API changes and zero dependency changes.
+- **Updated `.github/workflows/decapod-validate.yml` interface**:
+  - Step `id: release_pr` emits `outputs.release_only` (`"true"` | `"false"`) strictly from the immutable `CHANGE_BASE..CHANGE_HEAD` diff (`old_mode` `:100644` for `M` or `:000000` for `A`, `new_mode` `100644`, paths strictly in `{Cargo.toml, Cargo.lock, CHANGELOG.md, .release-please-manifest.json}`, branch prefix `release-please--*`/`release-plz-*` or `release` label).
+  - Step `Verify governance and entrypoints untouched (verified release-only PR)` (`if: steps.release_pr.outputs.release_only == 'true'`) enforces `git diff --exit-code "${CHANGE_BASE}" "${CHANGE_HEAD}" -- .decapod AGENTS.md CLAUDE.md GEMINI.md CODEX.md`.
+  - Steps `Prepare the reviewed Rust proof environment and dependency caches`, `Decapod Validate`, and `Ensure no spec or entrypoint drift` gate on `steps.release_pr.outputs.release_only != 'true'`; `Decapod Validate` always sets `CHANGE_EVENT: ${{ github.event_name }}` and `DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES: ${{ github.event_name == 'push' && '1' || '' }}` (with `DECAPOD_VALIDATE_REQUIRE_CHANGE_CONTEXT=1` on `pull_request`).
+  - Verified by `tools/release/test_release_workflows.py` (YAML validity, zero event-spoof check, injection hygiene, positive/negative classifier tests, and positive/negative governance-boundary step execution).
+
 ## Local SQLite monotonic custody-generation fencing on action receipts (issue #208)
 
 - **Preserved `dactyl-db` public Rust API (`src/action_receipt.rs`, `src/adapter/sqlite/receipts.rs`)**: Zero breaking API changes and zero new dependencies. `Connection::append_action_receipt` on local SQLite now enforces monotonic stream-level `expected_custody_generation` fencing inside its `BEGIN IMMEDIATE` transaction after idempotency lookup (`lookup_by_idempotency_key`), achieving parity with Cloud HTTP `409 custody_conflict` semantics:
@@ -493,7 +502,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6`
+- Repository signal fingerprint: `566ac72e6092397ffa5f7ade770dc63dddea2891faefe8505f00723c6c08c637`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
