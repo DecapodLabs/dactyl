@@ -207,6 +207,11 @@
         "tests/release_configuration.rs",
         "tools/release/test_release_workflows.py"
       ]
+    },
+    {
+      "id": "dactyl-cascade-dual-root-fix",
+      "summary": "Keep decapod-validate.yml assertions in Python workflow tests so dual-root base-workflow overlay passes rust-contract",
+      "input_digest": "sha256:661d93f6b57ad6a9c0c113293cca9b392b74db23c0d6bbe4cf6b39fae8a56870"
     }
   ],
   "intents": {

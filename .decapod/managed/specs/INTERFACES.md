@@ -10,7 +10,7 @@
 - **Release-only PR classification contract (`.github/workflows/decapod-validate.yml`)**:
   - `steps.classify.outputs.release_only == 'true'` iff `github.event_name == 'pull_request'`, branch starts with `release-please--` or `release-plz-` (or PR carries label `release`), and every changed path in `CHANGE_BASE..CHANGE_HEAD` is a regular `100644` `M`/`A` file in `{Cargo.toml, Cargo.lock, CHANGELOG.md, .release-please-manifest.json}`.
   - Normal PRs pass `CHANGE_EVENT=pull_request`, `CHANGE_BASE`, `CHANGE_HEAD`, `DECAPOD_VALIDATE_REQUIRE_CHANGE_CONTEXT=1`, and empty `DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES`, and enforce `Ensure no spec or entrypoint drift`.
-  - Verified by `tools/release/test_release_workflows.py` and `tests/release_configuration.rs::{release_workflow_emits_non_blocking_cross_repo_cascade, decapod_validate_workflow_classifies_release_only_prs_from_immutable_diff}`.
+  - Verified by `tools/release/test_release_workflows.py` (YAML validity, injection safety, immutable diff classifier positive/negative controls, and cascade dispatch contract) alongside `tests/release_configuration.rs::release_workflow_emits_non_blocking_cross_repo_cascade`.
 
 ## Public README front door and cryptographic qualification test coverage (`docs_01mapq08kqffmty8`)
 
@@ -485,7 +485,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `1bc1c7a92fa95547fd952d992fd2fa7be67a61f02208f1a0949917a47e2e2a0d`
+- Repository signal fingerprint: `3ba181dae9cee3604ecc48ee1259dc40e7aa93f43479f16b5aa939bfe294f21a`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

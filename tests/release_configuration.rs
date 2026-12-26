@@ -3,7 +3,6 @@ const DATABASE_MANIFEST: &str = include_str!("../Cargo.toml");
 const DATABASE_LOCK: &str = include_str!("../Cargo.lock");
 const CHANGELOG: &str = include_str!("../CHANGELOG.md");
 const RELEASE_WORKFLOW: &str = include_str!("../.github/workflows/release.yml");
-const DECAPOD_VALIDATE_WORKFLOW: &str = include_str!("../.github/workflows/decapod-validate.yml");
 const DECAPOD_CONFIG: &str = include_str!("../.decapod/config.toml");
 const PROOF_CONTAINERFILE: &str = include_str!("../tools/proof/Containerfile");
 const QUALIFY_RELEASE_TOOL: &str = include_str!("../tools/release/qualify_release_candidate.py");
@@ -292,26 +291,6 @@ fn release_workflow_emits_non_blocking_cross_repo_cascade() {
         assert!(
             RELEASE_WORKFLOW.contains(required),
             "release.yml missing cascade contract token: {required}"
-        );
-    }
-}
-
-#[test]
-fn decapod_validate_workflow_classifies_release_only_prs_from_immutable_diff() {
-    for required in [
-        "Classify release-only PR diff",
-        "CHANGE_BASE",
-        "CHANGE_HEAD",
-        "CHANGE_EVENT",
-        "DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES",
-        "DECAPOD_VALIDATE_REQUIRE_CHANGE_CONTEXT=1",
-        "release-please--*|release-plz-*",
-        "Cargo.toml|Cargo.lock|CHANGELOG.md|.release-please-manifest.json",
-        "steps.classify.outputs.release_only != 'true'",
-    ] {
-        assert!(
-            DECAPOD_VALIDATE_WORKFLOW.contains(required),
-            "decapod-validate.yml missing release-only classification contract token: {required}"
         );
     }
 }
