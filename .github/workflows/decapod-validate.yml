@@ -14,7 +14,7 @@ jobs:
         with:
           fetch-depth: 0
       - name: Classify release-only PR diff
-        id: classify
+        id: release_pr
         env:
           EVENT_NAME: ${{ github.event_name }}
           HEAD_REF: ${{ github.head_ref }}
@@ -49,9 +49,12 @@ jobs:
                   [ -z "$line" ] && continue
                   meta="${line%%	*}"
                   path="${line#*	}"
+                  old_mode="$(printf '%s\n' "$meta" | awk '{print $1}')"
                   new_mode="$(printf '%s\n' "$meta" | awk '{print $2}')"
                   status="$(printf '%s\n' "$meta" | awk '{print $5}')"
-                  if [ "$new_mode" != "100644" ] || { [ "$status" != "M" ] && [ "$status" != "A" ]; }; then
+                  if [ "$new_mode" != "100644" ] \
+                    || ! { { [ "$status" = "M" ] && [ "$old_mode" = ":100644" ]; } \
+                      || { [ "$status" = "A" ] && [ "$old_mode" = ":000000" ]; }; }; then
                     all_allowed="false"
                     break
                   fi
@@ -71,36 +74,36 @@ jobs:
             fi
           fi
 
-          if [ "$release_only" = "true" ] || [ "$EVENT_NAME" = "push" ]; then
-            echo "release_only=${release_only}" >> "$GITHUB_OUTPUT"
-            echo "change_event=push" >> "$GITHUB_OUTPUT"
-            echo "skip_fingerprint_gates=1" >> "$GITHUB_OUTPUT"
-          else
-            echo "release_only=false" >> "$GITHUB_OUTPUT"
-            echo "change_event=${EVENT_NAME}" >> "$GITHUB_OUTPUT"
-            echo "skip_fingerprint_gates=" >> "$GITHUB_OUTPUT"
-          fi
+          echo "release_only=${release_only}" >> "$GITHUB_OUTPUT"
           echo "Classified diff: event=${EVENT_NAME} head_ref=${HEAD_REF} release_only=${release_only}"
-      - name: Prepare the reviewed Rust proof environment and dependency caches
-        run: docker build --build-arg PROOF_UID="$(id -u)" --build-arg PROOF_GID="$(id -g)" -t dactyl-proof -f tools/proof/Containerfile .
-      - name: Decapod Validate
+      - name: Verify governance and entrypoints untouched (verified release-only PR)
+        if: steps.release_pr.outputs.release_only == 'true'
         env:
-          EVENT_NAME: ${{ github.event_name }}
-          RELEASE_ONLY: ${{ steps.classify.outputs.release_only }}
-          CHANGE_EVENT: ${{ steps.classify.outputs.change_event }}
           CHANGE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
           CHANGE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
-          DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES: ${{ steps.classify.outputs.skip_fingerprint_gates }}
+        run: |
+          set -euo pipefail
+          if ! git diff --exit-code "${CHANGE_BASE}" "${CHANGE_HEAD}" -- .decapod AGENTS.md CLAUDE.md GEMINI.md CODEX.md; then
+            echo "::error::Verified release-only PR unexpectedly modified .decapod/ or root agent entrypoints."
+            exit 1
+          fi
+          echo "::notice::Verified release-only PR diff (${CHANGE_BASE}..${CHANGE_HEAD}); confirmed .decapod/ and root agent entrypoints (AGENTS.md, CLAUDE.md, GEMINI.md, CODEX.md) are untouched."
+      - name: Prepare the reviewed Rust proof environment and dependency caches
+        if: steps.release_pr.outputs.release_only != 'true'
+        run: docker build --build-arg PROOF_UID="$(id -u)" --build-arg PROOF_GID="$(id -g)" -t dactyl-proof -f tools/proof/Containerfile .
+      - name: Decapod Validate
+        if: steps.release_pr.outputs.release_only != 'true'
+        env:
+          # Bind validation to the immutable provider range. Never substitute
+          # branch names, HEAD^, or a PR merge checkout for the event's head.
+          CHANGE_EVENT: ${{ github.event_name }}
+          CHANGE_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+          CHANGE_HEAD: ${{ github.event.pull_request.head.sha || github.sha }}
+          DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES: ${{ github.event_name == 'push' && '1' || '' }}
         run: |
           set -euo pipefail
           extra_env=()
-          if [ "$RELEASE_ONLY" = "true" ]; then
-            # Verified metadata-only release PR ({Cargo.toml, Cargo.lock, CHANGELOG.md, .release-please-manifest.json}):
-            # bind the immutable PR head onto local main with CHANGE_EVENT=push semantics + fingerprint skip
-            # so release-please PRs validate cleanly while Rust Contract still tests the exact crate changes.
-            echo "::notice::Verified release-only PR diff (${CHANGE_BASE}..${CHANGE_HEAD}); validating under CHANGE_EVENT=push with DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES=1."
-            git checkout --quiet -B main "${CHANGE_HEAD}"
-          elif [ "$EVENT_NAME" = "pull_request" ]; then
+          if [ "$CHANGE_EVENT" = "pull_request" ]; then
             extra_env+=(
               -e CHANGE_EVENT
               -e CHANGE_BASE
@@ -117,7 +120,7 @@ jobs:
             dactyl-proof decapod validate --refresh-specs
       - name: Ensure no spec or entrypoint drift
         # Verified release-only PRs bump crate metadata without living-spec/pin rewrites; normal PRs enforce strict zero-drift.
-        if: github.event_name == 'pull_request' && steps.classify.outputs.release_only != 'true'
+        if: github.event_name == 'pull_request' && steps.release_pr.outputs.release_only != 'true'
         # validate rewrites generated_at every run; that is not semantic drift.
         # Normalize it to HEAD before the exit-code check so only real content,
         # entrypoint, Dockerfile, or manifest hash drift fails CI.

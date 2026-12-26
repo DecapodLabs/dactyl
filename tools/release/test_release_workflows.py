@@ -30,16 +30,17 @@ def _run_git(repo: Path, *args: str) -> str:
     return proc.stdout.strip()
 
 
-def _extract_classify_script(workflow_text: str) -> str:
-    """Extract the shell script inside the 'Classify release-only PR diff' step."""
+def _extract_step_script(workflow_text: str, step_name: str) -> str:
+    """Extract the shell script inside a named workflow step."""
     lines = workflow_text.splitlines()
     in_step = False
     in_run = False
     run_indent = 0
     script_lines: List[str] = []
+    step_re = re.compile(rf"^\s*-\s+name:\s+{re.escape(step_name)}\s*$")
 
     for line in lines:
-        if re.match(r"^\s*-\s+name:\s+Classify release-only PR diff\s*$", line):
+        if step_re.match(line):
             in_step = True
             continue
         if not in_step:
@@ -58,8 +59,13 @@ def _extract_classify_script(workflow_text: str) -> str:
             break
         script_lines.append(line[run_indent:])
 
-    assert script_lines, "Could not locate Classify release-only PR diff run block"
+    assert script_lines, f"Could not locate {step_name!r} run block"
     return "\n".join(script_lines) + "\n"
+
+
+def _extract_classify_script(workflow_text: str) -> str:
+    """Extract the shell script inside the 'Classify release-only PR diff' step."""
+    return _extract_step_script(workflow_text, "Classify release-only PR diff")
 
 
 def _run_classify_step(
@@ -185,16 +191,32 @@ class TestDactylWorkflows(unittest.TestCase):
         text = DECAPOD_VALIDATE_YML.read_text(encoding="utf-8")
         for needle in [
             "Classify release-only PR diff",
+            "id: release_pr",
             "CHANGE_BASE",
             "CHANGE_HEAD",
-            "CHANGE_EVENT",
-            "DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES",
+            "CHANGE_EVENT: ${{ github.event_name }}",
+            "DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES: ${{ github.event_name == 'push' && '1' || '' }}",
             "DECAPOD_VALIDATE_REQUIRE_CHANGE_CONTEXT=1",
             "release-please--*|release-plz-*",
             "Cargo.toml|Cargo.lock|CHANGELOG.md|.release-please-manifest.json",
-            "steps.classify.outputs.release_only != 'true'",
+            "if: steps.release_pr.outputs.release_only == 'true'",
+            "if: steps.release_pr.outputs.release_only != 'true'",
+            "if: github.event_name == 'pull_request' && steps.release_pr.outputs.release_only != 'true'",
+            "Verify governance and entrypoints untouched (verified release-only PR)",
+            "git diff --exit-code \"${CHANGE_BASE}\" \"${CHANGE_HEAD}\" -- .decapod AGENTS.md CLAUDE.md GEMINI.md CODEX.md",
         ]:
             self.assertIn(needle, text, msg=f"decapod-validate.yml missing token: {needle!r}")
+
+        for forbidden in [
+            "change_event=push",
+            "skip_fingerprint_gates=1",
+            "git checkout --quiet -B main",
+        ]:
+            self.assertNotIn(
+                forbidden,
+                text,
+                msg=f"decapod-validate.yml must not spoof event or rewrite branch: {forbidden!r}",
+            )
 
         for line in text.splitlines():
             stripped = line.strip()
@@ -206,10 +228,22 @@ class TestDactylWorkflows(unittest.TestCase):
                 )
 
         script = _extract_classify_script(text)
+        boundary_script = _extract_step_script(
+            text,
+            "Verify governance and entrypoints untouched (verified release-only PR)",
+        )
 
         # 1. Positive: release-please-- branch touching only allowed release files.
         tmp, repo, base_sha = _init_temp_repo()
         with tmp:
+            (repo / ".decapod").mkdir()
+            (repo / ".decapod" / "config.toml").write_text('schema_version = "1.0.0"\n', encoding="utf-8")
+            for ep in ("AGENTS.md", "CLAUDE.md", "GEMINI.md", "CODEX.md"):
+                (repo / ep).write_text(f"# {ep}\n", encoding="utf-8")
+            _run_git(repo, "add", ".")
+            _run_git(repo, "commit", "-m", "add governance and entrypoints")
+            base_sha = _run_git(repo, "rev-parse", "HEAD")
+
             (repo / "Cargo.toml").write_text('[package]\nname = "dactyl-db"\nversion = "0.31.0"\n', encoding="utf-8")
             (repo / "Cargo.lock").write_text('version = 3\n[[package]]\nname = "dactyl-db"\nversion = "0.31.0"\n', encoding="utf-8")
             (repo / "CHANGELOG.md").write_text("# Changelog\n\n## 0.31.0\n\n## 0.30.0\n", encoding="utf-8")
@@ -227,9 +261,23 @@ class TestDactylWorkflows(unittest.TestCase):
                 change_base=base_sha,
                 change_head=rel_head,
             )
-            self.assertEqual(out_rp["release_only"], "true")
-            self.assertEqual(out_rp["change_event"], "push")
-            self.assertEqual(out_rp["skip_fingerprint_gates"], "1")
+            self.assertEqual(out_rp, {"release_only": "true"})
+
+            # Governance-untouched boundary step succeeds for verified release-only diff.
+            env_clean = dict(os.environ, CHANGE_BASE=base_sha, CHANGE_HEAD=rel_head)
+            proc_clean = subprocess.run(
+                ["bash", "-c", boundary_script],
+                cwd=str(repo),
+                env=env_clean,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertEqual(
+                proc_clean.returncode,
+                0,
+                msg=f"Governance-untouched check failed on clean release diff: {proc_clean.stdout} {proc_clean.stderr}",
+            )
 
             # release-plz-* prefix also admitted for metadata-only diff.
             out_plz = _run_classify_step(
@@ -241,7 +289,7 @@ class TestDactylWorkflows(unittest.TestCase):
                 change_base=base_sha,
                 change_head=rel_head,
             )
-            self.assertEqual(out_plz["release_only"], "true")
+            self.assertEqual(out_plz, {"release_only": "true"})
 
             # release label also admitted for metadata-only diff.
             out_lbl = _run_classify_step(
@@ -253,7 +301,7 @@ class TestDactylWorkflows(unittest.TestCase):
                 change_base=base_sha,
                 change_head=rel_head,
             )
-            self.assertEqual(out_lbl["release_only"], "true")
+            self.assertEqual(out_lbl, {"release_only": "true"})
 
             # Negative: normal feature branch touching only Cargo.toml is NOT release-only.
             out_normal = _run_classify_step(
@@ -265,9 +313,7 @@ class TestDactylWorkflows(unittest.TestCase):
                 change_base=base_sha,
                 change_head=rel_head,
             )
-            self.assertEqual(out_normal["release_only"], "false")
-            self.assertEqual(out_normal["change_event"], "pull_request")
-            self.assertEqual(out_normal["skip_fingerprint_gates"], "")
+            self.assertEqual(out_normal, {"release_only": "false"})
 
             # Negative: release-please-- branch sneaking in src/lib.rs is rejected.
             (repo / "src" / "lib.rs").write_text("pub fn ok() -> bool { false }\n", encoding="utf-8")
@@ -284,9 +330,24 @@ class TestDactylWorkflows(unittest.TestCase):
                 change_base=base_sha,
                 change_head=mixed_head,
             )
-            self.assertEqual(out_mixed["release_only"], "false")
-            self.assertEqual(out_mixed["change_event"], "pull_request")
-            self.assertEqual(out_mixed["skip_fingerprint_gates"], "")
+            self.assertEqual(out_mixed, {"release_only": "false"})
+
+            # Negative: deleting CHANGELOG.md fails closed.
+            _run_git(repo, "checkout", "--quiet", rel_head)
+            (repo / "CHANGELOG.md").unlink()
+            _run_git(repo, "add", "-A")
+            _run_git(repo, "commit", "-m", "delete changelog")
+            del_head = _run_git(repo, "rev-parse", "HEAD")
+            out_del = _run_classify_step(
+                repo,
+                script,
+                event_name="pull_request",
+                head_ref="release-please--branches--main",
+                has_release_label=True,
+                change_base=base_sha,
+                change_head=del_head,
+            )
+            self.assertEqual(out_del, {"release_only": "false"})
 
             # Negative: executable mode bit on Cargo.toml fails closed.
             _run_git(repo, "checkout", "--quiet", rel_head)
@@ -303,9 +364,42 @@ class TestDactylWorkflows(unittest.TestCase):
                 change_base=base_sha,
                 change_head=exec_head,
             )
-            self.assertEqual(out_exec["release_only"], "false")
+            self.assertEqual(out_exec, {"release_only": "false"})
 
-            # Push event retains push + skip_fingerprint_gates=1 with release_only=false.
+            # Negative: governance-untouched boundary step fails closed if AGENTS.md or .decapod/ changes.
+            _run_git(repo, "checkout", "--quiet", rel_head)
+            (repo / "AGENTS.md").write_text("# modified\n", encoding="utf-8")
+            _run_git(repo, "add", "AGENTS.md")
+            _run_git(repo, "commit", "-m", "modify entrypoint")
+            ep_head = _run_git(repo, "rev-parse", "HEAD")
+            env_ep = dict(os.environ, CHANGE_BASE=base_sha, CHANGE_HEAD=ep_head)
+            proc_ep = subprocess.run(
+                ["bash", "-c", boundary_script],
+                cwd=str(repo),
+                env=env_ep,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc_ep.returncode, 0, "Boundary step must fail when AGENTS.md changes")
+
+            _run_git(repo, "checkout", "--quiet", rel_head)
+            (repo / ".decapod" / "config.toml").write_text('schema_version = "2.0.0"\n', encoding="utf-8")
+            _run_git(repo, "add", ".decapod/config.toml")
+            _run_git(repo, "commit", "-m", "modify decapod config")
+            dec_head = _run_git(repo, "rev-parse", "HEAD")
+            env_dec = dict(os.environ, CHANGE_BASE=base_sha, CHANGE_HEAD=dec_head)
+            proc_dec = subprocess.run(
+                ["bash", "-c", boundary_script],
+                cwd=str(repo),
+                env=env_dec,
+                capture_output=True,
+                text=True,
+                check=False,
+            )
+            self.assertNotEqual(proc_dec.returncode, 0, "Boundary step must fail when .decapod/ changes")
+
+            # Push event always emits release_only=false.
             out_push = _run_classify_step(
                 repo,
                 script,
@@ -315,9 +409,7 @@ class TestDactylWorkflows(unittest.TestCase):
                 change_base=base_sha,
                 change_head=mixed_head,
             )
-            self.assertEqual(out_push["release_only"], "false")
-            self.assertEqual(out_push["change_event"], "push")
-            self.assertEqual(out_push["skip_fingerprint_gates"], "1")
+            self.assertEqual(out_push, {"release_only": "false"})
 
 
 if __name__ == "__main__":

@@ -1,5 +1,10 @@
 # Operations
 
+## Release-only PR CI operations without `CHANGE_EVENT` spoofing (`code_01mars81vajw6v6x`)
+
+- **Metadata-only `release-please` PR path (`.github/workflows/decapod-validate.yml`)**: When `release_pr` proves that a `release-please--*` / `release-plz-*` (or `release`-labeled) PR touches solely regular `100644` files in `{Cargo.toml, Cargo.lock, CHANGELOG.md, .release-please-manifest.json}`, `Decapod Validate` skips the containerized `decapod validate --refresh-specs` and spec-drift steps (avoiding both `SPEC_REVIEW_DISPOSITION_MISMATCH` and `CI_CHANGE_CONTEXT_INVALID`) and executes `Verify governance and entrypoints untouched (verified release-only PR)` against `.decapod`, `AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, and `CODEX.md`, while `.github/workflows/rust-contract.yml` continues testing all feature combinations, clippy, fmt, and `cargo audit` on the PR.
+- **Normal PR and `push` to `main` operations**: Every ordinary PR (and any release-labeled PR that touches any disallowed path or changes file mode) evaluates `release_only=false` and executes the full containerized `decapod validate --refresh-specs` with truthful `CHANGE_EVENT: ${{ github.event_name }}`, `DECAPOD_VALIDATE_REQUIRE_CHANGE_CONTEXT=1`, empty `DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES`, and `Ensure no spec or entrypoint drift`. Mainline `push` runs execute full `decapod validate --refresh-specs` with `CHANGE_EVENT: push` and `DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES: 1`.
+
 ## Cross-repo release cascade emission and release-only PR CI operations (`cicd_01maqagthrk9s10n`)
 
 - **Post-publish cascade dispatch (`.github/workflows/release.yml`)**: Following `cargo publish`, `Release (Publish)` automatically notifies `DecapodLabs/memoria` and `DecapodLabs/decapod` via `repository_dispatch` (`upstream-release-published`, `decapodlabs.release_cascade.v1`). Operators may re-emit a cascade manually through `workflow_dispatch` (with optional `tag` input). If cross-repo GitHub App credentials (`CASCADE_APP_ID`/`CASCADE_APP_PRIVATE_KEY` or `GH_APP_ID`/`GH_APP_PRIVATE_KEY`) lack installation on a target repository, the workflow records `skipped_unconfigured` / `::notice::` in the job summary without failing crate publication, and downstream scheduled reconciliation workflows still converge independently from crates.io and GitHub Releases.
@@ -274,7 +279,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6`
+- Repository signal fingerprint: `566ac72e6092397ffa5f7ade770dc63dddea2891faefe8505f00723c6c08c637`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

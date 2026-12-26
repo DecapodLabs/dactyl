@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "3629a3f75b066fca26b92a799fc91f8e7e9cb2a4",
+    "accepted_commit": "abcf528194884f1259647e1da27800ef792797d4",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -85,6 +85,15 @@
           "tests/http_pool_async.rs"
         ],
         "statement": "Dactyl #134 and #140 add runtime-aware Tokio-safe SharedHttpClient pooling and ResourceBudget concurrency/idle bounds across Neon, Supabase, and CloudConnector plus versioned, origin/auth/scope-bound per-operation EffectProvenance, no post-send mutation auto-retry, separate idempotent readback reconciliation, and IdempotencyConflict detection; offline host all-8-feature suite, clippy, fmt, package, and MSRV 1.85.0 non-recovery/consumer checks pass while 14 Podman recovery::tests hit Fedora CoreOS SELinux /tmp xattrs and live external backends remain unavailable",
+        "status": "open"
+      },
+      "claim:dactyl-sqlite-custody-fencing-208": {
+        "falsifier": "Fails if tests/action_receipt_transport_163.rs::sqlite_monotonic_custody_generation_fencing_rejects_stale_and_concurrent_workers_208 or tools/proof/check.py fails.",
+        "proof_refs": [
+          "src/adapter/sqlite/receipts.rs",
+          "tests/action_receipt_transport_163.rs"
+        ],
+        "statement": "SQLite append_action_receipt rejects stale expected_custody_generation (< max observed for stream_id) or None on an already-fenced stream with AdapterErrorKind::Conflict / custody_conflict / RolledBack / InspectAndDecide even on fresh action_nonce values, while preserving DuplicateIdempotent replays of already-committed keys.",
         "status": "open"
       },
       "claim:dactyl-wave2-gateway-nonce-overage-selector": {
@@ -174,40 +183,33 @@
     }
   },
   "change": {
-    "id": "change_01MAR8N5V6RM5YZMXD8V3DNDEG",
-    "base_commit": "3629a3f75b066fca26b92a799fc91f8e7e9cb2a4",
+    "id": "change_01MARS8RNC5FPM138DCK4C4YRA",
+    "base_commit": "abcf528194884f1259647e1da27800ef792797d4",
     "target_base": "origin/main"
   },
   "claims": {
-    "dactyl-sqlite-custody-fencing-208": {
-      "statement": "SQLite append_action_receipt rejects stale expected_custody_generation (< max observed for stream_id) or None on an already-fenced stream with AdapterErrorKind::Conflict / custody_conflict / RolledBack / InspectAndDecide even on fresh action_nonce values, while preserving DuplicateIdempotent replays of already-committed keys.",
-      "falsifier": "Fails if tests/action_receipt_transport_163.rs::sqlite_monotonic_custody_generation_fencing_rejects_stale_and_concurrent_workers_208 or tools/proof/check.py fails.",
-      "status": "open",
+    "claim:dactyl-release-only-validate-no-spoof": {
+      "statement": "Align .github/workflows/decapod-validate.yml to preserve immutable CHANGE_BASE..CHANGE_HEAD release_only classification without CHANGE_EVENT=push spoofing, gating decapod validate and drift checks on release_only != true while verifying .decapod/ and root entrypoints untouched on release_only == true.",
+      "falsifier": "Any YAML parse error, presence of CHANGE_EVENT=push spoofing on pull_request, classifier false-positive on disallowed paths/modes, boundary-step false-negative when .decapod/ or root entrypoints change, or failure in tools/release/test_release_workflows.py or containerized decapod validate.",
+      "status": "supported",
       "proof_refs": [
-        "src/adapter/sqlite/receipts.rs",
-        "tests/action_receipt_transport_163.rs"
+        ".github/workflows/decapod-validate.yml",
+        "tools/release/test_release_workflows.py"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "cp-dactyl-custody-208-v1",
-      "summary": "Implement monotonic expected_custody_generation fencing in SQLite append_action_receipt with negative/concurrency test and living spec updates (#208)",
-      "input_digest": "sha256:ee356448e859aa0ff99f9d4d5c169a6d84fcf4b4a8c20ff4049e2bfa7daec185"
-    },
-    {
-      "id": "cp-dactyl-custody-208-v2",
-      "summary": "Align v0.203.2 release entrypoints, rustfmt, and living spec reviews inside Dactyl proof container (#208)",
-      "input_digest": "sha256:88fe1f2195e07afd8a1fa399e744c4d99fb904d29907e941d88516071010100a"
-    },
-    {
-      "id": "cp-dactyl-custody-208-v3",
-      "summary": "Fix serde_json::Value decoding in max_observed_custody_generation; verified sqlite, all-features, clippy, and MSRV 1.85 (#208)",
-      "input_digest": "sha256:c72b4c73a672d65ce61685e5c7c355819174573997a0b9efe39de78cafc76eb0"
+      "id": "cp-1-release-only-validate",
+      "summary": "Align decapod-validate.yml release-only PR handling without CHANGE_EVENT spoof, update workflow tests, reconcile reviewed_sources_digest, and update living specs",
+      "input_digest": "sha256:0712a7b0f04a1e1e64a802a95fabda998d8de9441e640be57364046f3c6ac069",
+      "proof_refs": [
+        "tools/release/test_release_workflows.py"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAR8N5V6RM5YZMXD8V3DNDEG": {
+    "intent:change_01MARS8RNC5FPM138DCK4C4YRA": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -217,14 +219,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAR8N5V6RM5YZMXD8V3DNDEG",
+      "id": "intent:change_01MARS8RNC5FPM138DCK4C4YRA",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Enforce monotonic expected_custody_generation fencing on SQLite action receipt appends (#208)",
-      "refined_intent": "Enforce monotonic expected_custody_generation fencing on SQLite action receipt appends (#208)",
+      "raw_intent": "Align decapod-validate.yml release-only PR handling without CHANGE_EVENT spoof",
+      "refined_intent": "Align decapod-validate.yml release-only PR handling without CHANGE_EVENT spoof",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -237,99 +239,163 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Enforce stream-level monotonic expected_custody_generation fencing inside SQLite BEGIN IMMEDIATE append_action_receipt so stale or unfenced workers fail closed with Conflict/custody_conflict matching Cloud HTTP parity while preserving exact idempotent replays.",
+      "intent": "Align decapod-validate.yml release-only PR handling without CHANGE_EVENT spoof",
       "phases": [],
       "proof_hooks": [
-        "tests/action_receipt_transport_163.rs"
+        "decapod validate"
       ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Preserves SQLite receipt adapter architecture.",
-          "reviewed_code_fingerprint": "587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6",
-          "reviewed_diff_fingerprint": "095df8a4b723b98047601c3c5662109ce3a052b9edc050ceca22b31233c1eb8c",
-          "spec_material_hash": "28827927cf7464a4cbe321143c7296ca0e5cd717156465485960340a873d8bde"
+          "reason": "Documented removal of CHANGE_EVENT=push spoofing, mutual-exclusion release_pr step gating, and dual-root Pass-1 test boundary for decapod-validate.yml.",
+          "reviewed_code_fingerprint": "566ac72e6092397ffa5f7ade770dc63dddea2891faefe8505f00723c6c08c637",
+          "reviewed_diff_fingerprint": "90cd2362ee44adbb61f32a2416a05bbde2ea59c28052aa0105dd5d228171b68a",
+          "spec_material_hash": "830b820d812185c341e0b1236ad1bfae6f85fc45c533f4b3ff070ebe0bf6d168"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Re-bind INTERFACES.md after serde_json::Value row decode fix in max_observed_custody_generation (#208).",
-          "reviewed_code_fingerprint": "587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6",
-          "reviewed_diff_fingerprint": "095df8a4b723b98047601c3c5662109ce3a052b9edc050ceca22b31233c1eb8c",
-          "spec_material_hash": "5f7198592bd010d337c39149b4cdd4db1e81dd330b0bbbcbd27ed0e32d5ba2b7"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "No changes to operational tooling or proof profiles.",
-          "reviewed_code_fingerprint": "587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6",
-          "reviewed_diff_fingerprint": "095df8a4b723b98047601c3c5662109ce3a052b9edc050ceca22b31233c1eb8c",
-          "spec_material_hash": "0a1455520c4ab25f22ca4152d8510e7f7529f6ecaf117536d9803b0e5db9686f"
+          "reason": "Documented updated release_pr workflow step outputs, truthful CHANGE_EVENT binding, governance-untouched boundary step contract, and workflow test coverage.",
+          "reviewed_code_fingerprint": "566ac72e6092397ffa5f7ade770dc63dddea2891faefe8505f00723c6c08c637",
+          "reviewed_diff_fingerprint": "90cd2362ee44adbb61f32a2416a05bbde2ea59c28052aa0105dd5d228171b68a",
+          "spec_material_hash": "824ef8a4526eaa5d5b8e89bedbad7fbd55b159cdd823c7a0d3e1ad9292a3b889"
         },
         {
           "disposition": "updated",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documented release-only PR CI operations without CHANGE_EVENT spoofing and preserved normal-PR/push validation paths.",
+          "reviewed_code_fingerprint": "566ac72e6092397ffa5f7ade770dc63dddea2891faefe8505f00723c6c08c637",
+          "reviewed_diff_fingerprint": "90cd2362ee44adbb61f32a2416a05bbde2ea59c28052aa0105dd5d228171b68a",
+          "spec_material_hash": "8d583fb5579ccf306c8fa072bfb3b86b30c4842f23bc7b97e6d498a1f13c6242"
+        },
+        {
+          "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Re-bind SECURITY.md after serde_json::Value row decode fix in max_observed_custody_generation (#208).",
-          "reviewed_code_fingerprint": "587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6",
-          "reviewed_diff_fingerprint": "095df8a4b723b98047601c3c5662109ce3a052b9edc050ceca22b31233c1eb8c",
+          "reason": "No security threat model, authentication, cryptographic, or trust-boundary regression; removing event spoofing and explicitly checking .decapod/ and root entrypoints untouched preserves fail-closed CI integrity.",
+          "reviewed_code_fingerprint": "566ac72e6092397ffa5f7ade770dc63dddea2891faefe8505f00723c6c08c637",
+          "reviewed_diff_fingerprint": "90cd2362ee44adbb61f32a2416a05bbde2ea59c28052aa0105dd5d228171b68a",
           "spec_material_hash": "8b073211e71e2dd5c931fcec3eb380fb333362d58cbc3b03e4d88c615b5c5d93"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Enforce monotonic expected_custody_generation fencing on SQLite action receipt appends (#208)",
+      "title": "Align decapod-validate.yml release-only PR handling without CHANGE_EVENT spoof",
       "todo_ids": [
-        "cicd_01mar8m0f63f14s5"
+        "code_01mars81vajw6v6x"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798265482Z"
+      "updated_at": "1798276026Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:136fca81cbe25b52fa803063c414d3d55ab46238a8645188bd911202c2b7ac0b",
-      "checks": [],
+      "artifact_hash": "sha256:7a2d12ceaa485ace4f15fc67c5341c54f56cda17f35720f0ab3725b4ff48dcc6",
+      "checks": [
+        {
+          "name": "release_workflows_unittest",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAR8N5V6RM5YZMXD8V3DNDEG",
+            "intent_id": "intent:change_01MARS8RNC5FPM138DCK4C4YRA",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAR8N5V6RM5YZMXD8V3DNDEG",
+            "intent_id": "intent:change_01MARS8RNC5FPM138DCK4C4YRA",
             "kind": "refined",
             "sequence": 3
+          },
+          {
+            "detail": "trajectory:branch_01MARS8RRGKMK10X47ZQ2BP4RD",
+            "event_id": "event:4",
+            "intent_id": "intent:change_01MARS8RNC5FPM138DCK4C4YRA",
+            "kind": "trajectory_step_recorded",
+            "sequence": 4
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 3,
+        "next_sequence": 4,
         "schema_version": "1.1.0",
-        "trajectories": {}
+        "trajectories": {
+          "branch_01MARS8RRGKMK10X47ZQ2BP4RD": {
+            "evidence_only": true,
+            "id": "branch_01MARS8RRGKMK10X47ZQ2BP4RD",
+            "intent_id": "intent:change_01MARS8RNC5FPM138DCK4C4YRA",
+            "steps": [
+              {
+                "action": "trajectory.record",
+                "command": "python3 -m unittest discover -s tools/release -p 'test_*.py' -v",
+                "custody_event_id": "event:4",
+                "observations": [
+                  ".github/workflows/decapod-validate.yml",
+                  ".github/workflows/rust-contract.yml",
+                  "tools/release/test_release_workflows.py",
+                  "tests/release_configuration.rs",
+                  ".decapod/config.toml",
+                  ".github/workflows/decapod-validate.yml",
+                  "tools/release/test_release_workflows.py",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md"
+                ],
+                "proof_refs": [
+                  "release_workflows_unittest"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 4,
+                "validation_findings": []
+              }
+            ]
+          }
+        }
       },
-      "declared_commands": [],
+      "declared_commands": [
+        "decapod rpc --op specs.refresh",
+        "python3 -m unittest discover -s tools/release -p 'test_*.py' -v"
+      ],
       "destination": "pull request",
       "evidence": [],
-      "inspected_files": [],
-      "intent_id": "intent:change_01MAR8N5V6RM5YZMXD8V3DNDEG",
-      "modified_files": [],
+      "inspected_files": [
+        ".decapod/config.toml",
+        ".github/workflows/decapod-validate.yml",
+        ".github/workflows/rust-contract.yml",
+        "tests/release_configuration.rs",
+        "tools/release/test_release_workflows.py"
+      ],
+      "intent_id": "intent:change_01MARS8RNC5FPM138DCK4C4YRA",
+      "modified_files": [
+        ".decapod/config.toml",
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".github/workflows/decapod-validate.yml",
+        "tools/release/test_release_workflows.py"
+      ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAR8N5YASDCG8GZ1Z6QY0T6C",
+      "run_id": "branch_01MARS8RRGKMK10X47ZQ2BP4RD",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01mar8m0f63f14s5",
+      "task_id": "code_01mars81vajw6v6x",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

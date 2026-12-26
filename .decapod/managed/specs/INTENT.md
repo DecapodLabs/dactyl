@@ -1,5 +1,11 @@
 # Intent
 
+## Release-only PR validation alignment without `CHANGE_EVENT=push` spoofing (`code_01mars81vajw6v6x`)
+
+- **Truthful provider event binding in `.github/workflows/decapod-validate.yml`**: Removes the `CHANGE_EVENT=push` spoof and local `git checkout -B main` rewrite introduced earlier for `release-please` PRs, matching the verified portfolio pattern (`amnion#59`, `darkmatter#179`, `pincher#69`, `memoria#246`) because `decapod validate` (`validate.rs`) unconditionally rejects `CHANGE_EVENT=push` on a GitHub Actions `pull_request` event (`CI_CHANGE_CONTEXT_INVALID: supplied event differs from the provider event`).
+- **Explicit release-only governance-boundary check vs. full normal-PR validation**: Preserves the fail-closed immutable `CHANGE_BASE..CHANGE_HEAD` `release_pr` classifier (`{Cargo.toml, Cargo.lock, CHANGELOG.md, .release-please-manifest.json}` regular `100644` `M`/`A` files only, gated on `release-please--*` / `release-plz-*` branch prefix or `release` label). Verified release-only PRs skip `Prepare the reviewed Rust proof environment`, `Decapod Validate`, and `Ensure no spec or entrypoint drift` (`if: steps.release_pr.outputs.release_only != 'true'`) and instead execute an explicit `if: steps.release_pr.outputs.release_only == 'true'` check confirming `.decapod/` and root agent entrypoints (`AGENTS.md`, `CLAUDE.md`, `GEMINI.md`, `CODEX.md`) are untouched relative to `CHANGE_BASE`. `Rust Contract` (`.github/workflows/rust-contract.yml`) continues running unconditionally on every PR, and every normal PR or `push` to `main`/`master` runs full `decapod validate --refresh-specs` with truthful `CHANGE_EVENT: ${{ github.event_name }}` and `DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES: ${{ github.event_name == 'push' && '1' || '' }}`.
+- **Workflow test & proof-profile reconciliation (`tools/release/test_release_workflows.py`, `.decapod/config.toml`)**: Updates `tools/release/test_release_workflows.py` to verify no `CHANGE_EVENT=push` spoof remains and exercises both the immutable classifier and the release-only `.decapod/` + root-entrypoint boundary check against positive and negative temporary Git repos, while reconciling `[proof.required_profile].reviewed_sources_digest` without touching Rust source or `[[proof.commands]]`.
+
 ## Cross-repo release cascade emission and immutable release-only PR validation (`cicd_01maqagthrk9s10n`)
 
 - **Post-publish cross-repo release cascade emitter (`.github/workflows/release.yml`)**: Extends `Release (Publish)` immediately after `Publish to crates.io` succeeds (when `steps.release.outputs.release_created == 'true'`, and also runnable manually via `workflow_dispatch`) to mint a scoped GitHub App token (`CASCADE_APP_*` -> `GH_APP_*`, `repositories: memoria,decapod`) and dispatch `repository_dispatch` (`event_type: "upstream-release-published"`) to `DecapodLabs/memoria` and `DecapodLabs/decapod` carrying `{ schema_version: "decapodlabs.release_cascade.v1", source_repo: "DecapodLabs/dactyl", package: "dactyl-db", tag, version, commit_sha }`. Missing credentials or cross-repo dispatch permission denials emit clean `::notice::` diagnostics and never fail crate publication.
@@ -351,7 +357,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6`
+- Repository signal fingerprint: `566ac72e6092397ffa5f7ade770dc63dddea2891faefe8505f00723c6c08c637`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
