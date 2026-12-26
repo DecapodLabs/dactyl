@@ -1,5 +1,10 @@
 # Security
 
+## Local SQLite monotonic custody-generation fencing against stale-worker appends (issue #208)
+
+- **Fail-closed stale-generation refusal inside `BEGIN IMMEDIATE` (`src/adapter/sqlite/receipts.rs`)**: Local SQLite `append_action_receipt` queries `MAX(expected_custody_generation)` for the target `stream_id` inside the write lock (`max_observed_custody_generation`), rejecting both negative/corrupt stored generations (`AdapterErrorKind::Corrupt` / `"outcome_integrity_failed"`) and any fresh-nonce append with `expected_custody_generation < max_observed` or `None` on an already-fenced stream (`AdapterErrorKind::Conflict` / `"custody_conflict"`, rolled back cleanly with zero rows mutated).
+- **Idempotency preservation without downgrade bypass (`tests/action_receipt_transport_163.rs`)**: Already-committed idempotency keys still return `DuplicateIdempotent` strictly when `request_digest` matches verbatim, while concurrent stale workers holding superseded custody generations are deterministically rejected with zero hash-chain pollution.
+
 ## Fail-closed cross-tenant readback, check-run integrity, and uncertainty boundaries
 
 - **Cross-tenant & tampered-payload readback prevention (`src/observation.rs`, `tests/evidence_integrity_audit.rs`)**: Enforces `organization_id`, `project_id`, `tree_sha`, and SHA-256 `payload`-vs-`content_digest` parity on every observation publish receipt and readback path, plus denominator consistency on `Latest` readbacks so partial or cross-tenant responses cannot pass as valid.
@@ -258,7 +263,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `3ba181dae9cee3604ecc48ee1259dc40e7aa93f43479f16b5aa939bfe294f21a`
+- Repository signal fingerprint: `587995ce63c507e730cc253b25853753ac2c86235d9f9efae7653888bf4d93f6`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
