@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "7b11e16c22185a8b58523ab76df6ec5690c30c9b",
+    "accepted_commit": "b5e490653ffe8fd5ad5ac81cf858d4f3a6d9307c",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -57,6 +57,14 @@
           "tools/proof/check.py"
         ],
         "statement": "Dactyl allowlists all 24 Propodus live billing, merchant-firewall, and obsolete_bootstrap_workspace error codes with exact AdapterErrorKind mappings matching Propodus origin/main HTTP statuses, and classifies AccountOperation::ResourceLimits as mutating so post-send transport loss yields outcome_unknown and MutationOutcome::Uncertain without auto-retry.",
+        "status": "open"
+      },
+      "claim:claim:dactyl-crypto-reference-vectors": {
+        "falsifier": "Any NIST FIPS 180-4 SHA-256 vector, RFC 4648 base64 vector, sha2 cross-check, exact-numeric v2 round-trip, or single-field tamper/mutation test fails or fails to compile under any feature subset in tools/proof/check.py.",
+        "proof_refs": [
+          "tests/crypto_reference_vectors.rs"
+        ],
+        "statement": "Dactyl pure-Rust SHA-256, RFC 4648 base64, action-receipt hash chains, exact-numeric v2 payloads, and supabase decapod_req v1 bindings conform to NIST FIPS 180-4 and RFC 4648 reference vectors and fail closed on single-field tampering across all Cargo feature subsets and Rust 1.85 MSRV.",
         "status": "open"
       },
       "claim:cloud-auth-purpose-transport": {
@@ -166,34 +174,53 @@
     }
   },
   "change": {
-    "id": "change_01MAPQ1WTGSFTQVQNEXNBYFK94",
-    "base_commit": "7b11e16c22185a8b58523ab76df6ec5690c30c9b",
+    "id": "change_01MAQAR5W4ZW0Q6MVS8341RV38",
+    "base_commit": "b5e490653ffe8fd5ad5ac81cf858d4f3a6d9307c",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:dactyl-crypto-reference-vectors": {
-      "statement": "Dactyl pure-Rust SHA-256, RFC 4648 base64, action-receipt hash chains, exact-numeric v2 payloads, and supabase decapod_req v1 bindings conform to NIST FIPS 180-4 and RFC 4648 reference vectors and fail closed on single-field tampering across all Cargo feature subsets and Rust 1.85 MSRV.",
-      "falsifier": "Any NIST FIPS 180-4 SHA-256 vector, RFC 4648 base64 vector, sha2 cross-check, exact-numeric v2 round-trip, or single-field tamper/mutation test fails or fails to compile under any feature subset in tools/proof/check.py.",
-      "status": "open",
+    "claim-dactyl-release-cascade": {
+      "statement": "release.yml emits non-blocking upstream-release-published repository_dispatch to DecapodLabs/memoria and DecapodLabs/decapod after Publish to crates.io (and on workflow_dispatch) using CASCADE_APP -> GH_APP scoped to memoria,decapod",
+      "falsifier": "test_release_workflow_cascade_contract_and_safety or release_workflow_emits_non_blocking_cross_repo_cascade fails",
+      "status": "supported",
       "proof_refs": [
-        "tests/crypto_reference_vectors.rs"
+        "tests/release_configuration.rs",
+        "tools/release/test_release_workflows.py"
+      ]
+    },
+    "claim-dactyl-release-only-pr": {
+      "statement": "decapod-validate.yml classifies release_only strictly from immutable CHANGE_BASE..CHANGE_HEAD regular-file diffs on release-please--/release-plz-/release-label PRs without weakening normal PR governance",
+      "falsifier": "test_decapod_validate_workflow_invariants_and_classifier fails or simulated release-please PR fails decapod validate",
+      "status": "supported",
+      "proof_refs": [
+        "tests/release_configuration.rs",
+        "tools/release/test_release_workflows.py"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk-dactyl-readme-crypto-vectors",
-      "summary": "Capability-first README front door, cryptographic reference-vector qualification tests, and v0.203.2 proof-container alignment",
-      "input_digest": "sha256:0734d01ccac7f568c4bec6ca1cb7a7236dba0db77e1590340dcd724903e46aa9"
+      "id": "cp-dactyl-release-cascade",
+      "summary": "Wire release cascade emitter in release.yml, immutable-diff release-only PR handling in decapod-validate.yml, workflow tests, reconciled proof digest, and living specs",
+      "input_digest": "sha256:a7b832b98a06e97b349dd851ed210e8b976063143198e1d8913ddab2f73843aa",
+      "proof_refs": [
+        "tests/release_configuration.rs",
+        "tools/release/test_release_workflows.py"
+      ]
     },
     {
-      "id": "chk-dactyl-v02032-projections",
-      "summary": "Refresh v0.203.2 entrypoints, memoria gitignore rules, and v0.30.0 reviewed_sources_digest",
-      "input_digest": "sha256:7d341459354430b3e643978f1df424771f37449b9a53d8c5bf76c6196419d5b4"
+      "id": "dactyl-cascade-dual-root-fix",
+      "summary": "Keep decapod-validate.yml assertions in Python workflow tests so dual-root base-workflow overlay passes rust-contract",
+      "input_digest": "sha256:661d93f6b57ad6a9c0c113293cca9b392b74db23c0d6bbe4cf6b39fae8a56870"
+    },
+    {
+      "id": "dactyl-cascade-reviews-v2",
+      "summary": "Re-bind 4 canonical spec reviews after dual-root test cleanup",
+      "input_digest": "sha256:2cd34e1c76ec2f3322243b5127cf51b798b12c12318d79813b7587adc0553afa"
     }
   ],
   "intents": {
-    "intent:change_01MAPQ1WTGSFTQVQNEXNBYFK94": {
+    "intent:change_01MAQAR5W4ZW0Q6MVS8341RV38": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -203,14 +230,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAPQ1WTGSFTQVQNEXNBYFK94",
+      "id": "intent:change_01MAQAR5W4ZW0Q6MVS8341RV38",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Capability-first README front door and cryptographic reference-vector qualification",
-      "refined_intent": "Capability-first README front door and cryptographic reference-vector qualification",
+      "raw_intent": "Wire release cascade emitter and release-only PR validation handling in dactyl workflows",
+      "refined_intent": "Wire release cascade emitter and release-only PR validation handling in dactyl workflows",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -223,79 +250,90 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Lead dactyl README.md with plain-English capability value before snapshot API details, add independent NIST FIPS 180-4 / RFC 4648 / receipt hash-chain / numeric v2 / decapod_req v1 cryptographic reference-vector tests in tests/crypto_reference_vectors.rs, and align tools/proof/Containerfile to Decapod v0.203.2.",
+      "intent": "Wire release cascade emitter and release-only PR validation handling in dactyl workflows",
       "phases": [],
-      "proof_hooks": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Updated ARCHITECTURE.md for unconditional pure-Rust vs supabase-gated cryptographic vector qualification preserving local sqlite zero-egress isolation and v0.203.2 controller parity",
-          "reviewed_code_fingerprint": "34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9",
-          "reviewed_diff_fingerprint": "f2a8c40d8ae0a9f408b638d907bd113a7949651ec4a0dc5408d01fdb1bddf00c",
-          "spec_material_hash": "84783da4aeaa0eab319ffb202e5492ebeb9bb84bedc995301d5ecefa8e9707a5"
+          "reason": "Updated ARCHITECTURE.md for non-blocking release.yml cross-repo cascade emission and immutable-diff release_only classification in decapod-validate.yml.",
+          "reviewed_code_fingerprint": "3ba181dae9cee3604ecc48ee1259dc40e7aa93f43479f16b5aa939bfe294f21a",
+          "reviewed_diff_fingerprint": "f52fae0c194258940dcd13d15c9eae10fb549bcab09fcb0b821654be0b75b44e",
+          "spec_material_hash": "28827927cf7464a4cbe321143c7296ca0e5cd717156465485960340a873d8bde"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Updated INTERFACES.md for capability-first README front door, tests/crypto_reference_vectors.rs cryptographic qualification suite, and v0.203.2 proof-container & entrypoint alignment",
-          "reviewed_code_fingerprint": "34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9",
-          "reviewed_diff_fingerprint": "f2a8c40d8ae0a9f408b638d907bd113a7949651ec4a0dc5408d01fdb1bddf00c",
-          "spec_material_hash": "59d219f0cf0e9604711447dffa37ae347640ca7e3b9a6c8ff5c13b77cdefec59"
+          "reason": "Updated INTERFACES.md for decapodlabs.release_cascade.v1 dispatch payload, release_only classifier contract, and verification via tools/release/test_release_workflows.py and tests/release_configuration.rs.",
+          "reviewed_code_fingerprint": "3ba181dae9cee3604ecc48ee1259dc40e7aa93f43479f16b5aa939bfe294f21a",
+          "reviewed_diff_fingerprint": "f52fae0c194258940dcd13d15c9eae10fb549bcab09fcb0b821654be0b75b44e",
+          "spec_material_hash": "ba64ac9db2f22939ddcf1cf0898991ea63642176a8002f761076887776a2d46f"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Reviewed OPERATIONS.md: aligned tools/proof/Containerfile and release-bound entrypoints to v0.203.2, added v0.203.2 memoria .gitignore rules, and reconciled reviewed_sources_digest for v0.30.0 base without changing tools/proof/check.py or [[proof.commands]]",
-          "reviewed_code_fingerprint": "34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9",
-          "reviewed_diff_fingerprint": "f2a8c40d8ae0a9f408b638d907bd113a7949651ec4a0dc5408d01fdb1bddf00c",
-          "spec_material_hash": "adbd5eee9370208f50e5dc14e2978bfc7d7dc547e70c9d4706af84b7a5b7f9d9"
+          "reason": "Updated OPERATIONS.md documenting release cascade emission (non-blocking notice fallback) and immutable-diff release-only PR validation behavior.",
+          "reviewed_code_fingerprint": "3ba181dae9cee3604ecc48ee1259dc40e7aa93f43479f16b5aa939bfe294f21a",
+          "reviewed_diff_fingerprint": "f52fae0c194258940dcd13d15c9eae10fb549bcab09fcb0b821654be0b75b44e",
+          "spec_material_hash": "0a1455520c4ab25f22ca4152d8510e7f7529f6ecaf117536d9803b0e5db9686f"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Reviewed SECURITY.md: zero runtime source or dependency changes; tests/crypto_reference_vectors.rs adds pure-Rust FIPS 180-4 / RFC 4648 / receipt hash-chain / numeric-v2 / decapod_req v1 controls while preserving reviewed_commands_digest unchanged",
-          "reviewed_code_fingerprint": "34c3973e943c8884bf6a2d31694c20e570d62d1e7488113a45b7e53a06c2dea9",
-          "reviewed_diff_fingerprint": "f2a8c40d8ae0a9f408b638d907bd113a7949651ec4a0dc5408d01fdb1bddf00c",
+          "reason": "Workflow edits bind all GitHub expressions strictly via env: mappings (no shell injection), restrict release_only classification to verified immutable Git diffs strictly within Cargo.toml/Cargo.lock/CHANGELOG.md/.release-please-manifest.json on release branches, keep normal PR governance fail-closed, and mint least-privilege App tokens scoped to memoria,decapod without changing runtime library security boundaries.",
+          "reviewed_code_fingerprint": "3ba181dae9cee3604ecc48ee1259dc40e7aa93f43479f16b5aa939bfe294f21a",
+          "reviewed_diff_fingerprint": "f52fae0c194258940dcd13d15c9eae10fb549bcab09fcb0b821654be0b75b44e",
           "spec_material_hash": "69db9f07b2145dd395f24d58a88701ef414a944d4962d092ad1dbfef9fde8189"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Capability-first README front door and cryptographic reference-vector qualification",
+      "title": "Wire release cascade emitter and release-only PR validation handling in dactyl workflows",
       "todo_ids": [
-        "docs_01mapq08kqffmty8"
+        "cicd_01maqagthrk9s10n"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798206775Z"
+      "updated_at": "1798250813Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:b84a2663056bfe3056bf384f314606e089f738df4932aba5b12c76c5ac469f96",
-      "checks": [],
+      "artifact_hash": "sha256:de3c4c35d2b39cd79cac5542032322a4909095fd03312ff0166932db44ac0bd7",
+      "checks": [
+        {
+          "name": "python-release-workflow-tests",
+          "status": "passed"
+        },
+        {
+          "name": "rustfmt-check",
+          "status": "passed"
+        }
+      ],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAPQ1WTGSFTQVQNEXNBYFK94",
+            "intent_id": "intent:change_01MAQAR5W4ZW0Q6MVS8341RV38",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAPQ1WTGSFTQVQNEXNBYFK94",
+            "intent_id": "intent:change_01MAQAR5W4ZW0Q6MVS8341RV38",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAPQ1X2Y3PVWAFS6M3C91MH9",
+            "detail": "trajectory:branch_01MAQAR63052RWXTSS4VG654SY",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAPQ1WTGSFTQVQNEXNBYFK94",
+            "intent_id": "intent:change_01MAQAR5W4ZW0Q6MVS8341RV38",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -304,31 +342,23 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAPQ1X2Y3PVWAFS6M3C91MH9": {
+          "branch_01MAQAR63052RWXTSS4VG654SY": {
             "evidence_only": true,
-            "id": "branch_01MAPQ1X2Y3PVWAFS6M3C91MH9",
-            "intent_id": "intent:change_01MAPQ1WTGSFTQVQNEXNBYFK94",
+            "id": "branch_01MAQAR63052RWXTSS4VG654SY",
+            "intent_id": "intent:change_01MAQAR5W4ZW0Q6MVS8341RV38",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  "README.md",
-                  "src/lib.rs",
-                  "src/action_receipt.rs",
-                  "src/receipt_numeric_v2.rs",
-                  "tests/first_party_dpop_167.rs",
                   "tests/release_configuration.rs",
-                  "tests/trust_and_egress.rs",
-                  "tools/proof/Containerfile",
-                  "README.md",
-                  "tests/crypto_reference_vectors.rs",
-                  "tools/proof/Containerfile",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md"
+                  ".decapod/managed/specs/INTERFACES.md",
+                  "Removed duplicate Rust include_str! test on decapod-validate.yml (kept comprehensive tools/release/test_release_workflows.py + Rust release.yml cascade test) so dual-root accepted-base overlay of decapod-validate.yml passes rust-contract."
                 ],
-                "proof_refs": [],
+                "proof_refs": [
+                  "python-release-workflow-tests",
+                  "rustfmt-check"
+                ],
                 "scope": [
                   "root"
                 ],
@@ -341,25 +371,14 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        "README.md",
-        "src/action_receipt.rs",
-        "src/lib.rs",
-        "src/receipt_numeric_v2.rs",
-        "tests/first_party_dpop_167.rs",
-        "tests/release_configuration.rs",
-        "tests/trust_and_egress.rs",
-        "tools/proof/Containerfile"
+      "evidence": [
+        "Removed duplicate Rust include_str! test on decapod-validate.yml (kept comprehensive tools/release/test_release_workflows.py + Rust release.yml cascade test) so dual-root accepted-base overlay of decapod-validate.yml passes rust-contract."
       ],
-      "intent_id": "intent:change_01MAPQ1WTGSFTQVQNEXNBYFK94",
+      "inspected_files": [],
+      "intent_id": "intent:change_01MAQAR5W4ZW0Q6MVS8341RV38",
       "modified_files": [
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
-        "README.md",
-        "tests/crypto_reference_vectors.rs",
-        "tools/proof/Containerfile"
+        "tests/release_configuration.rs"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -367,10 +386,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAPQ1X2Y3PVWAFS6M3C91MH9",
+      "run_id": "branch_01MAQAR63052RWXTSS4VG654SY",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "docs_01mapq08kqffmty8",
+      "task_id": "cicd_01maqagthrk9s10n",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

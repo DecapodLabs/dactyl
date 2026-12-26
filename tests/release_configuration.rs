@@ -263,3 +263,34 @@ fn release_qualification_tool_and_doc_enforce_fail_closed_contract() {
     assert!(RELEASE_QUALIFICATION_DOC.contains("decapod govern policy consume"));
     assert!(RELEASE_QUALIFICATION_DOC.contains(".github/workflows/release.yml"));
 }
+
+#[test]
+fn release_workflow_emits_non_blocking_cross_repo_cascade() {
+    let publish_pos = RELEASE_WORKFLOW
+        .find("Publish to crates.io")
+        .expect("Publish to crates.io step");
+    let cascade_pos = RELEASE_WORKFLOW
+        .find("Emit upstream-release-published cascade")
+        .expect("Emit upstream-release-published cascade step");
+    assert!(
+        cascade_pos > publish_pos,
+        "release cascade step must execute after Publish to crates.io"
+    );
+    for required in [
+        "CASCADE_APP_ID",
+        "CASCADE_APP_PRIVATE_KEY",
+        "GH_APP_ID",
+        "GH_APP_PRIVATE_KEY",
+        "repositories: memoria,decapod",
+        "upstream-release-published",
+        "DecapodLabs/memoria",
+        "DecapodLabs/decapod",
+        "decapodlabs.release_cascade.v1",
+        "continue-on-error: true",
+    ] {
+        assert!(
+            RELEASE_WORKFLOW.contains(required),
+            "release.yml missing cascade contract token: {required}"
+        );
+    }
+}
