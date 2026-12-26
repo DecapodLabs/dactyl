@@ -1,8 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "44776f5c563aec3468263c31b47b06bd183a71d7",
-    "release": "v0.30.1",
+    "accepted_commit": "4f7f55954147e996e4e5a338fa14eefa90aadfc3",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -170,6 +169,7 @@
       "trajectory:0f28ad308b4829ca": "Hosted proof image still installed .136.2, reverting .138.3 entrypoint headers; update independently released controller pin, preserve all14 required checks, rerun exact candidate",
       "trajectory:24c00c22af3b9e66": "No hosted OAuth, deployment, package publication or real checkout is attested by offline connector proof.",
       "trajectory:2aca121a5c7eef59": "No compact representation selected before local inventory and agreed budgets; no live rewrite or hosted deployment authorized.",
+      "trajectory:330c7044efb26d17": "Live cross-repo repository_dispatch delivery to DecapodLabs/memoria and crates.io publication require protected GitHub release environment credentials and are not exercised during offline validation.",
       "trajectory:3c3c1d0816463f98": "Fedora CoreOS Podman VM getenforce=Enforcing attaches security.selinux xattrs causing the 14 Linux-only adapter::sqlite::recovery::tests to fail locally with recovery_metadata_unsupported; CI ubuntu-24.04-arm runs unlabelled ext4 /tmp",
       "trajectory:470ebd55a897e502": "Public config endpoint is a coordinated Propodus prerequisite and is not yet deployed",
       "trajectory:513e770e4db56a4d": "Offline native Linux proof (tools/proof/check.py) verifies all unit, wire, feature-matrix, SQLite recovery, MSRV 1.85.0, and package checks; live Propodus Stripe checkout/billing execution remains outside offline validation scope.",
@@ -184,62 +184,62 @@
     }
   },
   "change": {
-    "id": "change_01MAT5M9MTTT1375K8G0T0F90X",
-    "base_commit": "44776f5c563aec3468263c31b47b06bd183a71d7",
+    "id": "change_01MATBS312C8SS28K37QM9FTZF",
+    "base_commit": "4f7f55954147e996e4e5a338fa14eefa90aadfc3",
     "target_base": "origin/main"
   },
   "claims": {
-    "dactyl-strict-memoria-cascade-only": {
-      "statement": "After release-please creates a stable release and publishes dactyl-db to crates.io, .github/workflows/release.yml mints GitHub App tokens scoped solely to repositories: memoria and dispatches upstream-release-published exclusively to DecapodLabs/memoria (TARGETS = (\"DecapodLabs/memoria\",)) with zero direct dispatch to DecapodLabs/decapod.",
-      "falsifier": "Any occurrence of repositories: memoria,decapod or DecapodLabs/decapod in .github/workflows/release.yml, failure in tests/release_configuration.rs or tools/release/test_release_workflows.py, YAML parse failure, or failure in decapod validate.",
+    "bounded-memoria-v1": {
+      "statement": "A typed Memoria RPC rejects oversized direct and gateway envelopes before proof signing. The caller may lower the outgoing budget without narrowing response reads.",
+      "falsifier": "An oversized request signs or transmits, a stricter wire limit is ignored, or a valid read at the exact boundary fails.",
       "status": "supported",
       "proof_refs": [
-        ".github/workflows/release.yml",
-        "tests/release_configuration.rs",
-        "tools/release/test_release_workflows.py"
+        "tests/memoria_transport.rs"
+      ]
+    },
+    "exact-memoria-receipts": {
+      "statement": "The returned ref set, checked successor and sealed chunk membership agree with the validated request.",
+      "falsifier": "A repeated, extra or stale ref result, a changed chunk or a different record bound is accepted as a successful receipt.",
+      "status": "supported",
+      "proof_refs": [
+        "contracts/memoria-v1/examples.json",
+        "tests/memoria_transport.rs"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "strict-memoria-cascade",
-      "summary": "Enforce strict dactyl -> memoria release cascade topology, update release/workflow tests, living specs, proof profile reviewed_sources_digest, and v0.204.0 proof Containerfile pin",
-      "input_digest": "sha256:4175826f14c702bf45e50d927b1963d7b994c77169d1bd7f64d0dbf8826daace",
+      "id": "memoria-bounds-220",
+      "summary": "Bound the complete serialized Memoria control request before signing. Round-trip canonical RPC and Git examples, validate nonempty ordered archive seals and refuse ambiguous ref or archive receipts. Fifteen all-feature and ten no-default transport tests passed, as did independent schema and Git checks and all-target Clippy.",
+      "input_digest": "sha256:c739b774d6ec2211310b3d89c918a56c974674b171afef6a968ef06849612c39",
       "proof_refs": [
-        ".github/workflows/release.yml",
-        "tests/release_configuration.rs",
-        "tools/release/test_release_workflows.py"
-      ]
-    },
-    {
-      "id": "ci-sidecar-parent-mount",
-      "summary": "Mount parent workdir in decapod-validate.yml for v0.204.0 sibling <repo>.decapod Memoria sidecar, update workflow tests, living specs, and reviewed_sources_digest",
-      "input_digest": "sha256:6441a1364ecbd89c111e4619c3e3ed84ada0058371c56659d51f6bbd54160a6e",
-      "proof_refs": [
-        ".github/workflows/decapod-validate.yml",
-        "tools/release/test_release_workflows.py"
+        "contracts/memoria-v1/verify.py",
+        "tests/memoria_transport.rs"
       ]
     }
   ],
   "intents": {
-    "intent:change_01MAT5M9MTTT1375K8G0T0F90X": {
+    "intent:change_01MATBS312C8SS28K37QM9FTZF": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
         "Current claimed task and isolated work branch"
       ],
       "constraints": [
-        "root"
+        "src/memoria_transport.rs",
+        "tests/memoria_transport.rs",
+        "src/cloud.rs",
+        "contracts"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAT5M9MTTT1375K8G0T0F90X",
+      "id": "intent:change_01MATBS312C8SS28K37QM9FTZF",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Enforce strict dactyl -> memoria release cascade topology\n\nRemove direct dactyl -> decapod dispatch from .github/workflows/release.yml so dactyl cascades exclusively to DecapodLabs/memoria, update workflow/release tests, living specs, proof profile/Containerfile, validate, and open PR.",
-      "refined_intent": "Enforce strict dactyl -> memoria release cascade topology\n\nRemove direct dactyl -> decapod dispatch from .github/workflows/release.yml so dactyl cascades exclusively to DecapodLabs/memoria, update workflow/release tests, living specs, proof profile/Containerfile, validate, and open PR.",
+      "raw_intent": "Validate bounded Memoria wire requests and portable archive fixtures (#220)\n\nExercise the serialized body at the typed transport boundary, reject invalid archive seals before transmission, and publish executable versioned fixtures with schema. Retain exact request bytes, authenticated readback and legacy routing.",
+      "refined_intent": "Validate bounded Memoria wire requests and portable archive fixtures (#220)\n\nExercise the serialized body at the typed transport boundary, reject invalid archive seals before transmission, and publish executable versioned fixtures with schema. Retain exact request bytes, authenticated readback and legacy routing.",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -252,9 +252,10 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Remove direct dactyl -> decapod dispatch from .github/workflows/release.yml so dactyl cascades exclusively to DecapodLabs/memoria, update release/workflow tests, living specs, proof profile reviewed_sources_digest, and v0.204.0 proof Containerfile pin.",
+      "intent": "Require canonical nonempty seals and fixed-width record bounds in both directions. Apply a distinct request limit in the existing bounded serializer at each direct or gateway HTTP control envelope before proof signing, without lowering response or other operation budgets. Share executable JSON fixtures distinguishing the inner Git model from the outer RPC. Scope covers Memoria transport, the budget, Supabase control adapter, cloud dispatch, tests, versioned contracts and required living specifications.",
       "phases": [],
       "proof_hooks": [
+        "cargo test --locked --features supabase --test memoria_transport",
         "decapod validate"
       ],
       "schema_version": "1.1.0",
@@ -262,213 +263,96 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented strict dactyl -> memoria single-target release cascade topology, v0.204.0 Containerfile controller parity, CI parent-dir mount for v0.204.0 sibling <repo>.decapod Memoria sidecar, and reviewed_sources_digest reconciliation.",
-          "reviewed_code_fingerprint": "792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887",
-          "reviewed_diff_fingerprint": "27e987b56515ff4ed8a512a7201aabf6d1d94771385f9a460b552368bbdb0d07",
-          "spec_material_hash": "e56cd88a23629048d0f472bbbc86aa4344b5feb73a0756694af6408187e76fe6"
+          "reason": "Bounded serialization stays in one shared control adapter, and readers retain the response budget.",
+          "reviewed_code_fingerprint": "6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f",
+          "reviewed_diff_fingerprint": "2124bcc0f2e3ecfdb6b7f43477a5b30a520a861fe73e7ae2db2787e4b4df37b9",
+          "spec_material_hash": "9ee390ebd4ada0540b75ddc0bd453e191d516ec53457a14dc9e75f3a9ac8f709"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated .github/workflows/release.yml strict memoria-only cascade interface and .github/workflows/decapod-validate.yml parent-dir mount + safe.directory interface for v0.204.0 sidecar state.",
-          "reviewed_code_fingerprint": "792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887",
-          "reviewed_diff_fingerprint": "27e987b56515ff4ed8a512a7201aabf6d1d94771385f9a460b552368bbdb0d07",
-          "spec_material_hash": "2dd0aa742161c361f19e0a30812382af641ce66a5e4ee24797868494c8f72ea5"
+          "reason": "The v1 RPC and nested Git schema, ordered archive membership and exact record bounds are now explicit.",
+          "reviewed_code_fingerprint": "6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f",
+          "reviewed_diff_fingerprint": "2124bcc0f2e3ecfdb6b7f43477a5b30a520a861fe73e7ae2db2787e4b4df37b9",
+          "spec_material_hash": "b9fe2e6722fc4f0b94e46ff73a4df997252ce5924a00735dbfaf520faf4313cf"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented linear dactyl -> memoria -> decapod -> darkmatter release cascade operations and CI parent-directory mount required by Decapod v0.204.0 sibling <repo>.decapod sidecar state.",
-          "reviewed_code_fingerprint": "792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887",
-          "reviewed_diff_fingerprint": "27e987b56515ff4ed8a512a7201aabf6d1d94771385f9a460b552368bbdb0d07",
-          "spec_material_hash": "16e54e63c256ed78bac977ea92c7044d0fe34fb64dc25da653d93e8fcb326ff5"
+          "reason": "Callers have a request-specific limit and distinguish local sizing failures from uncertain sent writes.",
+          "reviewed_code_fingerprint": "6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f",
+          "reviewed_diff_fingerprint": "2124bcc0f2e3ecfdb6b7f43477a5b30a520a861fe73e7ae2db2787e4b4df37b9",
+          "spec_material_hash": "4e29db1596e2a4656510a69aab96b6a30a8a79378e5ae742c6da635f48deca06"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security regression: narrowing cascade GitHub App token scope to repositories: memoria reduces cross-repo blast radius, and mounting /Users/arx/src/dactyl/.decapod/workspaces in CI only exposes the repo's dedicated runner parent workdir to its checkout owner UID/GID for <repo>.decapod sidecar initialization.",
-          "reviewed_code_fingerprint": "792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887",
-          "reviewed_diff_fingerprint": "27e987b56515ff4ed8a512a7201aabf6d1d94771385f9a460b552368bbdb0d07",
-          "spec_material_hash": "8b073211e71e2dd5c931fcec3eb380fb333362d58cbc3b03e4d88c615b5c5d93"
+          "reason": "Post-send receipt ambiguity requires reconciliation. Reject unexpected or repeated ref results and retain exact generation provenance.",
+          "reviewed_code_fingerprint": "6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f",
+          "reviewed_diff_fingerprint": "2124bcc0f2e3ecfdb6b7f43477a5b30a520a861fe73e7ae2db2787e4b4df37b9",
+          "spec_material_hash": "2a41b65e1397643de7c95ba5b4831df0689664a3f2c6d2cae5b23abdaf4844a2"
         }
       ],
-      "state": "APPROVED",
-      "stop_conditions": [],
-      "title": "Enforce strict dactyl -> memoria release cascade topology",
+      "state": "EXECUTING",
+      "stop_conditions": [
+        "Preserve independently enforced authorization and accepted-base verification. Withhold publication on any failed proof."
+      ],
+      "title": "Bound Memoria control request bodies and publish executable v1 examples (#220)",
       "todo_ids": [
-        "cicd_01mat5hqnwhgdtd6"
+        "bugs_01matbq91eq4j2j0"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798325792Z"
+      "updated_at": "1798329424Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:bf69872b8034e0d13ead0fa328a7b2b8e83145202418324ba6e648c872833dc5",
-      "checks": [
-        {
-          "name": "ci_sidecar_mount_simulation",
-          "status": "passed"
-        },
-        {
-          "name": "release_workflows_unittest",
-          "status": "passed"
-        },
-        {
-          "name": "rustfmt_release_configuration",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:36338f7da51f8e2301b542724e5682190dcbdb5987bd1a7c30a45b3aea215572",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAT5M9MTTT1375K8G0T0F90X",
+            "intent_id": "intent:change_01MATBS312C8SS28K37QM9FTZF",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAT5M9MTTT1375K8G0T0F90X",
+            "intent_id": "intent:change_01MATBS312C8SS28K37QM9FTZF",
             "kind": "refined",
             "sequence": 3
-          },
-          {
-            "detail": "trajectory:branch_01MAT5MA323DNTG6RCWVS03JVT",
-            "event_id": "event:4",
-            "intent_id": "intent:change_01MAT5M9MTTT1375K8G0T0F90X",
-            "kind": "trajectory_step_recorded",
-            "sequence": 4
-          },
-          {
-            "detail": "trajectory:branch_01MAT5MA323DNTG6RCWVS03JVT",
-            "event_id": "event:5",
-            "intent_id": "intent:change_01MAT5M9MTTT1375K8G0T0F90X",
-            "kind": "trajectory_step_recorded",
-            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 5,
+        "next_sequence": 3,
         "schema_version": "1.1.0",
-        "trajectories": {
-          "branch_01MAT5MA323DNTG6RCWVS03JVT": {
-            "evidence_only": true,
-            "id": "branch_01MAT5MA323DNTG6RCWVS03JVT",
-            "intent_id": "intent:change_01MAT5M9MTTT1375K8G0T0F90X",
-            "steps": [
-              {
-                "action": "trajectory.record",
-                "command": "rustfmt --edition 2021 --check tests/release_configuration.rs",
-                "custody_event_id": "event:4",
-                "observations": [
-                  ".github/workflows/release.yml",
-                  ".github/workflows/decapod-validate.yml",
-                  ".github/release.toml",
-                  "tests/release_configuration.rs",
-                  "tools/release/test_release_workflows.py",
-                  "tools/proof/Containerfile",
-                  ".decapod/config.toml",
-                  ".github/workflows/release.yml",
-                  "tests/release_configuration.rs",
-                  "tools/release/test_release_workflows.py",
-                  "tools/proof/Containerfile",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/INTENT.md",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "All 8 Python release workflow and qualification unit tests passed; rustfmt check passed on tests/release_configuration.rs; live GitHub release-please/crates.io dispatch requires protected CI credentials and is not attested locally."
-                ],
-                "proof_refs": [
-                  "release_workflows_unittest",
-                  "rustfmt_release_configuration"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 4,
-                "validation_findings": [
-                  "Live cross-repo repository_dispatch delivery to DecapodLabs/memoria and crates.io publication require protected GitHub release environment credentials and are not exercised during offline validation."
-                ]
-              },
-              {
-                "action": "trajectory.record",
-                "command": "python3 -m unittest discover -s tools/release -p 'test_*.py' -v",
-                "custody_event_id": "event:5",
-                "observations": [
-                  ".github/workflows/decapod-validate.yml",
-                  ".github/workflows/decapod-validate.yml",
-                  "tools/release/test_release_workflows.py",
-                  ".decapod/config.toml",
-                  ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/INTERFACES.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  "Fixed GitHub Actions Decapod Validate failure (Sidecar state repository unavailable: os error 13 under v0.204.0) by mounting /Users/arx/src/dactyl/.decapod/workspaces and safe.directory for /Users/arx/src/dactyl/.decapod/workspaces/antigravity-dactyl-cascade-todo-01mat5-agent-antigravity-dactyl-cascade-cicd_01mat5hqnwhgdtd6-strict-memoria-cascade.decapod; verified 161 pass / 0 fail / 0 drift in non-root UID 1000 container simulation and 8/8 unit tests."
-                ],
-                "proof_refs": [
-                  "release_workflows_unittest",
-                  "ci_sidecar_mount_simulation"
-                ],
-                "scope": [
-                  "root"
-                ],
-                "sequence": 5,
-                "validation_findings": []
-              }
-            ]
-          }
-        }
+        "trajectories": {}
       },
-      "declared_commands": [
-        "decapod rpc --op specs.refresh",
-        "python3 -m unittest discover -s tools/release -p 'test_*.py' -v",
-        "rustfmt --edition 2021 --check tests/release_configuration.rs"
-      ],
+      "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "All 8 Python release workflow and qualification unit tests passed; rustfmt check passed on tests/release_configuration.rs; live GitHub release-please/crates.io dispatch requires protected CI credentials and is not attested locally.",
-        "Fixed GitHub Actions Decapod Validate failure (Sidecar state repository unavailable: os error 13 under v0.204.0) by mounting /Users/arx/src/dactyl/.decapod/workspaces and safe.directory for /Users/arx/src/dactyl/.decapod/workspaces/antigravity-dactyl-cascade-todo-01mat5-agent-antigravity-dactyl-cascade-cicd_01mat5hqnwhgdtd6-strict-memoria-cascade.decapod; verified 161 pass / 0 fail / 0 drift in non-root UID 1000 container simulation and 8/8 unit tests."
-      ],
-      "inspected_files": [
-        ".decapod/config.toml",
-        ".github/release.toml",
-        ".github/workflows/decapod-validate.yml",
-        ".github/workflows/release.yml",
-        "tests/release_configuration.rs",
-        "tools/proof/Containerfile",
-        "tools/release/test_release_workflows.py"
-      ],
-      "intent_id": "intent:change_01MAT5M9MTTT1375K8G0T0F90X",
-      "modified_files": [
-        ".decapod/config.toml",
-        ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/INTENT.md",
-        ".decapod/managed/specs/INTERFACES.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".github/workflows/decapod-validate.yml",
-        ".github/workflows/release.yml",
-        "tests/release_configuration.rs",
-        "tools/proof/Containerfile",
-        "tools/release/test_release_workflows.py"
-      ],
+      "evidence": [],
+      "inspected_files": [],
+      "intent_id": "intent:change_01MATBS312C8SS28K37QM9FTZF",
+      "modified_files": [],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
       ],
       "repo_scope": [
-        "root"
+        "contracts",
+        "src/cloud.rs",
+        "src/memoria_transport.rs",
+        "tests/memoria_transport.rs"
       ],
-      "run_id": "branch_01MAT5MA323DNTG6RCWVS03JVT",
+      "run_id": "branch_01MATBS39GZ8W4S283XX54T02Y",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "cicd_01mat5hqnwhgdtd6",
+      "task_id": "bugs_01matbq91eq4j2j0",
       "tool_calls": [],
-      "unresolved_assumptions": [
-        "Live cross-repo repository_dispatch delivery to DecapodLabs/memoria and crates.io publication require protected GitHub release environment credentials and are not exercised during offline validation."
-      ]
+      "unresolved_assumptions": []
     }
   },
   "legacy_digests": {

@@ -1,5 +1,9 @@
 # Interfaces
 
+## Memoria v1 interoperability
+
+The canonical transport uses `memoria.object-store.v1`. Git metadata inside an object uses `memoria.git-object-store.v1`. The examples and Draft 2020-12 schemas under `contracts/memoria-v1` show both in one exchange. The client accepts one to 256 distinct chunks in each seal. Optional record bounds are ordered 32-character lowercase hexadecimal values. A receipt must preserve ordered membership, record bounds and ledger identity.
+
 ## Strict `dactyl -
 
 > memoria` release cascade dispatch interface (`cicd_01mat5hqnwhgdtd6`)
@@ -514,8 +518,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
+- Repository signal fingerprint: `6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
