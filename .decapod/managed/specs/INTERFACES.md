@@ -10,7 +10,7 @@
   - Auth precedence & least-privilege repository scope: `CASCADE_APP_ID` / `CASCADE_APP_PRIVATE_KEY` -> `GH_APP_ID` / `GH_APP_PRIVATE_KEY` via `actions/create-github-app-token@v2` scoped strictly to `owner: DecapodLabs`, `repositories: memoria` (`continue-on-error: true`).
   - Exclusive dispatch target & payload schema: `TARGETS = ("DecapodLabs/memoria",)` emits `POST /repos/DecapodLabs/memoria/dispatches` with `event_type: "upstream-release-published"` and `client_payload: { schema_version: "decapodlabs.release_cascade.v1", source_repo: "DecapodLabs/dactyl", package: "dactyl-db", tag, version, commit_sha }`. Direct dispatch to `DecapodLabs/decapod` is removed so downstream propagation follows `dactyl -> memoria -> decapod -> darkmatter` strictly and prevents diamond `dactyl-db` version skew in `decapod`. Missing credentials or HTTP errors emit `::notice::` diagnostics naming `DecapodLabs/memoria` and exit `0` without failing crate publication.
   - Verified by `tests/release_configuration.rs::release_workflow_emits_non_blocking_cross_repo_cascade` and `tools/release/test_release_workflows.py::TestDactylWorkflows::test_release_workflow_cascade_contract_and_safety` (both positive `memoria`-only checks and negative assertions rejecting `repositories: memoria,decapod` and `DecapodLabs/decapod`).
-- **Proof controller image interface (`tools/proof/Containerfile`)**: Pins `decapod-release` to `ghcr.io/decapodlabs/decapod:v0.204.0-debian@sha256:08a8b9349fadfd33035b49b28fb1a03a12bd0e2fb4f9d65e42581ab0627c58ea`, preserving `tools/proof/check.py` and `[[proof.commands]]`.
+- **Proof controller image & CI sidecar mount interface (`tools/proof/Containerfile`, `.github/workflows/decapod-validate.yml`)**: Pins `decapod-release` to `ghcr.io/decapodlabs/decapod:v0.204.0-debian@sha256:08a8b9349fadfd33035b49b28fb1a03a12bd0e2fb4f9d65e42581ab0627c58ea` and mounts `PARENT_DIR="$(dirname "$PWD")"` (`-v "${PARENT_DIR}:${PARENT_DIR}"`, `GIT_CONFIG_COUNT=2` covering `$PWD` and `${PWD}.decapod`) in `Decapod Validate` so non-root CI runs can initialize the sibling `<repo>.decapod` Memoria sidecar required by Decapod `v0.204.0`, preserving `tools/proof/check.py` and `[[proof.commands]]`.
 
 ## Release-only PR workflow step contract (`code_01mars81vajw6v6x`)
 
@@ -514,7 +514,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9a4e0012cc3e73d49afd5762926d3fa6641e51c9de52a890cd29acfe275c9f05`
+- Repository signal fingerprint: `792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

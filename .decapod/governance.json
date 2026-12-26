@@ -210,6 +210,15 @@
         "tests/release_configuration.rs",
         "tools/release/test_release_workflows.py"
       ]
+    },
+    {
+      "id": "ci-sidecar-parent-mount",
+      "summary": "Mount parent workdir in decapod-validate.yml for v0.204.0 sibling <repo>.decapod Memoria sidecar, update workflow tests, living specs, and reviewed_sources_digest",
+      "input_digest": "sha256:6441a1364ecbd89c111e4619c3e3ed84ada0058371c56659d51f6bbd54160a6e",
+      "proof_refs": [
+        ".github/workflows/decapod-validate.yml",
+        "tools/release/test_release_workflows.py"
+      ]
     }
   ],
   "intents": {
@@ -253,33 +262,33 @@
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented strict dactyl -> memoria single-target release cascade topology preventing diamond dactyl-db version skew in decapod, fail-closed workflow tests, v0.204.0 Containerfile controller parity, and reviewed_sources_digest reconciliation.",
-          "reviewed_code_fingerprint": "9a4e0012cc3e73d49afd5762926d3fa6641e51c9de52a890cd29acfe275c9f05",
-          "reviewed_diff_fingerprint": "2acad36474df4efce1b780a8d1d349979fe3b5ff555144483c59671cacb57dc7",
-          "spec_material_hash": "6368be3a41e77391e19f8d9bb28750d95b8582b15a05f33f29926923726bb27b"
+          "reason": "Documented strict dactyl -> memoria single-target release cascade topology, v0.204.0 Containerfile controller parity, CI parent-dir mount for v0.204.0 sibling <repo>.decapod Memoria sidecar, and reviewed_sources_digest reconciliation.",
+          "reviewed_code_fingerprint": "792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887",
+          "reviewed_diff_fingerprint": "27e987b56515ff4ed8a512a7201aabf6d1d94771385f9a460b552368bbdb0d07",
+          "spec_material_hash": "e56cd88a23629048d0f472bbbc86aa4344b5feb73a0756694af6408187e76fe6"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented updated .github/workflows/release.yml cascade dispatch interface scoped strictly to repositories: memoria and TARGETS = (\"DecapodLabs/memoria\",), release-please -> cargo publish -> upstream-release-published flow, positive/negative test coverage, and zero public Rust API changes.",
-          "reviewed_code_fingerprint": "9a4e0012cc3e73d49afd5762926d3fa6641e51c9de52a890cd29acfe275c9f05",
-          "reviewed_diff_fingerprint": "2acad36474df4efce1b780a8d1d349979fe3b5ff555144483c59671cacb57dc7",
-          "spec_material_hash": "64e2e9ca3ee828c6abf7e9bbfbdffc1c6eba26f43cb54c806ce51582d109e545"
+          "reason": "Documented updated .github/workflows/release.yml strict memoria-only cascade interface and .github/workflows/decapod-validate.yml parent-dir mount + safe.directory interface for v0.204.0 sidecar state.",
+          "reviewed_code_fingerprint": "792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887",
+          "reviewed_diff_fingerprint": "27e987b56515ff4ed8a512a7201aabf6d1d94771385f9a460b552368bbdb0d07",
+          "spec_material_hash": "2dd0aa742161c361f19e0a30812382af641ce66a5e4ee24797868494c8f72ea5"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented linear dactyl -> memoria -> decapod -> darkmatter release cascade operations, manual workflow_dispatch re-emission strictly to DecapodLabs/memoria, and v0.204.0 Containerfile controller pin parity.",
-          "reviewed_code_fingerprint": "9a4e0012cc3e73d49afd5762926d3fa6641e51c9de52a890cd29acfe275c9f05",
-          "reviewed_diff_fingerprint": "2acad36474df4efce1b780a8d1d349979fe3b5ff555144483c59671cacb57dc7",
-          "spec_material_hash": "0861e575b85e71c6e08cb574b0817066ad9f287fbf1f6dd3709c68b061c85a3d"
+          "reason": "Documented linear dactyl -> memoria -> decapod -> darkmatter release cascade operations and CI parent-directory mount required by Decapod v0.204.0 sibling <repo>.decapod sidecar state.",
+          "reviewed_code_fingerprint": "792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887",
+          "reviewed_diff_fingerprint": "27e987b56515ff4ed8a512a7201aabf6d1d94771385f9a460b552368bbdb0d07",
+          "spec_material_hash": "16e54e63c256ed78bac977ea92c7044d0fe34fb64dc25da653d93e8fcb326ff5"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "No security regression: narrowing CASCADE_APP and GH_APP fallback token scope from repositories: memoria,decapod to repositories: memoria strictly reduces cross-repo GitHub App token blast radius while keeping non-blocking cascade error handling and zero expression injection unchanged.",
-          "reviewed_code_fingerprint": "9a4e0012cc3e73d49afd5762926d3fa6641e51c9de52a890cd29acfe275c9f05",
-          "reviewed_diff_fingerprint": "2acad36474df4efce1b780a8d1d349979fe3b5ff555144483c59671cacb57dc7",
+          "reason": "No security regression: narrowing cascade GitHub App token scope to repositories: memoria reduces cross-repo blast radius, and mounting /Users/arx/src/dactyl/.decapod/workspaces in CI only exposes the repo's dedicated runner parent workdir to its checkout owner UID/GID for <repo>.decapod sidecar initialization.",
+          "reviewed_code_fingerprint": "792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887",
+          "reviewed_diff_fingerprint": "27e987b56515ff4ed8a512a7201aabf6d1d94771385f9a460b552368bbdb0d07",
           "spec_material_hash": "8b073211e71e2dd5c931fcec3eb380fb333362d58cbc3b03e4d88c615b5c5d93"
         }
       ],
@@ -291,14 +300,18 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798322489Z"
+      "updated_at": "1798325792Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a82000ff02c9543a77caf3e98653770f30446be03b3d151f512e3fdf161ee5d3",
+      "artifact_hash": "sha256:bf69872b8034e0d13ead0fa328a7b2b8e83145202418324ba6e648c872833dc5",
       "checks": [
+        {
+          "name": "ci_sidecar_mount_simulation",
+          "status": "passed"
+        },
         {
           "name": "release_workflows_unittest",
           "status": "passed"
@@ -329,10 +342,17 @@
             "intent_id": "intent:change_01MAT5M9MTTT1375K8G0T0F90X",
             "kind": "trajectory_step_recorded",
             "sequence": 4
+          },
+          {
+            "detail": "trajectory:branch_01MAT5MA323DNTG6RCWVS03JVT",
+            "event_id": "event:5",
+            "intent_id": "intent:change_01MAT5M9MTTT1375K8G0T0F90X",
+            "kind": "trajectory_step_recorded",
+            "sequence": 5
           }
         ],
         "knowledge_candidates": [],
-        "next_sequence": 4,
+        "next_sequence": 5,
         "schema_version": "1.1.0",
         "trajectories": {
           "branch_01MAT5MA323DNTG6RCWVS03JVT": {
@@ -374,6 +394,30 @@
                 "validation_findings": [
                   "Live cross-repo repository_dispatch delivery to DecapodLabs/memoria and crates.io publication require protected GitHub release environment credentials and are not exercised during offline validation."
                 ]
+              },
+              {
+                "action": "trajectory.record",
+                "command": "python3 -m unittest discover -s tools/release -p 'test_*.py' -v",
+                "custody_event_id": "event:5",
+                "observations": [
+                  ".github/workflows/decapod-validate.yml",
+                  ".github/workflows/decapod-validate.yml",
+                  "tools/release/test_release_workflows.py",
+                  ".decapod/config.toml",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  "Fixed GitHub Actions Decapod Validate failure (Sidecar state repository unavailable: os error 13 under v0.204.0) by mounting /Users/arx/src/dactyl/.decapod/workspaces and safe.directory for /Users/arx/src/dactyl/.decapod/workspaces/antigravity-dactyl-cascade-todo-01mat5-agent-antigravity-dactyl-cascade-cicd_01mat5hqnwhgdtd6-strict-memoria-cascade.decapod; verified 161 pass / 0 fail / 0 drift in non-root UID 1000 container simulation and 8/8 unit tests."
+                ],
+                "proof_refs": [
+                  "release_workflows_unittest",
+                  "ci_sidecar_mount_simulation"
+                ],
+                "scope": [
+                  "root"
+                ],
+                "sequence": 5,
+                "validation_findings": []
               }
             ]
           }
@@ -386,7 +430,8 @@
       ],
       "destination": "pull request",
       "evidence": [
-        "All 8 Python release workflow and qualification unit tests passed; rustfmt check passed on tests/release_configuration.rs; live GitHub release-please/crates.io dispatch requires protected CI credentials and is not attested locally."
+        "All 8 Python release workflow and qualification unit tests passed; rustfmt check passed on tests/release_configuration.rs; live GitHub release-please/crates.io dispatch requires protected CI credentials and is not attested locally.",
+        "Fixed GitHub Actions Decapod Validate failure (Sidecar state repository unavailable: os error 13 under v0.204.0) by mounting /Users/arx/src/dactyl/.decapod/workspaces and safe.directory for /Users/arx/src/dactyl/.decapod/workspaces/antigravity-dactyl-cascade-todo-01mat5-agent-antigravity-dactyl-cascade-cicd_01mat5hqnwhgdtd6-strict-memoria-cascade.decapod; verified 161 pass / 0 fail / 0 drift in non-root UID 1000 container simulation and 8/8 unit tests."
       ],
       "inspected_files": [
         ".decapod/config.toml",
@@ -404,6 +449,7 @@
         ".decapod/managed/specs/INTENT.md",
         ".decapod/managed/specs/INTERFACES.md",
         ".decapod/managed/specs/OPERATIONS.md",
+        ".github/workflows/decapod-validate.yml",
         ".github/workflows/release.yml",
         "tests/release_configuration.rs",
         "tools/proof/Containerfile",

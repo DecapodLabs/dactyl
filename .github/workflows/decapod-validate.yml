@@ -111,12 +111,17 @@ jobs:
               -e DECAPOD_VALIDATE_REQUIRE_CHANGE_CONTEXT=1
             )
           fi
-          docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:$PWD" -w "$PWD" \
+          # Mount the parent work directory so Decapod v0.204.0+ can initialize
+          # the sibling `<repo>.decapod` Memoria sidecar state repo as the checkout owner.
+          PARENT_DIR="$(dirname "$PWD")"
+          docker run --rm --user "$(id -u):$(id -g)" -v "${PARENT_DIR}:${PARENT_DIR}" -w "$PWD" \
             -e HOME=/opt/dactyl-proof-home \
             -e GITHUB_ACTIONS=true -e DECAPOD_VALIDATE_SKIP_GIT_GATES=1 -e DECAPOD_CONTAINER=1 \
             -e DECAPOD_VALIDATE_SKIP_FINGERPRINT_GATES \
             "${extra_env[@]}" \
-            -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0="$PWD" \
+            -e GIT_CONFIG_COUNT=2 \
+            -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0="$PWD" \
+            -e GIT_CONFIG_KEY_1=safe.directory -e GIT_CONFIG_VALUE_1="${PWD}.decapod" \
             dactyl-proof decapod validate --refresh-specs
       - name: Ensure no spec or entrypoint drift
         # Verified release-only PRs bump crate metadata without living-spec/pin rewrites; normal PRs enforce strict zero-drift.

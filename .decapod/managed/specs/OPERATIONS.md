@@ -6,7 +6,7 @@
 
 - **Linear release propagation chain (`dactyl -> memoria -> decapod -> darkmatter`)**: Following `cargo publish` in `.github/workflows/release.yml`, `Release (Publish)` dispatches `repository_dispatch` (`upstream-release-published`, `decapodlabs.release_cascade.v1`) exclusively to `DecapodLabs/memoria` using a GitHub App token scoped solely to `repositories: memoria` (`CASCADE_APP_*` with `GH_APP_*` fallback). `DecapodLabs/dactyl` never dispatches directly to `DecapodLabs/decapod`; `DecapodLabs/memoria` absorbs the published `dactyl-db` release first and then cascades downstream to `DecapodLabs/decapod`, eliminating diamond `dactyl-db` version skew between `decapod`'s direct and `memoria`-transitive dependencies.
 - **Manual re-emission & non-blocking degradation**: Operators may re-emit the cascade manually via `workflow_dispatch` (with optional `tag` input) targeting solely `DecapodLabs/memoria`. If cascade credentials are unavailable or lack installation permission on `DecapodLabs/memoria`, the step records `skipped_unconfigured` / `::notice::` in the job summary without failing crate publication, and `memoria`'s scheduled reconciliation still converges from crates.io and GitHub Releases.
-- **Proof controller pin (`tools/proof/Containerfile`)**: Pinned to `ghcr.io/decapodlabs/decapod:v0.204.0-debian@sha256:08a8b9349fadfd33035b49b28fb1a03a12bd0e2fb4f9d65e42581ab0627c58ea` in parity with the `v0.204.0` managed entrypoints and `.decapod/managed/Dockerfile.decapod`.
+- **Proof controller pin & CI sidecar mount (`tools/proof/Containerfile`, `.github/workflows/decapod-validate.yml`)**: Pinned to `ghcr.io/decapodlabs/decapod:v0.204.0-debian@sha256:08a8b9349fadfd33035b49b28fb1a03a12bd0e2fb4f9d65e42581ab0627c58ea` in parity with the `v0.204.0` managed entrypoints and `.decapod/managed/Dockerfile.decapod`, and `.github/workflows/decapod-validate.yml` mounts `$(dirname "$PWD")` so non-root CI runners can create the sibling `<repo>.decapod` Memoria sidecar state repo without failing with `Permission denied (os error 13)`.
 
 ## Release-only PR CI operations without `CHANGE_EVENT` spoofing (`code_01mars81vajw6v6x`)
 
@@ -287,7 +287,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `9a4e0012cc3e73d49afd5762926d3fa6641e51c9de52a890cd29acfe275c9f05`
+- Repository signal fingerprint: `792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

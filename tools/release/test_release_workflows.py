@@ -211,6 +211,9 @@ class TestDactylWorkflows(unittest.TestCase):
             "if: github.event_name == 'pull_request' && steps.release_pr.outputs.release_only != 'true'",
             "Verify governance and entrypoints untouched (verified release-only PR)",
             "git diff --exit-code \"${CHANGE_BASE}\" \"${CHANGE_HEAD}\" -- .decapod AGENTS.md CLAUDE.md GEMINI.md CODEX.md",
+            'PARENT_DIR="$(dirname "$PWD")"',
+            '-v "${PARENT_DIR}:${PARENT_DIR}"',
+            '-e GIT_CONFIG_VALUE_1="${PWD}.decapod"',
         ]:
             self.assertIn(needle, text, msg=f"decapod-validate.yml missing token: {needle!r}")
 
