@@ -194,6 +194,11 @@
       "id": "cp-dactyl-custody-208-v1",
       "summary": "Implement monotonic expected_custody_generation fencing in SQLite append_action_receipt with negative/concurrency test and living spec updates (#208)",
       "input_digest": "sha256:ee356448e859aa0ff99f9d4d5c169a6d84fcf4b4a8c20ff4049e2bfa7daec185"
+    },
+    {
+      "id": "cp-dactyl-custody-208-v2",
+      "summary": "Align v0.203.2 release entrypoints, rustfmt, and living spec reviews inside Dactyl proof container (#208)",
+      "input_digest": "sha256:88fe1f2195e07afd8a1fa399e744c4d99fb904d29907e941d88516071010100a"
     }
   ],
   "intents": {
@@ -238,32 +243,32 @@
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Preserves existing SQLite receipt adapter architecture without adding tables, backends, or dependencies.",
-          "reviewed_code_fingerprint": "7e3b748d38bc444f0842b026850cfe3619531d395422a42cfdb76d090afbee0f",
-          "reviewed_diff_fingerprint": "d48433e42f1cb20ccb5936ae642c5e227781a42148dfb21063922b6f032f2c3d",
+          "reviewed_code_fingerprint": "9e47b20b87e94a47d8e071019fbb5c38e4281b88aeb4899450fdfa98d4263a9b",
+          "reviewed_diff_fingerprint": "71f646d85d81537c71ab2c843c7fc516ae2f485e2967218824dcdb5f9a5fa339",
           "spec_material_hash": "28827927cf7464a4cbe321143c7296ca0e5cd717156465485960340a873d8bde"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Documented SQLite monotonic expected_custody_generation fencing contract and Cloud HTTP parity (#208).",
-          "reviewed_code_fingerprint": "7e3b748d38bc444f0842b026850cfe3619531d395422a42cfdb76d090afbee0f",
-          "reviewed_diff_fingerprint": "d48433e42f1cb20ccb5936ae642c5e227781a42148dfb21063922b6f032f2c3d",
+          "reason": "Re-bind INTERFACES.md under v0.203.2 container controller after rustfmt and release-entrypoint alignment (#208).",
+          "reviewed_code_fingerprint": "9e47b20b87e94a47d8e071019fbb5c38e4281b88aeb4899450fdfa98d4263a9b",
+          "reviewed_diff_fingerprint": "71f646d85d81537c71ab2c843c7fc516ae2f485e2967218824dcdb5f9a5fa339",
           "spec_material_hash": "5f7198592bd010d337c39149b4cdd4db1e81dd330b0bbbcbd27ed0e32d5ba2b7"
         },
         {
           "disposition": "unchanged_with_reason",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "No changes to operational tooling, CI workflows, or proof profiles.",
-          "reviewed_code_fingerprint": "7e3b748d38bc444f0842b026850cfe3619531d395422a42cfdb76d090afbee0f",
-          "reviewed_diff_fingerprint": "d48433e42f1cb20ccb5936ae642c5e227781a42148dfb21063922b6f032f2c3d",
+          "reviewed_code_fingerprint": "9e47b20b87e94a47d8e071019fbb5c38e4281b88aeb4899450fdfa98d4263a9b",
+          "reviewed_diff_fingerprint": "71f646d85d81537c71ab2c843c7fc516ae2f485e2967218824dcdb5f9a5fa339",
           "spec_material_hash": "0a1455520c4ab25f22ca4152d8510e7f7529f6ecaf117536d9803b0e5db9686f"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented fail-closed stale/unfenced custody generation refusal inside BEGIN IMMEDIATE (#208).",
-          "reviewed_code_fingerprint": "7e3b748d38bc444f0842b026850cfe3619531d395422a42cfdb76d090afbee0f",
-          "reviewed_diff_fingerprint": "d48433e42f1cb20ccb5936ae642c5e227781a42148dfb21063922b6f032f2c3d",
+          "reason": "Re-bind SECURITY.md under v0.203.2 container controller after rustfmt and release-entrypoint alignment (#208).",
+          "reviewed_code_fingerprint": "9e47b20b87e94a47d8e071019fbb5c38e4281b88aeb4899450fdfa98d4263a9b",
+          "reviewed_diff_fingerprint": "71f646d85d81537c71ab2c843c7fc516ae2f485e2967218824dcdb5f9a5fa339",
           "spec_material_hash": "8b073211e71e2dd5c931fcec3eb380fb333362d58cbc3b03e4d88c615b5c5d93"
         }
       ],
@@ -275,7 +280,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798258321Z"
+      "updated_at": "1798261296Z"
     },
     "trajectory": {
       "active_boundaries": [

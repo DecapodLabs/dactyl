@@ -2080,7 +2080,9 @@ fn sqlite_monotonic_custody_generation_fencing_rejects_stale_and_concurrent_work
         json!({"step": "stale-write"}),
     );
     r_stale_fresh_nonce.expected_custody_generation = Some(1);
-    let stale_err = conn.append_action_receipt(&r_stale_fresh_nonce).unwrap_err();
+    let stale_err = conn
+        .append_action_receipt(&r_stale_fresh_nonce)
+        .unwrap_err();
     assert_eq!(stale_err.adapter_kind(), Some(AdapterErrorKind::Conflict));
     assert_eq!(stale_err.adapter_code(), Some("custody_conflict"));
     assert_eq!(stale_err.mutation_outcome(), MutationOutcome::RolledBack);
@@ -2110,7 +2112,10 @@ fn sqlite_monotonic_custody_generation_fencing_rejects_stale_and_concurrent_work
 
     // 4. Exact idempotent replay of already-committed gen-1 receipt still returns DuplicateIdempotent.
     let replay = conn.append_action_receipt(&r_gen1).unwrap();
-    assert_eq!(replay, ActionReceiptAppendOutcome::DuplicateIdempotent(e1.clone()));
+    assert_eq!(
+        replay,
+        ActionReceiptAppendOutcome::DuplicateIdempotent(e1.clone())
+    );
 
     // 5. Same-generation (gen 2) continues succeeding, and an independent stream can still start at gen 1.
     let mut r_gen2_cont = make_request(
