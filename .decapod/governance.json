@@ -205,6 +205,11 @@
       "id": "chk-dactyl-docs-2",
       "summary": "Approve governance plan for public documentation tightening",
       "input_digest": "sha256:e0ef5dd4720f65a6834d49176af5f74a9748d9e532902756640360a638fb3894"
+    },
+    {
+      "id": "cp_merge_origin_main_0303",
+      "summary": "Merge origin/main (0.30.3), reconcile reviewed_sources_digest, and refresh specs/entrypoints inside Linux proof container",
+      "input_digest": "sha256:e6335ecb9061bd0bfa4a9cf7307acc39a7b1e00f6069c18f3b30657c66d7c76b"
     }
   ],
   "intents": {

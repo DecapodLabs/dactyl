@@ -1,5 +1,10 @@
 # Security
 
+## GitHub Actions SHA pinning, least-privilege tokens, and two-stage plugin CI isolation
+
+- **Full-commit SHA pinning & minimal workflow permissions (`.github/workflows/{release,rust-contract,decapod-validate,pages}.yml`, `tools/release/test_release_workflows.py`)**: All 14 third-party `uses:` references across the repository's GitHub Actions workflows are pinned to immutable 40-character commit SHAs (with annotated tags dereferenced to commit objects). `release.yml` sets top-level `permissions: {}` with job-scoped minimal `contents: read` on `release-publish` (release automation and cascade dispatch use scoped GitHub App tokens), and `decapod-validate.yml` enforces `permissions: { contents: read }`.
+- **Two-stage plugin CI isolation regression suite (`tools/release/test_plugin_ci_isolation_1093.py`)**: Verifies that untrusted Stage 1 build/conformance jobs stay confined to read-only permissions, SHA-pinned actions and dependency locks, isolated caches, and zero signing/deployment/customer/billing secrets; proves Stage 1 outputs cannot self-authorize Stage 2 signing or publication; checks fail-closed rejection on single-input mutations and missing/cancelled/stale/withdrawn runs across two platform targets; and audits live repository workflows for zero unpinned mutable action tags.
+
 ## Private Memoria Sidecar Custody & Zero-SQLite Repository Boundary (issue #215)
 
 - **Private-only remote enforcement (`.decapod/config.toml`)**: `[state].private_only = true` binds repository control-plane sync strictly to the private sibling repository `DecapodLabs/dactyl.decapod` (verified `isPrivate: true`, `visibility: "PRIVATE"`), ensuring internal task queues, agent leases, operational telemetry, and governance exports never publish to the public `DecapodLabs/dactyl` repository.
@@ -273,8 +278,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `8c7158eae097022da4650959da0bd387c6e99ba229420620e3373dd1cec60cd6`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
+- Repository signal fingerprint: `8d6f47b593d163ff1f74ce9ade3d791ec61731cd2bf475b86b903ccecc2d0cc8`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (7 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
