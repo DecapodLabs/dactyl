@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.30.3](https://github.com/DecapodLabs/dactyl/compare/v0.30.2...v0.30.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **ci:** keep release-please-action@v4 comment after SHA pin for base-verifier compatibility ([643f42e](https://github.com/DecapodLabs/dactyl/commit/643f42e3d30442c3b622ffa457fd10874827c279))
+
 ## [0.30.2](https://github.com/DecapodLabs/dactyl/compare/v0.30.1...v0.30.2) (2026-12-27)
 
 
