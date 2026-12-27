@@ -204,6 +204,11 @@
       "id": "chk_dactyl_clean",
       "summary": "Clean squashed commit on origin/main with SHA-pinned workflows, tightened permissions, two-stage CI isolation tests, and SECURITY.md updates",
       "input_digest": "sha256:20ebf5a9fdbeccaf73bfeac570352dbe206370f554d63e3e62906edbbffc5cc8"
+    },
+    {
+      "id": "chk_dactyl_reviews",
+      "summary": "Checkpoint canonical spec reviews bound to committed diff",
+      "input_digest": "sha256:e65418426e7646ad61fabbc9769a53a0bbe0b15b90461b472905628cd06f18df"
     }
   ],
   "intents": {
@@ -283,7 +288,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798355520Z"
+      "updated_at": "1798355617Z"
     },
     "trajectory": {
       "active_boundaries": [

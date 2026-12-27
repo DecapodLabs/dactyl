@@ -1,7 +1,7 @@
 {
   "schema_version": "1.1.0",
   "template_version": "scaffold-v5",
-  "generated_at": "1798355352Z",
+  "generated_at": "1798355688Z",
   "repo_signal_fingerprint": "69a5ec17376ad869eb717f935ad3819b663ea9ba5627d5b7fb5483dc5fb14f5a",
   "declared_capabilities": [
     "authentication",
