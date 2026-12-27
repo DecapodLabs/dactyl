@@ -1,5 +1,11 @@
 # Security
 
+## Private Memoria Sidecar Custody & Zero-SQLite Repository Boundary (issue #215)
+
+- **Private-only remote enforcement (`.decapod/config.toml`)**: `[state].private_only = true` binds repository control-plane sync strictly to the private sibling repository `DecapodLabs/dactyl.decapod` (verified `isPrivate: true`, `visibility: "PRIVATE"`), ensuring internal task queues, agent leases, operational telemetry, and governance exports never publish to the public `DecapodLabs/dactyl` repository.
+- **Zero-SQLite-in-Git & Plane 4 host isolation (`.gitignore`)**: Active `.decapod/data/decapod.db` is retired, while `.decapod/data/decapod.db.pre-v1-backup` (SHA-256 `924be579251a2bd01ca954b9db9a73a581acedd369a1d94a4fc802354fb8ae07`), `.decapod/data/witnesses.db` (Plane 4 host-local witness store), and `.decapod/memoria/.local` remain strictly gitignored and excluded from commits in both `DecapodLabs/dactyl` and `DecapodLabs/dactyl.decapod`.
+- **Unchanged crate security boundary**: `dactyl-db` Rust source, Cargo dependencies, `tests/trust_and_egress.rs` zero-egress invariants, and `tools/proof/Containerfile` (`v0.204.0-debian`) remain unchanged.
+
 ## Publication integrity and uncertainty
 
 A duplicate or extra ref in a receipt makes the outcome uncertain. Each requested update needs its own matching target. An explicit predecessor generation requires its checked successor. A creation with no predecessor can return any positive generation because the name may have been deleted earlier. Malformed receipts require independent reconciliation with the original operation identity. A preflight rejection never authorizes a retry with broader access.
@@ -267,7 +273,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f`
+- Repository signal fingerprint: `ae1e26b21628e0162968aa705c5e575c9840e9f8b67fc9e99345462c2caf8be8`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
