@@ -1,5 +1,13 @@
 # Architecture
 
+## Repository Control-Plane Memoria Sidecar Topology (issue #215)
+
+- **Four-plane control-plane separation (`.decapod/config.toml`)**: `DecapodLabs/dactyl` retains `[repo].backend = "local"` and explicitly binds `[state]` (`backend = "sidecar"`, `suffix = ".decapod"`, `remote_url = "https://github.com/DecapodLabs/dactyl.decapod.git"`, `private_only = true`), separating the four repository control-plane surfaces:
+  - **Plane 1 (Product Repository — `DecapodLabs/dactyl`)**: Rust library source (`src/`), integration/contract tests (`tests/`), proof tooling (`tools/`), CI workflows (`.github/workflows/*`), `.decapod/config.toml`, `.decapod/governance.json`, release-bound agent entrypoints, and living specs (`.decapod/managed/specs/*.md`).
+  - **Planes 2 & 3 (Memoria Bare Git Sidecar — private `DecapodLabs/dactyl.decapod`, local bare checkout `../dactyl.decapod`)**: Content-addressed Git refs (`refs/decapod/*`) holding the knowledge/governance archive (Plane 2) and active task/lease/policy frontier (Plane 3), replacing the retired `63.8 MiB` (`66,895,872` bytes) SQLite `.decapod/data/decapod.db` store.
+  - **Plane 4 (Host-Local Witness Store — `.decapod/data/witnesses.db`)**: Untracked, gitignored per-host SQLite store holding ephemeral action witnesses and local execution telemetry isolated from both Plane 1 and the synced sidecar repo.
+- **Preserved `dactyl-db 0.30.2` library & proof contract**: Zero public Rust API, adapter, dependency, `tools/proof/Containerfile`, or `.github/workflows/*` changes are introduced. `[proof.required_profile].reviewed_sources_digest` in `.decapod/config.toml` is reconciled to `sha256:ed0c2b91f7244549a677f5c28d8c6ab450180c93ec1a5dcaced7569fdb99e3a9` for accepted `dactyl-db 0.30.2` (`2f5df16`, `Cargo.toml`/`Cargo.lock`) while keeping `[proof.repository_contract].reviewed_commands_digest`, `[[proof.commands]]`, and `tools/proof/check.py` untouched.
+
 ## Bounded Memoria transport
 
 The typed client binds the complete control envelope to the request budget. The direct RPC and device gateway share a bounded JSON serializer that counts the envelope, base64 expansion and metadata before signing. The general wire budget continues to govern response reads. Immutable Git objects can be staged in batches before an atomic ref operation. Dactyl leaves the choice of staging and reconciliation strategy to the caller.
@@ -408,7 +416,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f`
+- Repository signal fingerprint: `ae1e26b21628e0162968aa705c5e575c9840e9f8b67fc9e99345462c2caf8be8`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

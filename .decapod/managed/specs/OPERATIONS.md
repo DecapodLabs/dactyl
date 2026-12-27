@@ -1,5 +1,14 @@
 # Operations
 
+## Memoria Sidecar Lift-and-Shift ETL Cutover Operations (issue #215)
+
+- **Verified `decapod state migrate` & `decapod state verify` receipt**: The legacy repository SQLite store (`/Users/arx/src/dactyl/.decapod/data/decapod.db`, `66,895,872` bytes / `63.8 MiB`, SHA-256 `924be579251a2bd01ca954b9db9a73a581acedd369a1d94a4fc802354fb8ae07`) was migrated via `decapod state migrate --verify` into the sibling bare Git sidecar `../dactyl.decapod` (synced to private `DecapodLabs/dactyl.decapod` via `refs/decapod/*:refs/decapod/*`, `40` initial refs verified via `git ls-remote`) and Plane 4 `.decapod/data/witnesses.db`:
+  - **Table & digest parity**: `36` of `36` SQLite tables exported and verified (`verified_ok: true`, `backup_sha256_intact: true`, `0` row-count mismatches, `0` canonical SHA-256 mismatches, all `4` live query checks passing at cutover).
+  - **Row migration & bloat reclamation**: `131,073` source rows -> `18,013` durable exported rows (`113,060` ephemeral broker read-telemetry rows reclaimed from `events`, `47,855,263` bytes / `45.6 MiB` estimated bloat removed); `61` active tasks, `15` archived completed tasks, and `2` policy approvals preserved verbatim.
+  - **Storage reduction**: Retired active `66,895,872`-byte SQLite store replaced by `1,929,963` bytes of initial sidecar Git objects (`1,430,883` bytes packed after remote push — a `97.1%`–`97.9%` active state payload reduction) with zero recreated `.decapod/data/decapod.db`.
+- **Operational verification & container validation mounts**: Operators inspect control-plane health with `decapod state status --format json` (confirming `physical_state_backend: "sidecar"`, `resolved_backend: "local (memoria sidecar)"`, `legacy_sqlite_bytes: null`) and `decapod state verify --format json`. Local and CI container runs using `tools/proof/Containerfile` (`v0.204.0-debian`) must bind-mount both the repository checkout and its sibling `../dactyl.decapod` bare sidecar (or their common parent directory, as configured in `.github/workflows/decapod-validate.yml`) with `safe.directory` configured for both paths.
+- **Non-destructive rollback**: The pre-cutover SQLite file is preserved unmodified and gitignored at `.decapod/data/decapod.db.pre-v1-backup` (SHA-256 `924be579251a2bd01ca954b9db9a73a581acedd369a1d94a4fc802354fb8ae07`). If an operator ever needs to revert to legacy SQLite on a host, run `decapod state rollback` after quiescing writers rather than manually deleting sidecar refs or overwriting backups.
+
 ## Memoria control request sizing
 
 Each typed request has a 1,572,864-byte serialized ceiling. Set a lower limit through `ResourceBudget::with_max_control_request_bytes` for smaller endpoints. `max_wire_bytes` remains an upper bound in both directions. A local `payload_too_large` requires the caller to reduce staged payloads while keeping ref publication atomic. Retain the exact original operation for any uncertain post-send outcome.
@@ -291,7 +300,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f`
+- Repository signal fingerprint: `ae1e26b21628e0162968aa705c5e575c9840e9f8b67fc9e99345462c2caf8be8`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
