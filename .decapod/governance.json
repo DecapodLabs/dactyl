@@ -214,6 +214,11 @@
       "id": "chk_dactyl_final",
       "summary": "Bind canonical spec reviews and checkpoint with refreshed manifest",
       "input_digest": "sha256:b26354fb410249b245c680be32d348c045c6e45ec83f65d68256745e1f58513d"
+    },
+    {
+      "id": "chk_dactyl_container",
+      "summary": "Bind canonical spec reviews and checkpoint inside container",
+      "input_digest": "sha256:74b2faa385263a1f5f71f18022d1f5e7ce1fb136dd4578f4fc5d70825853d8de"
     }
   ],
   "intents": {
@@ -257,7 +262,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Core Rust library architecture unchanged; changes are scoped to CI workflows, release tests, and SECURITY.md.",
           "reviewed_code_fingerprint": "69a5ec17376ad869eb717f935ad3819b663ea9ba5627d5b7fb5483dc5fb14f5a",
-          "reviewed_diff_fingerprint": "b351e79714180bfdd325d8dc9afdc8dcbdd94001b9311fe9631d5c8f59512d54",
+          "reviewed_diff_fingerprint": "78df2ac50898ffde9966d2f0d6ddd1000616c625c2515552246dde3b4e79b4ba",
           "spec_material_hash": "2d6bbd63c48e045e6b3b27677bf8f27a4f0d59ef79a04dde37bd076439965d78"
         },
         {
@@ -265,7 +270,7 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Public Rust and wire interfaces unchanged.",
           "reviewed_code_fingerprint": "69a5ec17376ad869eb717f935ad3819b663ea9ba5627d5b7fb5483dc5fb14f5a",
-          "reviewed_diff_fingerprint": "b351e79714180bfdd325d8dc9afdc8dcbdd94001b9311fe9631d5c8f59512d54",
+          "reviewed_diff_fingerprint": "78df2ac50898ffde9966d2f0d6ddd1000616c625c2515552246dde3b4e79b4ba",
           "spec_material_hash": "b9fe2e6722fc4f0b94e46ff73a4df997252ce5924a00735dbfaf520faf4313cf"
         },
         {
@@ -273,7 +278,7 @@
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Operational procedures unchanged; release workflow tokens tightened to least privilege.",
           "reviewed_code_fingerprint": "69a5ec17376ad869eb717f935ad3819b663ea9ba5627d5b7fb5483dc5fb14f5a",
-          "reviewed_diff_fingerprint": "b351e79714180bfdd325d8dc9afdc8dcbdd94001b9311fe9631d5c8f59512d54",
+          "reviewed_diff_fingerprint": "78df2ac50898ffde9966d2f0d6ddd1000616c625c2515552246dde3b4e79b4ba",
           "spec_material_hash": "75309bcdbac6760cd6b351b2f24b89b2d30b70300d5e3bbb1b58d8d6746eef04"
         },
         {
@@ -281,7 +286,7 @@
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented full-commit SHA pinning, least-privilege workflow permissions, and two-stage plugin CI isolation regression suite.",
           "reviewed_code_fingerprint": "69a5ec17376ad869eb717f935ad3819b663ea9ba5627d5b7fb5483dc5fb14f5a",
-          "reviewed_diff_fingerprint": "b351e79714180bfdd325d8dc9afdc8dcbdd94001b9311fe9631d5c8f59512d54",
+          "reviewed_diff_fingerprint": "78df2ac50898ffde9966d2f0d6ddd1000616c625c2515552246dde3b4e79b4ba",
           "spec_material_hash": "d358ac20e107715afa72dfd9e5f313dd6ec39b93549ef1f048dc0eed3e166b8d"
         }
       ],
@@ -293,7 +298,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798355832Z"
+      "updated_at": "1798356039Z"
     },
     "trajectory": {
       "active_boundaries": [
