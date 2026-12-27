@@ -284,7 +284,7 @@ fn prepare_control_request(
                 function,
                 request,
             },
-            budget.max_wire_bytes(),
+            budget.max_control_request_bytes(),
         ) {
             Ok(b) => b,
             Err(err) => return Err(record_preflight(err, metadata_out, None)),
@@ -302,11 +302,13 @@ fn prepare_control_request(
         struct ControlRequest<'a> {
             request: &'a serde_json::Value,
         }
-        let serialized =
-            match serialize_bounded_json(&ControlRequest { request }, budget.max_wire_bytes()) {
-                Ok(b) => b,
-                Err(err) => return Err(record_preflight(err, metadata_out, None)),
-            };
+        let serialized = match serialize_bounded_json(
+            &ControlRequest { request },
+            budget.max_control_request_bytes(),
+        ) {
+            Ok(b) => b,
+            Err(err) => return Err(record_preflight(err, metadata_out, None)),
+        };
         (
             serialized,
             format!(

@@ -1,5 +1,9 @@
 # Validation
 
+## Memoria v1 examples and failure cases
+
+The transport tests round-trip all four canonical messages. The direct and gateway cases count signer invocations and server requests at the byte limit and one byte past it. Fault cases vary the ref set, expected generation, seal membership and record bounds. Run `contracts/memoria-v1/verify.py` with the documented schema validator for an independent check of the Git IDs, ordered archive bytes and negative schema examples. Loopback evidence does not establish deployed authorization.
+
 ## Memoria S3-style object, ledger, archive, and CAS-ref transport proof (issue #210)
 
 - **Unconditional unit & zero-egress verification (`tests/memoria_transport.rs`, `src/http_pool.rs`, `tests/trust_and_egress.rs`)**: Runs across all 8 Cargo feature combinations (`""`, `sqlite`, `neon`, `supabase`, `sqlite,neon`, `sqlite,supabase`, `neon,supabase`, `--all-features`) and Rust `1.85.0` MSRV, verifying NIST FIPS 180-4 SHA-256 and strict RFC 4648 base64 encode/decode vectors plus negative rejection of whitespace/bad padding/non-canonical trailing bits, `MemoriaObject` tamper detection (`content_digest_mismatch`) and redacted `Debug`, pinned deterministic `compute_memoria_ledger_entry_sha256` vectors, `MemoriaLedgerPage::verify_against_query` gap/chain/payload tamper refusal, commit/list/metadata/chunk bounds, `MemoriaCommitDisposition` error classification, `MemoriaCommitReconciliation::{Committed, NotApplied, Diverged}` verification, allowlisted Memoria error-code mappings in `src/http_pool.rs`, zero transport/env markers in `src/memoria_transport.rs`, and `LogicalConnector::local` fail-closed zero-egress refusal (`cloud_connector_required`) across sync and async paths.
@@ -437,8 +441,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
+- Repository signal fingerprint: `6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

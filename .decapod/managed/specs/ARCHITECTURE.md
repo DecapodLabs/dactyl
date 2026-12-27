@@ -1,5 +1,9 @@
 # Architecture
 
+## Bounded Memoria transport
+
+The typed client binds the complete control envelope to the request budget. The direct RPC and device gateway share a bounded JSON serializer that counts the envelope, base64 expansion and metadata before signing. The general wire budget continues to govern response reads. Immutable Git objects can be staged in batches before an atomic ref operation. Dactyl leaves the choice of staging and reconciliation strategy to the caller.
+
 ## Strict `dactyl -
 
 > memoria` cascade topology and `v0.204.0` proof-controller parity (`cicd_01mat5hqnwhgdtd6`)
@@ -404,8 +408,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
+- Repository signal fingerprint: `6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

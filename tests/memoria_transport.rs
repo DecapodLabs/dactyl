@@ -23,6 +23,36 @@ use dactyl_db::{
 use serde_json::{json, Value};
 
 #[test]
+fn wire_220_archive_bounds_are_canonical_in_both_directions() {
+    let canonical = json!({
+        "archive_id": "sealed", "archive_format": "mmba0002",
+        "manifest_object_key": "sealed/manifest", "chunk_keys": ["sealed/0"],
+        "archive_sha256": MEMORIA_LEDGER_GENESIS_SHA256, "record_count": 1,
+        "total_bytes": 7, "min_record_id": "00000000000000000000000000000001",
+        "max_record_id": "ffffffffffffffffffffffffffffffff"
+    });
+    let verify = |value: Value, valid| {
+        let seal: MemoriaArchiveSealRequest = serde_json::from_value(value.clone()).unwrap();
+        let record: MemoriaArchiveRecord = serde_json::from_value(value).unwrap();
+        assert_eq!(seal.validate().is_ok(), valid, "request {seal:?}");
+        assert_eq!(record.validate().is_ok(), valid, "response {record:?}");
+    };
+    verify(canonical.clone(), true);
+    for (key, value) in [
+        ("chunk_keys", json!([])),
+        ("chunk_keys", json!(["sealed/0", "sealed/0"])),
+        ("min_record_id", json!("1")),
+        ("max_record_id", json!("F".repeat(32))),
+        ("max_record_id", json!("0".repeat(32))),
+        ("min_record_id", json!("g".repeat(32))),
+    ] {
+        let mut broken = canonical.clone();
+        broken[key] = value;
+        verify(broken, false);
+    }
+}
+
+#[test]
 fn pure_rust_sha256_and_strict_rfc4648_base64_vectors_and_negative_controls() {
     // NIST FIPS 180-4 SHA-256 vectors.
     assert_eq!(
@@ -394,7 +424,7 @@ fn validators_commit_bounds_config_and_error_classification() {
                 archive_format: MemoriaArchiveFormat::Mmba0002,
                 manifest_object_key: format!("archives/arch-{i}/manifest.json"),
                 ledger_object_key: None,
-                chunk_keys: vec![],
+                chunk_keys: vec![format!("archives/arch-{i}/chunk")],
                 archive_sha256: MEMORIA_LEDGER_GENESIS_SHA256.to_owned(),
                 ledger_sha256: None,
                 record_count: 1,
@@ -1743,6 +1773,131 @@ mod supabase_wire_qualification {
     }
 
     #[tokio::test]
+    async fn wire_220_two_max_objects_stop_before_signing_or_network() {
+        let srv = start_mock_server().await;
+        let signer = Arc::new(WireBindingDpopSigner::new());
+        let mut req = MemoriaCommitRequest::new("acme/repo", "att-220");
+        for key in ["git/a", "git/b"] {
+            req.objects.push(
+                MemoriaObject::from_bytes(
+                    key,
+                    MemoriaObjectKind::Raw,
+                    &vec![1; MAX_MEMORIA_OBJECT_BYTES],
+                )
+                .unwrap(),
+            );
+        }
+        req.validate().unwrap();
+        for gateway in [false, true] {
+            let cloud = CloudConnector::with_config(
+                SupabaseRpcConfig::v1(&srv.origin, PUB_KEY).with_strict_request_proof(),
+            )
+            .unwrap()
+            .with_proof_signer(signer.clone());
+            let cloud = if gateway {
+                cloud.with_device_gateway()
+            } else {
+                cloud
+            };
+            let mut meta = CloudResponseMetadata::default();
+            let outcome = cloud
+                .memoria_commit_async(
+                    DEFAULT_MEMORIA_WRITE_RPC,
+                    &req,
+                    Some(BEARER),
+                    None,
+                    &OperationAttempt::new("att-220").unwrap(),
+                    ResourceBudget::v1(),
+                    &mut meta,
+                )
+                .await
+                .unwrap();
+            assert_eq!(signer.counter.load(Ordering::SeqCst), 0);
+            assert_eq!(srv.state.lock().unwrap().write_calls, 0);
+            assert!(
+                matches!(outcome, MemoriaCommitDisposition::Denied { ref code, .. } if code == "payload_too_large")
+            );
+            assert!(meta.provenance().is_some());
+        }
+    }
+
+    #[tokio::test]
+    async fn wire_220_serialized_envelope_obeys_the_tightest_budget() {
+        let srv = start_mock_server().await;
+        let signer = Arc::new(WireBindingDpopSigner::new());
+        let mut read = MemoriaReadRequest::new("acme/repo");
+        read.object_keys.push("git/absent".into());
+        for gateway in [false, true] {
+            let cloud = CloudConnector::with_config(
+                SupabaseRpcConfig::v1(&srv.origin, PUB_KEY).with_strict_request_proof(),
+            )
+            .unwrap()
+            .with_proof_signer(signer.clone());
+            let cloud = if gateway {
+                cloud.with_device_gateway()
+            } else {
+                cloud
+            };
+            let mut envelope = json!({"request": read.to_control_body()});
+            if gateway {
+                envelope["version"] = json!(dactyl_db::SUPABASE_RPC_CONTRACT_VERSION);
+                envelope["function"] = json!(DEFAULT_MEMORIA_READ_RPC);
+            }
+            let size = serde_json::to_vec(&envelope).unwrap().len() as u64;
+            for budget in [
+                ResourceBudget::v1().with_max_control_request_bytes(size - 1),
+                ResourceBudget::v1()
+                    .with_max_control_request_bytes(size)
+                    .with_max_wire_bytes(size - 1),
+            ] {
+                let mut meta = CloudResponseMetadata::default();
+                let err = cloud
+                    .memoria_read_async(
+                        DEFAULT_MEMORIA_READ_RPC,
+                        &read,
+                        Some(BEARER),
+                        None,
+                        budget,
+                        &mut meta,
+                    )
+                    .await
+                    .unwrap_err();
+                assert_eq!(err.adapter_code(), Some("payload_too_large"));
+                assert_eq!(signer.counter.load(Ordering::SeqCst), 0);
+                assert_eq!(srv.state.lock().unwrap().read_calls, 0);
+            }
+        }
+        let cloud = CloudConnector::with_config(
+            SupabaseRpcConfig::v1(&srv.origin, PUB_KEY).with_strict_request_proof(),
+        )
+        .unwrap()
+        .with_proof_signer(signer.clone());
+        let size = serde_json::to_vec(&json!({"request": read.to_control_body()}))
+            .unwrap()
+            .len() as u64;
+        let budget = ResourceBudget::v1().with_max_control_request_bytes(size);
+        assert_eq!(
+            budget.max_wire_bytes(),
+            ResourceBudget::v1().max_wire_bytes()
+        );
+        let mut meta = CloudResponseMetadata::default();
+        let response = cloud
+            .memoria_read_async(
+                DEFAULT_MEMORIA_READ_RPC,
+                &read,
+                Some(BEARER),
+                None,
+                budget,
+                &mut meta,
+            )
+            .await
+            .unwrap();
+        assert!(response.objects.is_empty());
+        assert_eq!(signer.counter.load(Ordering::SeqCst), 1);
+        assert_eq!(srv.state.lock().unwrap().read_calls, 1);
+    }
+
+    #[tokio::test]
     async fn full_s3_put_head_list_get_tamper_rejection_and_if_none_match_conflict() {
         let srv = start_mock_server().await;
         let conn = connector_for(&srv.origin);
@@ -2293,20 +2448,9 @@ mod supabase_wire_qualification {
 
         // Conflicting archive seal under different digest returns Conflict/archive_conflict.
         let mut arch_conflict = MemoriaCommitRequest::new("acme/memoria-repo", "att-archive-bad");
-        arch_conflict.archive_seals.push(MemoriaArchiveSealRequest {
-            archive_id: "arch-2026-001".to_owned(),
-            archive_format: MemoriaArchiveFormat::Mmba0002,
-            manifest_object_key: "archives/a001/manifest.json".to_owned(),
-            ledger_object_key: None,
-            chunk_keys: vec![],
-            archive_sha256: MEMORIA_LEDGER_GENESIS_SHA256.to_owned(),
-            ledger_sha256: None,
-            record_count: 1,
-            total_bytes: 1,
-            min_record_id: None,
-            max_record_id: None,
-            metadata: None,
-        });
+        let mut conflicting = arch_commit.archive_seals[0].clone();
+        conflicting.archive_sha256 = MEMORIA_LEDGER_GENESIS_SHA256.to_owned();
+        arch_conflict.archive_seals.push(conflicting);
         let conf = conn
             .memoria_commit_async(
                 DEFAULT_MEMORIA_WRITE_RPC,
@@ -2615,4 +2759,84 @@ mod supabase_wire_qualification {
         .await
         .unwrap();
     }
+}
+
+#[test]
+fn wire_220_cross_implementation_fixture_round_trips() {
+    let v: Value =
+        serde_json::from_str(include_str!("../contracts/memoria-v1/examples.json")).unwrap();
+    let request: MemoriaCommitRequest = serde_json::from_value(v["commit"].clone()).unwrap();
+    request.validate().unwrap();
+    assert_eq!(request.to_control_body(), v["commit"]);
+    let result = MemoriaCommitResponse::from_control_response(&v["receipt"]).unwrap();
+    result.validate_against_request(&request).unwrap();
+    assert_eq!(serde_json::to_value(&result).unwrap(), v["receipt"]);
+    let read: MemoriaReadRequest = serde_json::from_value(v["read"].clone()).unwrap();
+    read.validate().unwrap();
+    assert_eq!(read.to_control_body(), v["read"]);
+    let response = MemoriaReadResponse::from_control_response(&v["readback"], &read).unwrap();
+    assert_eq!(serde_json::to_value(&response).unwrap(), v["readback"]);
+    assert_eq!(result.refs, response.refs);
+    assert_eq!(result.archives_sealed, response.archives);
+    assert_eq!(request.objects.len(), response.objects.len());
+    for (put, get) in request.objects.iter().zip(&response.objects) {
+        let mut stored = put.clone();
+        stored.if_none_match = None;
+        assert_eq!(stored, *get);
+        let bytes = get.decode_verified_bytes().unwrap();
+        if let Some(meta) = &get.metadata {
+            assert_eq!(meta["schema_version"], "memoria.git-object-store.v1");
+            let oid = meta["git_oid"].as_str().unwrap();
+            assert_eq!(
+                get.object_key,
+                format!("git/objects/{}/{}", &oid[..2], &oid[2..])
+            );
+            let header = format!(
+                "{} {}\0",
+                meta["git_type"].as_str().unwrap(),
+                meta["git_size"]
+            );
+            assert!(bytes.starts_with(header.as_bytes()));
+            assert_eq!(
+                bytes.len() - header.len(),
+                meta["git_size"].as_u64().unwrap() as usize
+            );
+        }
+    }
+}
+
+#[test]
+fn wire_220_receipt_preserves_exact_mutation_identity() {
+    let v: Value =
+        serde_json::from_str(include_str!("../contracts/memoria-v1/examples.json")).unwrap();
+    let mut req: MemoriaCommitRequest = serde_json::from_value(v["commit"].clone()).unwrap();
+    let receipt = MemoriaCommitResponse::from_control_response(&v["receipt"]).unwrap();
+    let mut duplicate = receipt.clone();
+    duplicate.refs.push(duplicate.refs[0].clone());
+    assert!(duplicate.validate_against_request(&req).is_err());
+    let mut extra = receipt.clone();
+    extra.refs.push(MemoriaRefState {
+        ref_name: "refs/heads/unrequested".into(),
+        ..extra.refs[0].clone()
+    });
+    assert!(extra.validate_against_request(&req).is_err());
+    let mut wrong = receipt.clone();
+    wrong.archives_sealed[0].chunk_keys[0] = "archives/sample/different".into();
+    assert!(wrong.validate_against_request(&req).is_err());
+    wrong = receipt.clone();
+    wrong.archives_sealed[0].min_record_id = Some("0".repeat(32));
+    assert!(wrong.validate_against_request(&req).is_err());
+    req.ref_ops[0].expected_generation = Some(7);
+    for generation in [7, 8, 9] {
+        let mut actual = receipt.clone();
+        actual.refs[0].generation = generation;
+        assert_eq!(
+            actual.validate_against_request(&req).is_ok(),
+            generation == 8
+        );
+    }
+    req.ref_ops[0].expected_generation = Some(u64::MAX);
+    wrong = receipt;
+    wrong.refs[0].generation = u64::MAX;
+    assert!(wrong.validate_against_request(&req).is_err());
 }

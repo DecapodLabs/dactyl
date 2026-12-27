@@ -223,6 +223,7 @@ pub struct ResourceBudget {
     max_rows: u64,
     max_result_bytes: u64,
     max_wire_bytes: u64,
+    max_control_request_bytes: u64,
     max_batch_operations: usize,
     connect_timeout: Duration,
     request_timeout: Duration,
@@ -251,6 +252,7 @@ impl ResourceBudget {
             max_rows: DEFAULT_MAX_ROWS,
             max_result_bytes: DEFAULT_MAX_RESULT_BYTES,
             max_wire_bytes: DEFAULT_MAX_WIRE_BYTES,
+            max_control_request_bytes: u64::MAX,
             max_batch_operations: DEFAULT_MAX_BATCH_OPERATIONS,
             connect_timeout: DEFAULT_CONNECT_TIMEOUT,
             request_timeout: DEFAULT_REQUEST_TIMEOUT,
@@ -295,6 +297,18 @@ impl ResourceBudget {
 
     pub const fn max_wire_bytes(&self) -> u64 {
         self.max_wire_bytes
+    }
+
+    /// Effective serialized control request limit. Response reads retain the wire limit.
+    pub fn max_control_request_bytes(&self) -> u64 {
+        self.max_control_request_bytes.min(self.max_wire_bytes)
+    }
+
+    /// Bound each outgoing RPC or gateway control envelope independently of
+    /// incoming bytes. This can only reduce the general wire limit.
+    pub const fn with_max_control_request_bytes(mut self, bytes: u64) -> Self {
+        self.max_control_request_bytes = bytes;
+        self
     }
 
     pub const fn max_batch_operations(&self) -> usize {
@@ -671,7 +685,7 @@ pub(crate) fn serialize_bounded_json(
         if is_wire_limit_error(&error) {
             preflight_limit(
                 "payload_too_large",
-                "serialized request exceeds max_wire_bytes",
+                "serialized request exceeds its wire byte limit",
             )
         } else {
             DactylError::adapter(AdapterErrorKind::Value, "invalid request value")

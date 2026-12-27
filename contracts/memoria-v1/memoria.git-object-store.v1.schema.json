@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:memoria:git-object-store:v1",
+  "title": "Memoria Git object metadata, chunk manifest or symbolic HEAD",
+  "type": "object",
+  "required": ["schema_version"],
+  "properties": {
+    "schema_version": {"const": "memoria.git-object-store.v1"},
+    "git_oid": {"type": "string", "pattern": "^[0-9a-f]{40}([0-9a-f]{24})?$"},
+    "git_hash": {"enum": ["sha1", "sha256"]},
+    "git_type": {"enum": ["blob", "tree", "commit", "tag"]},
+    "git_size": {"type": "integer", "minimum": 0},
+    "chunked": {"type": "boolean"},
+    "chunk_index": {"type": "integer", "minimum": 0, "maximum": 255},
+    "chunk_count": {"type": "integer", "minimum": 1, "maximum": 256},
+    "framed_byte_len": {"type": "integer", "minimum": 1},
+    "framed_sha256": {"$ref": "#/$defs/digest"},
+    "chunk_keys": {"type": "array", "minItems": 1, "maxItems": 256, "uniqueItems": true, "items": {"type": "string", "minLength": 1}},
+    "chunk_sha256s": {"type": "array", "minItems": 1, "maxItems": 256, "items": {"$ref": "#/$defs/digest"}},
+    "symbolic_ref": {"type": "string", "pattern": "^refs/heads/.+"}
+  },
+  "$defs": {"digest": {"type": "string", "pattern": "^[a-f0-9]{64}$"}},
+  "oneOf": [
+    {"required": ["git_oid", "git_type", "git_hash", "git_size", "chunked"], "properties": {"chunked": {"const": false}}},
+    {"required": ["git_oid", "git_type", "git_hash", "git_size", "chunked", "chunk_count"], "properties": {"chunked": {"const": true}}},
+    {"required": ["git_oid", "chunk_index", "chunk_count"]},
+    {"required": ["git_oid", "git_type", "git_hash", "git_size", "framed_byte_len", "framed_sha256", "chunk_keys", "chunk_sha256s"]},
+    {"required": ["symbolic_ref", "git_hash"]}
+  ],
+  "allOf": [
+    {"if": {"required": ["git_hash"], "properties": {"git_hash": {"const": "sha1"}}}, "then": {"properties": {"git_oid": {"maxLength": 40}}}},
+    {"if": {"required": ["git_hash"], "properties": {"git_hash": {"const": "sha256"}}}, "then": {"properties": {"git_oid": {"minLength": 64}}}}
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:memoria:object-store:v1",
+  "title": "Canonical Memoria v1 message inside the authenticated control envelope",
+  "type": "object",
+  "required": ["schema_version"],
+  "properties": {"schema_version": {"const": "memoria.object-store.v1"}},
+  "oneOf": [
+    {"$ref": "#/$defs/commit"},
+    {"$ref": "#/$defs/receipt"},
+    {"$ref": "#/$defs/read"},
+    {"$ref": "#/$defs/readback"}
+  ],
+  "$defs": {
+    "key": {"type": "string", "minLength": 1, "maxLength": 512},
+    "sha": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "recordId": {"type": "string", "pattern": "^[0-9a-f]{32}$"},
+    "count": {"type": "integer", "minimum": 0},
+    "generation": {"type": "integer", "minimum": 1},
+    "keys": {"type": "array", "items": {"$ref": "#/$defs/key"}, "minItems": 1, "uniqueItems": true},
+    "object": {
+      "type": "object",
+      "required": ["object_key", "object_kind", "content_sha256", "byte_len", "data_b64"],
+      "properties": {
+        "object_key": {"$ref": "#/$defs/key"},
+        "object_kind": {"enum": ["raw", "manifest", "glacier_v2_segment", "glacier_v2_archive_block", "glacier_v2_ledger", "glacier_v2_directory", "overflow_blob", "ledger_segment", "archive_manifest", "archive_chunk", "frontier_state", "lease_state", "resource_lock", "policy_grants", "governance_audit", "presence"]},
+        "byte_len": {"type": "integer", "minimum": 0, "maximum": 1048576},
+        "content_sha256": {"$ref": "#/$defs/sha"},
+        "data_b64": {"type": "string", "contentEncoding": "base64"},
+        "content_type": {"type": "string"},
+        "metadata": {"type": "object"},
+        "if_none_match": {"type": "string", "minLength": 1, "maxLength": 128}
+      }
+    },
+    "op": {
+      "type": "object",
+      "required": ["op", "ref_name"],
+      "properties": {
+        "op": {"enum": ["update", "delete"]},
+        "ref_name": {"$ref": "#/$defs/key"},
+        "expected_target_oid": {"$ref": "#/$defs/key"},
+        "expected_generation": {"$ref": "#/$defs/generation"},
+        "new_target_oid": {"$ref": "#/$defs/key"}
+      },
+      "if": {"properties": {"op": {"const": "update"}}},
+      "then": {"required": ["new_target_oid"]},
+      "else": {"not": {"required": ["new_target_oid"]}},
+      "additionalProperties": false
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["ref_name", "target_oid", "generation"],
+        "properties": {"ref_name": {"$ref": "#/$defs/key"}, "target_oid": {"$ref": "#/$defs/key"}, "generation": {"$ref": "#/$defs/generation"}}
+      },
+      "uniqueItems": true
+    },
+    "archive": {
+      "type": "object",
+      "required": ["archive_id", "archive_format", "manifest_object_key", "chunk_keys", "archive_sha256", "record_count", "total_bytes"],
+      "properties": {
+        "archive_id": {"type": "string", "minLength": 1, "maxLength": 128},
+        "archive_format": {"enum": ["mmba0002", "mmba0001", "tar.gz", "snapshot_v1"]},
+        "manifest_object_key": {"$ref": "#/$defs/key"},
+        "ledger_object_key": {"$ref": "#/$defs/key"},
+        "chunk_keys": {"$ref": "#/$defs/keys", "maxItems": 256},
+        "archive_sha256": {"$ref": "#/$defs/sha"},
+        "ledger_sha256": {"$ref": "#/$defs/sha"},
+        "record_count": {"$ref": "#/$defs/count"},
+        "total_bytes": {"$ref": "#/$defs/count"},
+        "min_record_id": {"$ref": "#/$defs/recordId"},
+        "max_record_id": {"$ref": "#/$defs/recordId"},
+        "metadata": {"type": "object"}
+      }
+    },
+    "commit": {
+      "not": {"properties": {"objects": {"maxItems": 0}, "ref_ops": {"maxItems": 0}, "ledger_appends": {"maxItems": 0}, "archive_seals": {"maxItems": 0}, "index_rows": {"maxItems": 0}, "edges": {"maxItems": 0}}},
+      "required": ["repository_scope", "project_id", "idempotency_key", "objects", "ref_ops", "ledger_appends", "archive_seals", "index_rows", "edges"],
+      "properties": {
+        "schema_version": {}, "actor": {"type": "string"},
+        "repository_scope": {"$ref": "#/$defs/key"}, "project_id": {"$ref": "#/$defs/key"},
+        "idempotency_key": {"type": "string", "minLength": 1},
+        "objects": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/object"}},
+        "ref_ops": {"type": "array", "maxItems": 64, "items": {"$ref": "#/$defs/op"}},
+        "ledger_appends": {"type": "array", "maxItems": 64, "items": {"type": "object", "required": ["ledger_name", "idempotency_key", "entry_kind", "payload_sha256", "byte_len", "payload_b64"], "properties": {"payload_sha256": {"$ref": "#/$defs/sha"}, "byte_len": {"type": "integer", "minimum": 0, "maximum": 262144}}}},
+        "archive_seals": {"type": "array", "maxItems": 16, "items": {"$ref": "#/$defs/archive"}},
+        "index_rows": {"type": "array", "items": {"type": "object", "required": ["record_id", "plane", "object_key"], "properties": {"record_id": {"$ref": "#/$defs/recordId"}}}},
+        "edges": {"type": "array", "items": {"type": "object", "required": ["src", "dst", "kind"]}}
+      },
+      "additionalProperties": false
+    },
+    "receipt": {
+      "required": ["commit_revision", "objects_written", "refs", "ledger_entries", "archives_sealed"],
+      "properties": {
+        "commit_revision": {"$ref": "#/$defs/count"}, "objects_written": {"$ref": "#/$defs/count"},
+        "refs": {"$ref": "#/$defs/refs"},
+        "ledger_entries": {"type": "array", "items": {"type": "object", "required": ["ledger_name", "seq", "entry_sha256"]}},
+        "archives_sealed": {"type": "array", "items": {"$ref": "#/$defs/archive"}},
+        "index_rows_upserted": {"$ref": "#/$defs/count"}, "edges_upserted": {"$ref": "#/$defs/count"}
+      }
+    },
+    "read": {
+      "required": ["repository_scope", "project_id"],
+      "minProperties": 4,
+      "properties": {
+        "schema_version": {}, "repository_scope": {"$ref": "#/$defs/key"}, "project_id": {"$ref": "#/$defs/key"},
+        "object_keys": {"$ref": "#/$defs/keys"}, "head_keys": {"$ref": "#/$defs/keys"},
+        "object_sha256s": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/sha"}},
+        "ref_names": {"$ref": "#/$defs/keys"}, "ref_prefixes": {"$ref": "#/$defs/keys"},
+        "archive_ids": {"$ref": "#/$defs/keys"}, "list_objects": {"type": "object"},
+        "ledger_query": {"type": "object"}, "list_archives": {"type": "object"},
+        "record_query": {"type": "object"}, "edge_query": {"type": "object"}
+      },
+      "additionalProperties": false
+    },
+    "readback": {
+      "required": ["objects", "heads", "refs", "archives", "records", "edges"],
+      "properties": {
+        "objects": {"type": "array", "items": {"$ref": "#/$defs/object"}},
+        "heads": {"type": "array", "items": {"type": "object", "required": ["object_key", "content_sha256", "byte_len"]}},
+        "refs": {"$ref": "#/$defs/refs"}, "archives": {"type": "array", "items": {"$ref": "#/$defs/archive"}},
+        "records": {"type": "array"}, "edges": {"type": "array"}, "ledger_page": {"type": "object"},
+        "objects_truncated": {"type": "boolean"}, "archives_truncated": {"type": "boolean"},
+        "next_object_cursor": {"type": "string"}, "next_archive_cursor": {"type": "string"}
+      }
+    }
+  }
+}
