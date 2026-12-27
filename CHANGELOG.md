@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.30.2](https://github.com/DecapodLabs/dactyl/compare/v0.30.1...v0.30.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **memoria:** bind archive and ref receipts to bounded control requests ([#223](https://github.com/DecapodLabs/dactyl/issues/223), [#220](https://github.com/DecapodLabs/dactyl/issues/220)) ([9ff8653](https://github.com/DecapodLabs/dactyl/commit/9ff8653c6b92c195ccfe1ce425c4bb436012b941))
+* **memoria:** validate bounded requests and bind ref and archive receipts ([70654f3](https://github.com/DecapodLabs/dactyl/commit/70654f3919a4f8c1815e5e618108da2a0af1d76b))
+
 ## [0.30.1](https://github.com/DecapodLabs/dactyl/compare/v0.30.0...v0.30.1) (2026-12-26)
 
 
