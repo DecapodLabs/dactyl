@@ -210,6 +210,11 @@
       "id": "cp_merge_origin_main_0303",
       "summary": "Merge origin/main (0.30.3), reconcile reviewed_sources_digest, and refresh specs/entrypoints inside Linux proof container",
       "input_digest": "sha256:e6335ecb9061bd0bfa4a9cf7307acc39a7b1e00f6069c18f3b30657c66d7c76b"
+    },
+    {
+      "id": "cp_spec_reviews_bound_01",
+      "summary": "Bind canonical spec reviews (ARCHITECTURE, INTERFACES, SECURITY, OPERATIONS) inside Linux proof container",
+      "input_digest": "sha256:19a9ce86ea848b01510b465c969258740de590f2b60289a522ff52988f3cd13d"
     }
   ],
   "intents": {
@@ -249,6 +254,40 @@
         "decapod validate"
       ],
       "schema_version": "1.1.0",
+      "spec_reviews": [
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/ARCHITECTURE.md",
+          "reason": "Verified ARCHITECTURE.md preserves zero-runtime-impact documentation boundary and reconciled proof digest after merging origin/main (0.30.3).",
+          "reviewed_code_fingerprint": "8d6f47b593d163ff1f74ce9ade3d791ec61731cd2bf475b86b903ccecc2d0cc8",
+          "reviewed_diff_fingerprint": "23315cd96af914b641daffb95ed272a4c6e703f425bbeeffab30387a3184d067",
+          "spec_material_hash": "57d6b2d7222e7929ed614c595eca30e16ae55a8e3825d8f8c0442625cb172a9f"
+        },
+        {
+          "disposition": "updated",
+          "path": ".decapod/managed/specs/INTERFACES.md",
+          "reason": "Verified INTERFACES.md documents README.md and docs/control-rpc.md public documentation updates with zero public Rust API or wire changes.",
+          "reviewed_code_fingerprint": "8d6f47b593d163ff1f74ce9ade3d791ec61731cd2bf475b86b903ccecc2d0cc8",
+          "reviewed_diff_fingerprint": "23315cd96af914b641daffb95ed272a4c6e703f425bbeeffab30387a3184d067",
+          "spec_material_hash": "8ee105a682b12b3ea669229ed1ea7a4485652ac272e0461e0dec78ef22c433a7"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/OPERATIONS.md",
+          "reason": "Documentation-only PR introduces no operational, release, or deployment workflow changes beyond merged origin/main.",
+          "reviewed_code_fingerprint": "8d6f47b593d163ff1f74ce9ade3d791ec61731cd2bf475b86b903ccecc2d0cc8",
+          "reviewed_diff_fingerprint": "23315cd96af914b641daffb95ed272a4c6e703f425bbeeffab30387a3184d067",
+          "spec_material_hash": "75309bcdbac6760cd6b351b2f24b89b2d30b70300d5e3bbb1b58d8d6746eef04"
+        },
+        {
+          "disposition": "unchanged_with_reason",
+          "path": ".decapod/managed/specs/SECURITY.md",
+          "reason": "Documentation-only PR (README.md and docs/control-rpc.md) introduces no security, auth, egress, or CI workflow changes beyond merged origin/main.",
+          "reviewed_code_fingerprint": "8d6f47b593d163ff1f74ce9ade3d791ec61731cd2bf475b86b903ccecc2d0cc8",
+          "reviewed_diff_fingerprint": "23315cd96af914b641daffb95ed272a4c6e703f425bbeeffab30387a3184d067",
+          "spec_material_hash": "d358ac20e107715afa72dfd9e5f313dd6ec39b93549ef1f048dc0eed3e166b8d"
+        }
+      ],
       "state": "APPROVED",
       "stop_conditions": [],
       "title": "Tighten public README and RPC contract documentation for outcome-first clarity",
@@ -257,7 +296,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798388095Z"
+      "updated_at": "1798408170Z"
     },
     "trajectory": {
       "active_boundaries": [
