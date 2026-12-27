@@ -121,7 +121,7 @@ source = ".github/workflows/release.yml"
 
 [proof.required_profile]
 id = "repo.pr-readiness.v1"
-reviewed_sources_digest = "sha256:ed0c2b91f7244549a677f5c28d8c6ab450180c93ec1a5dcaced7569fdb99e3a9"
+reviewed_sources_digest = "sha256:b083e2b8ed47c169687cf49852b0685f936f3250b597d106996e0842e7bfb4c6"
 
 [repo]
 architecture_direction = "library"
