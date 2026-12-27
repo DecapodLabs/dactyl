@@ -153,7 +153,7 @@ class TestDactylWorkflows(unittest.TestCase):
         self.assertGreater(cascade_idx, publish_idx, "Cascade step must run after Publish to crates.io")
 
         required_snippets = [
-            "googleapis/release-please-action@v4",
+            "googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4",
             "steps.release.outputs.release_created",
             "workflow_dispatch:",
             "CASCADE_APP_ID",

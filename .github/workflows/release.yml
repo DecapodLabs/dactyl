@@ -1,10 +1,6 @@
 name: Release
 
-permissions:
-  contents: write
-  pull-requests: write
-  id-token: write
-  packages: write
+permissions: {}
 
 on:
   push:
@@ -23,10 +19,12 @@ jobs:
     name: Release (Publish)
     runs-on: ubuntu-latest
     environment: release
+    permissions:
+      contents: read
     if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
     steps:
       - name: Generate GitHub App token
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
         id: generate-token
         with:
           app-id: ${{ secrets.GH_APP_ID }}
@@ -35,7 +33,7 @@ jobs:
 
       - name: Run release-please
         id: release
-        uses: googleapis/release-please-action@v4
+        uses: googleapis/release-please-action@5c625bfb5d1ff62eadeeb3772007f7f66fdcf071 # v4
         with:
           release-type: rust
           target-branch: main
@@ -43,7 +41,7 @@ jobs:
 
       - name: Checkout
         if: ${{ steps.release.outputs.release_created }}
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           fetch-depth: 0
           token: ${{ steps.generate-token.outputs.token }}
@@ -51,7 +49,7 @@ jobs:
 
       - name: Install Rust toolchain
         if: ${{ steps.release.outputs.release_created }}
-        uses: dtolnay/rust-toolchain@stable
+        uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
 
       - name: Publish to crates.io
         if: ${{ steps.release.outputs.release_created }}
@@ -80,7 +78,7 @@ jobs:
         id: cascade_app_token
         if: ${{ github.repository == 'DecapodLabs/dactyl' && (steps.release.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch') && steps.cascade_creds.outputs.source == 'cascade_app' }}
         continue-on-error: true
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
         with:
           app-id: ${{ secrets.CASCADE_APP_ID }}
           private-key: ${{ secrets.CASCADE_APP_PRIVATE_KEY }}
@@ -91,7 +89,7 @@ jobs:
         id: gh_cascade_app_token
         if: ${{ github.repository == 'DecapodLabs/dactyl' && (steps.release.outputs.release_created == 'true' || github.event_name == 'workflow_dispatch') && steps.cascade_creds.outputs.source == 'gh_app' }}
         continue-on-error: true
-        uses: actions/create-github-app-token@v2
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
         with:
           app-id: ${{ secrets.GH_APP_ID }}
           private-key: ${{ secrets.GH_APP_PRIVATE_KEY }}
