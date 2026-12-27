@@ -209,6 +209,11 @@
       "id": "chk_dactyl_reviews",
       "summary": "Checkpoint canonical spec reviews bound to committed diff",
       "input_digest": "sha256:e65418426e7646ad61fabbc9769a53a0bbe0b15b90461b472905628cd06f18df"
+    },
+    {
+      "id": "chk_dactyl_final",
+      "summary": "Bind canonical spec reviews and checkpoint with refreshed manifest",
+      "input_digest": "sha256:b26354fb410249b245c680be32d348c045c6e45ec83f65d68256745e1f58513d"
     }
   ],
   "intents": {
@@ -288,7 +293,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798355617Z"
+      "updated_at": "1798355832Z"
     },
     "trajectory": {
       "active_boundaries": [
