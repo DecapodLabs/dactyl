@@ -3,8 +3,8 @@
 `LogicalConnector::control_request` and `CloudConnector::control_request` send
 one opaque JSON argument to a trusted native Supabase function. Enable `supabase`.
 This is separate from account/billing routes and the existing SQL query/batch
-carrier. Propodus still owns repository identity, accepted policy, effective
-owner/delegated authority, expiry, revocation and audit decisions.
+carrier. The hosted service still owns repository identity, accepted policy,
+effective owner/delegated authority, expiry, revocation and audit decisions.
 
 ```rust,no_run
 use dactyl_db::{DactylError, LogicalConnector, OperationKind, ResourceBudget, UserSession};
@@ -51,7 +51,7 @@ applies to both successful and failed responses independently of Content-Length.
 JSON values are limited to depth 64 by the shared native JSON guard. SQL, row,
 cell and decoded-datastore-result limits do not apply to this opaque channel.
 Oversized/deep requests fail before dispatch. Use a smaller wire bound where the
-service requires it; Propodus currently accepts at most 16 KiB request JSON.
+service requires it; the hosted service currently accepts at most 16 KiB request JSON.
 
 Missing/invalid managed bearer fails locally; expired/revoked bearer and permission
 denials remain typed remote errors. Native schema/function errors, rate limits
@@ -115,15 +115,15 @@ As reviewed on 2026-11-14, accepted Decapod `master` still pins Dactyl 0.16.1.
 Its 0.17.0 dependency adoption, repository-access control wiring through its
 private managed-session custody, and real consumer qualification remain tracked
 in [Decapod #1590](https://github.com/DecapodLabs/decapod/issues/1590).
-[Propodus #89](https://github.com/DecapodLabs/propodus/issues/89) owns the service
-policy boundary. Registry publication does not imply that either consumer
-integration or deployed authorization acceptance has passed.
+The hosted service separately owns the server-side policy boundary. Registry
+publication does not imply that either consumer integration or deployed
+authorization acceptance has passed.
 
 `tests/control_rpc.rs` exercises the actual exported connector and native HTTP
 boundary, including discovery, headers, opaque JSON, rejection, bounds, redaction,
 timeouts and lost acknowledgements. These loopback fixtures prove transport only.
-Native PostgreSQL/Propodus migration 016 authorization and hosted managed-Auth
-acceptance are **unexecuted by this fixture suite** and must be independently
-recorded with the deployed revision, SDK release, principals, grants/denials,
-expiry/revocation, audits and cleanup. Mocked permission responses do not prove
-owner authority or complete cloud owner repair.
+Native PostgreSQL server-side authorization and hosted managed-Auth acceptance
+are **unexecuted by this fixture suite** and must be independently recorded with
+the deployed revision, SDK release, principals, grants/denials, expiry/revocation,
+audits and cleanup. Mocked permission responses do not prove owner authority or
+complete cloud owner repair.

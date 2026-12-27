@@ -1,8 +1,7 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "2f5df1630a5cc4dcd7716d52f8440005676b95f8",
-    "release": "v0.30.2",
+    "accepted_commit": "d367899666afe2782bd5fa9a8d8aff12a7463ad1",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -185,35 +184,26 @@
     }
   },
   "change": {
-    "id": "change_01MAV0D257AK52NWG5HWSJ5V8W",
-    "base_commit": "2f5df1630a5cc4dcd7716d52f8440005676b95f8",
+    "id": "change_01MAW43V7Y7XWZJEDD0RKQVAHZ",
+    "base_commit": "d367899666afe2782bd5fa9a8d8aff12a7463ad1",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim-dactyl-sidecar-215": {
-      "statement": "DecapodLabs/dactyl control plane runs on [repo].backend = local + [state].backend = sidecar (private DecapodLabs/dactyl.decapod) with 36/36 tables verified, 0 mismatches, zero recreated decapod.db, and full dactyl-proof:0.204.0-debian validation passing.",
-      "falsifier": "decapod state verify reports any row-count/SHA-256 mismatch, decapod state status reports legacy_sqlite_bytes != null, or decapod validate inside localhost/dactyl-proof:0.204.0-debian reports publication_ready != true.",
-      "status": "supported",
-      "proof_refs": [
-        "migrate_receipt:backup_sha256=924be579251a2bd01ca954b9db9a73a581acedd369a1d94a4fc802354fb8ae07",
-        "sidecar_remote:DecapodLabs/dactyl.decapod(isPrivate=true,refs=40)",
-        "verify_receipt:tables_checked=36,row_count_mismatches=0,sha256_mismatches=0"
-      ]
+    "claim-dactyl-docs-1": {
+      "statement": "Public README leads with user outcomes, Quick Start, and 0.30.2 crate version; docs/control-rpc.md removes private issue and internal migration references while preserving loopback transport-only disclaimers",
+      "falsifier": "README.md lacks Quick Start or 0.30.2 version, or docs/control-rpc.md retains private issue or migration references or drops loopback transport disclaimer",
+      "status": "open"
     }
   },
   "checkpoints": [
     {
-      "id": "chk-dactyl-sidecar-1",
-      "summary": "Declare [state] Memoria sidecar config (private DecapodLabs/dactyl.decapod), reconcile v0.30.2 reviewed_sources_digest, and update living specs with verified ETL receipt (#215).",
-      "input_digest": "sha256:6b104b05df5eff4c8a738b10bc2b6e4653d9d9b7f6d967141a6e9554f704b618",
-      "proof_refs": [
-        "sidecar:DecapodLabs/dactyl.decapod-private-40-refs",
-        "verify_receipt:36/36-tables-0-mismatches"
-      ]
+      "id": "chk-dactyl-docs-1",
+      "summary": "Tighten public README and RPC contract documentation for outcome-first clarity",
+      "input_digest": "sha256:b837b048f3d97e7b09e291a748232edc5f8f83b7d5168da661f4b31f6401a5d6"
     }
   ],
   "intents": {
-    "intent:change_01MAV0D257AK52NWG5HWSJ5V8W": {
+    "intent:change_01MAW43V7Y7XWZJEDD0RKQVAHZ": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -223,114 +213,58 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAV0D257AK52NWG5HWSJ5V8W",
+      "id": "intent:change_01MAW43V7Y7XWZJEDD0RKQVAHZ",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "ops(decapod): lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#215)\n\nExecute v0.204.0 lift-and-shift ETL cutover from legacy 63.8 MiB SQLite decapod.db to [repo].backend = local Memoria sidecar (DecapodLabs/dactyl.decapod), update .decapod/config.toml and living specs, validate publication readiness inside dactyl-proof:0.204.0-debian, and close #215.",
-      "refined_intent": "ops(decapod): lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#215)\n\nExecute v0.204.0 lift-and-shift ETL cutover from legacy 63.8 MiB SQLite decapod.db to [repo].backend = local Memoria sidecar (DecapodLabs/dactyl.decapod), update .decapod/config.toml and living specs, validate publication readiness inside dactyl-proof:0.204.0-debian, and close #215.",
+      "raw_intent": "Tighten public README and RPC contract documentation for outcome-first clarity",
+      "refined_intent": "Tighten public README and RPC contract documentation for outcome-first clarity",
       "status": "refined",
       "updated_sequence": 3
     }
   },
   "sections": {
     "plan": {
-      "constraints": {
-        "file_touch_budget": null,
-        "forbidden_paths": []
-      },
-      "deferred_questions": [],
-      "human_questions": [],
-      "intent": "ops(decapod): lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#215)\n\nExecute v0.204.0 lift-and-shift ETL cutover from legacy 63.8 MiB SQLite decapod.db to [repo].backend = local Memoria sidecar (DecapodLabs/dactyl.decapod), update .decapod/config.toml and living specs, validate publication readiness inside dactyl-proof:0.204.0-debian, and close #215.",
-      "phases": [],
+      "constraints": {},
+      "intent": "Tighten public README and RPC contract documentation for outcome-first clarity",
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "spec_reviews": [
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Documented four-plane Memoria sidecar control-plane topology (DecapodLabs/dactyl Plane 1, private DecapodLabs/dactyl.decapod Planes 2 & 3, host-local Plane 4 witnesses.db) and v0.30.2 reviewed_sources_digest reconciliation (#215).",
-          "reviewed_code_fingerprint": "ae1e26b21628e0162968aa705c5e575c9840e9f8b67fc9e99345462c2caf8be8",
-          "reviewed_diff_fingerprint": "350947e91074e9a7c217644f1fe4501e48995ac722e67f8d77378cad3d9fcbcf",
-          "spec_material_hash": "2d6bbd63c48e045e6b3b27677bf8f27a4f0d59ef79a04dde37bd076439965d78"
-        },
-        {
-          "disposition": "unchanged_with_reason",
-          "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "No public dactyl-db Rust API, Cargo dependency, workflow, or proof command interface changed; only generated codebase attestation fingerprint refreshed for accepted v0.30.2.",
-          "reviewed_code_fingerprint": "ae1e26b21628e0162968aa705c5e575c9840e9f8b67fc9e99345462c2caf8be8",
-          "reviewed_diff_fingerprint": "350947e91074e9a7c217644f1fe4501e48995ac722e67f8d77378cad3d9fcbcf",
-          "spec_material_hash": "b9fe2e6722fc4f0b94e46ff73a4df997252ce5924a00735dbfaf520faf4313cf"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented verified v0.204.0 lift-and-shift ETL receipt (63.8 MiB -> 1.84 MiB / 1.36 MiB packed, 36/36 tables verified, 113,060 broker read rows reclaimed), sidecar health checks, container validation mount contract, and non-destructive rollback (#215).",
-          "reviewed_code_fingerprint": "ae1e26b21628e0162968aa705c5e575c9840e9f8b67fc9e99345462c2caf8be8",
-          "reviewed_diff_fingerprint": "350947e91074e9a7c217644f1fe4501e48995ac722e67f8d77378cad3d9fcbcf",
-          "spec_material_hash": "75309bcdbac6760cd6b351b2f24b89b2d30b70300d5e3bbb1b58d8d6746eef04"
-        },
-        {
-          "disposition": "updated",
-          "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented private_only sidecar enforcement bound to private DecapodLabs/dactyl.decapod, zero-SQLite-in-Git boundary, Plane 4 host witness isolation, and preserved dactyl-db crate security guarantees (#215).",
-          "reviewed_code_fingerprint": "ae1e26b21628e0162968aa705c5e575c9840e9f8b67fc9e99345462c2caf8be8",
-          "reviewed_diff_fingerprint": "350947e91074e9a7c217644f1fe4501e48995ac722e67f8d77378cad3d9fcbcf",
-          "spec_material_hash": "74410872ab4a8a176df43c6fe2c035afad78a7b641d81e46d5137eb700046f03"
-        }
-      ],
-      "state": "APPROVED",
-      "stop_conditions": [],
-      "title": "ops(decapod): lift-and-shift ETL cutover to [repo].backend = \"local\" Memoria sidecar (#215)",
+      "state": "DRAFT",
+      "title": "Tighten public README and RPC contract documentation for outcome-first clarity",
       "todo_ids": [
-        "bend_01mav0bg1b6xdcg1"
+        "docs_01maw3ssn1pv8aw4"
       ],
-      "unknowns": [],
-      "unresolved_contradictions": [],
-      "updated_at": "1798350702Z"
+      "updated_at": "1798387658Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:a333e74da292232d8e23b64f6137f58a46c2345cb9056587112aa80d254036ca",
-      "checks": [
-        {
-          "name": "private-sidecar-push",
-          "status": "passed"
-        },
-        {
-          "name": "specs-refresh",
-          "status": "passed"
-        },
-        {
-          "name": "state-migrate-verify",
-          "status": "passed"
-        }
-      ],
+      "artifact_hash": "sha256:720a576afded85cf8f3719a211749d223f846e0234a5812e491b8ad353bb0bfd",
+      "checks": [],
       "current_phase": "intent",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAV0D257AK52NWG5HWSJ5V8W",
+            "intent_id": "intent:change_01MAW43V7Y7XWZJEDD0RKQVAHZ",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAV0D257AK52NWG5HWSJ5V8W",
+            "intent_id": "intent:change_01MAW43V7Y7XWZJEDD0RKQVAHZ",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAV0D2BKEBCK0MMZNSSKH3CR",
+            "detail": "trajectory:branch_01MAW43VFWB9N74A8K50KSBVFZ",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAV0D257AK52NWG5HWSJ5V8W",
+            "intent_id": "intent:change_01MAW43V7Y7XWZJEDD0RKQVAHZ",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -339,29 +273,25 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAV0D2BKEBCK0MMZNSSKH3CR": {
+          "branch_01MAW43VFWB9N74A8K50KSBVFZ": {
             "evidence_only": true,
-            "id": "branch_01MAV0D2BKEBCK0MMZNSSKH3CR",
-            "intent_id": "intent:change_01MAV0D257AK52NWG5HWSJ5V8W",
+            "id": "branch_01MAW43VFWB9N74A8K50KSBVFZ",
+            "intent_id": "intent:change_01MAW43V7Y7XWZJEDD0RKQVAHZ",
             "steps": [
               {
                 "action": "trajectory.record",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".decapod/config.toml",
-                  ".github/workflows/decapod-validate.yml",
-                  "tools/proof/Containerfile",
-                  ".decapod/config.toml",
+                  "README.md",
+                  "docs/control-rpc.md",
+                  "Cargo.toml",
+                  "README.md",
+                  "docs/control-rpc.md",
+                  ".decapod/managed/specs/INTENT.md",
                   ".decapod/managed/specs/ARCHITECTURE.md",
-                  ".decapod/managed/specs/OPERATIONS.md",
-                  ".decapod/managed/specs/SECURITY.md",
-                  "decapod state migrate --verify: 36/36 tables, 131073->18013 rows, 113060 broker read rows reclaimed (47855263 bytes), 66895872B -> 1929963B (1430883B packed)"
+                  ".decapod/managed/specs/INTERFACES.md"
                 ],
-                "proof_refs": [
-                  "state-migrate-verify",
-                  "private-sidecar-push",
-                  "specs-refresh"
-                ],
+                "proof_refs": [],
                 "scope": [
                   "root"
                 ],
@@ -374,20 +304,19 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [
-        "decapod state migrate --verify: 36/36 tables, 131073->18013 rows, 113060 broker read rows reclaimed (47855263 bytes), 66895872B -> 1929963B (1430883B packed)"
-      ],
+      "evidence": [],
       "inspected_files": [
-        ".decapod/config.toml",
-        ".github/workflows/decapod-validate.yml",
-        "tools/proof/Containerfile"
+        "Cargo.toml",
+        "README.md",
+        "docs/control-rpc.md"
       ],
-      "intent_id": "intent:change_01MAV0D257AK52NWG5HWSJ5V8W",
+      "intent_id": "intent:change_01MAW43V7Y7XWZJEDD0RKQVAHZ",
       "modified_files": [
-        ".decapod/config.toml",
         ".decapod/managed/specs/ARCHITECTURE.md",
-        ".decapod/managed/specs/OPERATIONS.md",
-        ".decapod/managed/specs/SECURITY.md"
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        "README.md",
+        "docs/control-rpc.md"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -395,10 +324,10 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAV0D2BKEBCK0MMZNSSKH3CR",
+      "run_id": "branch_01MAW43VFWB9N74A8K50KSBVFZ",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "bend_01mav0bg1b6xdcg1",
+      "task_id": "docs_01maw3ssn1pv8aw4",
       "tool_calls": [],
       "unresolved_assumptions": []
     }

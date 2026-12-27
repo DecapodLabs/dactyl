@@ -1,5 +1,12 @@
 # Interfaces
 
+## Public README and Control RPC Documentation Surface (`docs_01maw3ssn1pv8aw4`)
+
+- **Preserved `dactyl-db 0.30.2` public Rust API (`src/lib.rs`, `Cargo.toml`)**: Zero public Rust API, feature-flag, wire-protocol, or dependency changes.
+- **Updated public documentation (`README.md`, `docs/control-rpc.md`)**:
+  - `README.md` presents `Quick start` with `dactyl-db = { version = "0.30.2", features = ["sqlite", "neon", "supabase"] }` directly below the opening summary, keeps `Connection::inspect_snapshot` in its dedicated `Bounded local diagnostics` section, aligns release verification text with the `0.30.x` series, and uses neutral hosted service terminology while keeping ambient environment variables (`DATASTORE`, `DATASTORE_ROUTE`, `DATASTORE_TOKEN`, `DACTYL_SQLITE_LIBRARY`, `DACTYL_LIVE_PROPODUS_ROUTE`) accurate.
+  - `docs/control-rpc.md` documents `LogicalConnector::control_request` / `CloudConnector::control_request` wire bounds, `OperationKind::{Read, Write}` classification, and loopback transport-only proof disclaimers without private repository issue links or internal server migration numbers.
+
 ## Memoria v1 interoperability
 
 The canonical transport uses `memoria.object-store.v1`. Git metadata inside an object uses `memoria.git-object-store.v1`. The examples and Draft 2020-12 schemas under `contracts/memoria-v1` show both in one exchange. The client accepts one to 256 distinct chunks in each seal. Optional record bounds are ordered 32-character lowercase hexadecimal values. A receipt must preserve ordered membership, record bounds and ledger identity.
@@ -518,7 +525,7 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ae1e26b21628e0162968aa705c5e575c9840e9f8b67fc9e99345462c2caf8be8`
+- Repository signal fingerprint: `8c7158eae097022da4650959da0bd387c6e99ba229420620e3373dd1cec60cd6`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -1,5 +1,10 @@
 # Architecture
 
+## Public Documentation Boundary & Zero-Runtime-Impact Alignment (`docs_01maw3ssn1pv8aw4`)
+
+- **Documentation-only boundary (`README.md`, `docs/control-rpc.md`)**: Tightens public documentation to describe `dactyl-db 0.30.2` through user-facing outcomes, public wire contracts, and honest transport-only fixture limits without leaking private repository links, internal service naming, or internal server migration numbers. Zero Rust source files (`src/`), Cargo dependencies (`Cargo.toml`, `Cargo.lock`), proof commands (`tools/proof/check.py`), or CI workflows (`.github/workflows/*`) are modified.
+- **Preserved trust, egress, and transport boundaries**: Maintains exact wire compatibility notes (including `DACTYL_LIVE_PROPODUS_ROUTE` in `tests/storage_fixtures.rs` and `Connection::inspect_snapshot` under `Bounded local diagnostics`) and preserves `docs/trust-and-egress-inventory.md` and `tests/control_rpc.rs` loopback-only proof disclaimers.
+
 ## Repository Control-Plane Memoria Sidecar Topology (issue #215)
 
 - **Four-plane control-plane separation (`.decapod/config.toml`)**: `DecapodLabs/dactyl` retains `[repo].backend = "local"` and explicitly binds `[state]` (`backend = "sidecar"`, `suffix = ".decapod"`, `remote_url = "https://github.com/DecapodLabs/dactyl.decapod.git"`, `private_only = true`), separating the four repository control-plane surfaces:
@@ -416,7 +421,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ae1e26b21628e0162968aa705c5e575c9840e9f8b67fc9e99345462c2caf8be8`
+- Repository signal fingerprint: `8c7158eae097022da4650959da0bd387c6e99ba229420620e3373dd1cec60cd6`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

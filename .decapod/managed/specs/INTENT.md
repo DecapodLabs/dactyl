@@ -1,5 +1,10 @@
 # Intent
 
+## Outcome-first public README and RPC contract documentation clarity (`docs_01maw3ssn1pv8aw4`)
+
+- **Outcome-first README opening and version parity (`README.md`, `Cargo.toml`)**: Moves the `Quick start` installation and usage examples immediately after the opening outcome summary so Rust consumers see crate installation (`dactyl-db = "0.30.2"` matching `Cargo.toml`), explicit local SQLite handles, and remote context usage before lower-level diagnostic APIs (`Connection::inspect_snapshot` remains under `Bounded local diagnostics`). Replaces stale `0.18.0`/`0.18.x` examples, internal service prose, and internal handoff issue references with clear user-facing hosted service wording while preserving `docs/trust-and-egress-inventory.md` contracts and accurate wire/environment-variable documentation.
+- **Public documentation boundary for control RPC (`docs/control-rpc.md`)**: Removes private repository issue links and internal server migration numbering from `docs/control-rpc.md` while keeping the wire RPC contract, `ResourceBudget` bounds, and the explicit disclaimer that loopback fixtures in `tests/control_rpc.rs` prove transport behavior only and do not attest hosted authorization or managed-Auth acceptance.
+
 ## Strict `dactyl -
 
 > memoria` release cascade topology (`cicd_01mat5hqnwhgdtd6`)
@@ -364,7 +369,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `ae1e26b21628e0162968aa705c5e575c9840e9f8b67fc9e99345462c2caf8be8`
+- Repository signal fingerprint: `8c7158eae097022da4650959da0bd387c6e99ba229420620e3373dd1cec60cd6`
 - Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

@@ -16,6 +16,96 @@ design, migration ids and ordering, grouping policy, retries, analytics, and
 business intelligence. Dactyl owns only physical execution, local durability,
 atomic batch boundaries, access mode, and result/error normalization.
 
+## Quick start
+
+Add `dactyl-db` (Rust and Cargo 1.85 or newer) with the features you need:
+
+```toml
+[dependencies]
+dactyl-db = { version = "0.30.2", features = ["sqlite", "neon", "supabase"] }
+```
+
+For independent per-workspace selection, use `LogicalTarget::local` (local
+SQLite) and `LogicalTarget::cloud` (Decapod Cloud) with `LogicalConnector` as
+described in [logical connectors](docs/cloud-connectors.md).
+Local resolves to SQLite; Decapod Cloud discovers the native Supabase RPC
+profile and uses the current managed user access token (with optional
+caller-supplied `DPoP` proofs via `RequestProofSigner`). The caller retains
+private session and key custody.
+
+For an explicit local route, open a `Connection` directly:
+
+```rust
+use dactyl_db::{Connection, DatastoreRoute, Parameter};
+
+let db = Connection::open(DatastoreRoute::sqlite("/tmp/app.db"))?;
+db.write(
+    "update accounts set last_seen = $1 where id = $2",
+    &[Parameter::Integer(1_725_000_000), Parameter::Integer(7)],
+)?;
+```
+
+Or use the ambient compatibility API with environment selectors:
+
+```text
+DATASTORE=sqlite DATASTORE_ROUTE=/path/to/app.db
+# or
+DATASTORE=neon DATASTORE_ROUTE=https://your-neon-service.example DATASTORE_TOKEN=...
+# or
+DATASTORE=supabase DATASTORE_ROUTE=https://storage-service.example DATASTORE_TOKEN=...
+```
+
+```rust
+use dactyl_db::{read, write, Parameter};
+
+fn load_app_rows() -> Result<(), dactyl_db::DactylError> {
+    write(
+        "insert into app_events (name) values ($1)",
+        &[Parameter::Text("opened".into())],
+    )?;
+
+    let rows = read("select name from app_events order by id", &[])?;
+    for row in rows.iter() {
+        println!("{}", row.get_str("name")?);
+    }
+    Ok(())
+}
+```
+
+Remote callers provide application-owned context separately from the physical
+route. The context payload must be a JSON object and its fields are opaque to
+Dactyl:
+
+```rust
+use dactyl_db::{Connection, DatastoreRoute, StorageContext};
+use serde_json::json;
+
+let context = StorageContext::new(
+    1,
+    json!({"opaque_target": "target", "opaque_session": "session"}),
+)?;
+let db = Connection::open_with_context(
+    DatastoreRoute::neon("https://your-neon-service.example", None),
+    Some(context),
+)?;
+```
+
+Neon requests without a valid context fail closed with a typed
+`authentication_required` or `invalid_context` error before Dactyl sends SQL.
+
+Use an explicit physical batch and generated-key result when those semantics
+matter:
+
+```rust
+use dactyl_db::{Connection, DatastoreRoute, Operation, Parameter};
+
+let db = Connection::open(DatastoreRoute::sqlite("/tmp/app.db"))?;
+let result = db.atomic(&[
+    Operation::schema("create table if not exists events (id integer primary key, name text)", Vec::new()),
+    Operation::write("insert into events (name) values ($1)", vec![Parameter::Text("opened".into())]),
+])?;
+```
+
 ## Rust compatibility
 
 Dactyl requires Rust and Cargo 1.85 or newer. Consumers using Rust 1.75 must
@@ -178,10 +268,11 @@ values remain distinct through the public row contract.
 
 Schema versioning, migration ordering, import from legacy stores,
 retry/backoff, idempotency keys, and domain-level version/CAS policy remain
-with Decapod or Propodus; Dactyl owns the physical local SQLite maintenance
-contract described below. The Neon adapter maps the stable Propodus v1 error
-codes it receives, but it does not invent the resource-route translation or
-claim live cloud parity when that service contract is unavailable.
+with the calling application or hosted service; Dactyl owns the physical local
+SQLite maintenance contract described below. The Neon adapter maps the stable
+hosted service v1 error codes it receives, but it does not invent the
+resource-route translation or claim live cloud parity when that service
+contract is unavailable.
 
 ## Explicit SQLite maintenance and recovery
 
@@ -249,7 +340,7 @@ that higher-level process boundary.
 cases run against the local store and, when the `neon` feature is enabled, an
 in-process executing mock that speaks the Neon `/query` and `/batch` envelope.
 
-| Case | Local SQLite | Neon executing mock | Live Propodus / Vercel Neon |
+| Case | Local SQLite | Neon executing mock | Live hosted service / Vercel Neon |
 |---|---|---|---|
 | Parameterized read/write and result normalization | proved | proved | unavailable unless `DACTYL_LIVE_PROPODUS_ROUTE` is set; still not claimed here |
 | Explicit caller-owned ids and affected-row counts | proved | proved | unavailable |
@@ -263,96 +354,6 @@ in-process executing mock that speaks the Neon `/query` and `/batch` envelope.
 A skipped live backend is recorded as `unavailable`, never `passed`. Local
 CAS is a zero-row observation on a caller-owned `version` predicate. Dactyl
 does not invent a version-conflict policy for the local store.
-
-## Quick start
-
-```toml
-[dependencies]
-dactyl-db = { version = "0.18.0", features = ["sqlite", "neon", "supabase"] }
-```
-
-For independent per-workspace selection, use `LogicalTarget::local` (local
-SQLite) and `LogicalTarget::cloud` (Decapod Cloud) with `LogicalConnector` as
-described in [logical connectors](docs/cloud-connectors.md).
-Local resolves to SQLite; Decapod Cloud discovers the native Supabase RPC
-profile and uses the current managed user access token (with optional
-caller-supplied `DPoP` proofs via `RequestProofSigner`). The caller retains
-private session and key custody.
-
-The explicit ambient compatibility API instead selects these file/service routes:
-
-```text
-DATASTORE=sqlite DATASTORE_ROUTE=/path/to/app.db
-# or
-DATASTORE=neon DATASTORE_ROUTE=https://propodus.example DATASTORE_TOKEN=...
-# or
-DATASTORE=supabase DATASTORE_ROUTE=https://storage-service.example DATASTORE_TOKEN=...
-```
-
-Use the same calls for these explicit backends:
-
-```rust
-use dactyl_db::{read, write, Parameter};
-
-fn load_app_rows() -> Result<(), dactyl_db::DactylError> {
-    write(
-        "insert into app_events (name) values ($1)",
-        &[Parameter::Text("opened".into())],
-    )?;
-
-    let rows = read("select name from app_events order by id", &[])?;
-    for row in rows.iter() {
-        println!("{}", row.get_str("name")?);
-    }
-    Ok(())
-}
-```
-
-For an explicit route, use `Connection::open`:
-
-```rust
-use dactyl_db::{Connection, DatastoreRoute, Parameter};
-
-let db = Connection::open(DatastoreRoute::sqlite("/tmp/app.db"))?;
-db.write(
-    "update accounts set last_seen = $1 where id = $2",
-    &[Parameter::Integer(1_725_000_000), Parameter::Integer(7)],
-)?;
-```
-
-Remote callers provide the Decapod-owned context separately from the physical
-route. The context payload is application-owned and must be a JSON object; its
-fields are opaque to Dactyl:
-
-```rust
-use dactyl_db::{Connection, DatastoreRoute, StorageContext};
-use serde_json::json;
-
-let context = StorageContext::new(
-    1,
-    json!({"opaque_target": "target", "opaque_session": "session"}),
-)?;
-let db = Connection::open_with_context(
-    DatastoreRoute::neon("https://propodus.example", None),
-    Some(context),
-)?;
-```
-
-Neon requests without a valid context fail closed with a typed
-`authentication_required` or `invalid_context` error before Dactyl sends SQL.
-
-Use an explicit physical batch and generated-key result when those semantics
-matter:
-
-```rust
-use dactyl_db::{Connection, DatastoreRoute, Operation, Parameter};
-
-let db = Connection::open(DatastoreRoute::sqlite("/tmp/app.db"))?;
-let result = db.atomic(&[
-    Operation::schema("create table if not exists events (id integer primary key, name text)", Vec::new()),
-    Operation::write("insert into events (name) values ($1)", vec![Parameter::Text("opened".into())]),
-])?;
-```
 
 ## Environment
 
@@ -382,14 +383,16 @@ supply a database password or service-role key to a client route.
 
 ## Release and consumer verification
 
-Rust and Cargo 1.85 are required. The manifest and this example describe the 0.18.x
-series; verify the exact registry artifact and lockfile when adopting a release. A clean
-consumer must resolve `dactyl-db` from crates.io without a Git dependency or path
-patch and enable its intended features. The repository's path-based package/MSRV
-proof is preparation evidence; it cannot establish registry availability or
-hosted Supabase acceptance. Issue 94 tracks that handoff, while service proof
-and protected credentials remain separately scoped. Package publication follows
-normal release automation after review; source changes do not activate a service.
+Rust and Cargo 1.85 are required. The manifest and quick-start example describe
+the 0.30.x series (`0.30.2`); verify the exact registry artifact and lockfile
+when adopting a release. A clean consumer must resolve `dactyl-db` from
+crates.io without a Git dependency or path patch and enable its intended
+features. The repository's path-based package/MSRV proof is preparation
+evidence; it cannot establish registry availability or hosted Supabase
+acceptance. Live hosted service verification and protected credentials remain
+separately scoped outside this repository's offline proof suite. Package
+publication follows normal release automation after review; source changes do
+not activate a service.
 
 The database schema and backend endpoint contract are application-owned. Dactyl
 executes caller-supplied schema statements but does not assign migration ids,
