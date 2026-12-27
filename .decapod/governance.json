@@ -200,6 +200,11 @@
       "id": "chk-dactyl-docs-1",
       "summary": "Tighten public README and RPC contract documentation for outcome-first clarity",
       "input_digest": "sha256:b837b048f3d97e7b09e291a748232edc5f8f83b7d5168da661f4b31f6401a5d6"
+    },
+    {
+      "id": "chk-dactyl-docs-2",
+      "summary": "Approve governance plan for public documentation tightening",
+      "input_digest": "sha256:e0ef5dd4720f65a6834d49176af5f74a9748d9e532902756640360a638fb3894"
     }
   ],
   "intents": {
@@ -227,18 +232,27 @@
   },
   "sections": {
     "plan": {
-      "constraints": {},
+      "constraints": {
+        "file_touch_budget": null,
+        "forbidden_paths": []
+      },
+      "deferred_questions": [],
+      "human_questions": [],
       "intent": "Tighten public README and RPC contract documentation for outcome-first clarity",
+      "phases": [],
       "proof_hooks": [
         "decapod validate"
       ],
       "schema_version": "1.1.0",
-      "state": "DRAFT",
+      "state": "APPROVED",
+      "stop_conditions": [],
       "title": "Tighten public README and RPC contract documentation for outcome-first clarity",
       "todo_ids": [
         "docs_01maw3ssn1pv8aw4"
       ],
-      "updated_at": "1798387658Z"
+      "unknowns": [],
+      "unresolved_contradictions": [],
+      "updated_at": "1798388095Z"
     },
     "trajectory": {
       "active_boundaries": [
