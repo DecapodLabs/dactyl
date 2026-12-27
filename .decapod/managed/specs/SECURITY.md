@@ -1,5 +1,9 @@
 # Security
 
+## Publication integrity and uncertainty
+
+A duplicate or extra ref in a receipt makes the outcome uncertain. Each requested update needs its own matching target. An explicit predecessor generation requires its checked successor. A creation with no predecessor can return any positive generation because the name may have been deleted earlier. Malformed receipts require independent reconciliation with the original operation identity. A preflight rejection never authorizes a retry with broader access.
+
 ## Local SQLite monotonic custody-generation fencing against stale-worker appends (issue #208)
 
 - **Fail-closed stale-generation refusal inside `BEGIN IMMEDIATE` (`src/adapter/sqlite/receipts.rs`)**: Local SQLite `append_action_receipt` queries `MAX(expected_custody_generation)` for the target `stream_id` inside the write lock (`max_observed_custody_generation`), rejecting both negative/corrupt stored generations (`AdapterErrorKind::Corrupt` / `"outcome_integrity_failed"`) and any fresh-nonce append with `expected_custody_generation < max_observed` or `None` on an already-fenced stream (`AdapterErrorKind::Conflict` / `"custody_conflict"`, rolled back cleanly with zero rows mutated).
@@ -263,8 +267,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
+- Repository signal fingerprint: `6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

@@ -1,0 +1,210 @@
+{
+  "commit": {
+    "schema_version": "memoria.object-store.v1",
+    "repository_scope": "example/demo",
+    "project_id": "example/demo",
+    "idempotency_key": "fixture-v1",
+    "objects": [
+      {
+        "object_key": "git/objects/4b/825dc642cb6eb9a060e54bf8d69288fbee4904",
+        "object_kind": "raw",
+        "content_sha256": "6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321",
+        "byte_len": 7,
+        "data_b64": "dHJlZSAwAA==",
+        "if_none_match": "*",
+        "content_type": "application/x-git-object",
+        "metadata": {
+          "schema_version": "memoria.git-object-store.v1",
+          "git_oid": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+          "git_type": "tree",
+          "git_hash": "sha1",
+          "git_size": 0,
+          "chunked": false
+        }
+      },
+      {
+        "object_key": "git/objects/45/1de810d2edd32760b29c4abf208410b84983b7",
+        "object_kind": "raw",
+        "content_sha256": "008b2899095f27dcc5d60be388ae0e92e444f93cc0017ad266f184c81673302b",
+        "byte_len": 202,
+        "data_b64": "Y29tbWl0IDE5MQB0cmVlIDRiODI1ZGM2NDJjYjZlYjlhMDYwZTU0YmY4ZDY5Mjg4ZmJlZTQ5MDQKYXV0aG9yIEZpeHR1cmUgPGV4YW1wbGVAZXhhbXBsZS5pbnZhbGlkPiAxNzAwMDAwMDAwICswMDAwCmNvbW1pdHRlciBGaXh0dXJlIDxleGFtcGxlQGV4YW1wbGUuaW52YWxpZD4gMTcwMDAwMDAwMCArMDAwMAoKRGV0ZXJtaW5pc3RpYyBlbXB0eSB0cmVlCg==",
+        "if_none_match": "*",
+        "content_type": "application/x-git-object",
+        "metadata": {
+          "schema_version": "memoria.git-object-store.v1",
+          "git_oid": "451de810d2edd32760b29c4abf208410b84983b7",
+          "git_type": "commit",
+          "git_hash": "sha1",
+          "git_size": 191,
+          "chunked": false
+        }
+      },
+      {
+        "object_key": "archives/sample/part-0",
+        "object_kind": "archive_chunk",
+        "content_sha256": "13550350a8681c84c861aac2e5b440161c2b33a3e4f302ac680ca5b686de48de",
+        "byte_len": 8,
+        "data_b64": "ZXhhbXBsZQo=",
+        "if_none_match": "*"
+      },
+      {
+        "object_key": "archives/sample/manifest",
+        "object_kind": "archive_manifest",
+        "content_sha256": "424d187bd1151fb4f7d6f21ba333866b636e4d9a814d48c55d28241e3ace7936",
+        "byte_len": 48,
+        "data_b64": "eyJ2ZXJzaW9uIjoxLCJwYXJ0cyI6WyJhcmNoaXZlcy9zYW1wbGUvcGFydC0wIl19",
+        "if_none_match": "*"
+      }
+    ],
+    "ref_ops": [
+      {
+        "op": "update",
+        "ref_name": "refs/heads/example",
+        "new_target_oid": "451de810d2edd32760b29c4abf208410b84983b7"
+      }
+    ],
+    "ledger_appends": [],
+    "archive_seals": [
+      {
+        "archive_id": "sample",
+        "archive_format": "snapshot_v1",
+        "manifest_object_key": "archives/sample/manifest",
+        "chunk_keys": [
+          "archives/sample/part-0"
+        ],
+        "archive_sha256": "13550350a8681c84c861aac2e5b440161c2b33a3e4f302ac680ca5b686de48de",
+        "record_count": 1,
+        "total_bytes": 8,
+        "min_record_id": "00000000000000000000000000000001",
+        "max_record_id": "00000000000000000000000000000001"
+      }
+    ],
+    "index_rows": [],
+    "edges": []
+  },
+  "receipt": {
+    "schema_version": "memoria.object-store.v1",
+    "commit_revision": 1,
+    "objects_written": 4,
+    "refs": [
+      {
+        "ref_name": "refs/heads/example",
+        "target_oid": "451de810d2edd32760b29c4abf208410b84983b7",
+        "generation": 1
+      }
+    ],
+    "archives_sealed": [
+      {
+        "archive_id": "sample",
+        "archive_format": "snapshot_v1",
+        "manifest_object_key": "archives/sample/manifest",
+        "chunk_keys": [
+          "archives/sample/part-0"
+        ],
+        "archive_sha256": "13550350a8681c84c861aac2e5b440161c2b33a3e4f302ac680ca5b686de48de",
+        "record_count": 1,
+        "total_bytes": 8,
+        "min_record_id": "00000000000000000000000000000001",
+        "max_record_id": "00000000000000000000000000000001"
+      }
+    ],
+    "ledger_entries": [],
+    "index_rows_upserted": 0,
+    "edges_upserted": 0
+  },
+  "read": {
+    "schema_version": "memoria.object-store.v1",
+    "repository_scope": "example/demo",
+    "project_id": "example/demo",
+    "object_keys": [
+      "git/objects/4b/825dc642cb6eb9a060e54bf8d69288fbee4904",
+      "git/objects/45/1de810d2edd32760b29c4abf208410b84983b7",
+      "archives/sample/part-0",
+      "archives/sample/manifest"
+    ],
+    "ref_names": [
+      "refs/heads/example"
+    ],
+    "archive_ids": [
+      "sample"
+    ]
+  },
+  "readback": {
+    "schema_version": "memoria.object-store.v1",
+    "objects": [
+      {
+        "object_key": "git/objects/4b/825dc642cb6eb9a060e54bf8d69288fbee4904",
+        "object_kind": "raw",
+        "content_sha256": "6ef19b41225c5369f1c104d45d8d85efa9b057b53b14b4b9b939dd74decc5321",
+        "byte_len": 7,
+        "data_b64": "dHJlZSAwAA==",
+        "content_type": "application/x-git-object",
+        "metadata": {
+          "schema_version": "memoria.git-object-store.v1",
+          "git_oid": "4b825dc642cb6eb9a060e54bf8d69288fbee4904",
+          "git_type": "tree",
+          "git_hash": "sha1",
+          "git_size": 0,
+          "chunked": false
+        }
+      },
+      {
+        "object_key": "git/objects/45/1de810d2edd32760b29c4abf208410b84983b7",
+        "object_kind": "raw",
+        "content_sha256": "008b2899095f27dcc5d60be388ae0e92e444f93cc0017ad266f184c81673302b",
+        "byte_len": 202,
+        "data_b64": "Y29tbWl0IDE5MQB0cmVlIDRiODI1ZGM2NDJjYjZlYjlhMDYwZTU0YmY4ZDY5Mjg4ZmJlZTQ5MDQKYXV0aG9yIEZpeHR1cmUgPGV4YW1wbGVAZXhhbXBsZS5pbnZhbGlkPiAxNzAwMDAwMDAwICswMDAwCmNvbW1pdHRlciBGaXh0dXJlIDxleGFtcGxlQGV4YW1wbGUuaW52YWxpZD4gMTcwMDAwMDAwMCArMDAwMAoKRGV0ZXJtaW5pc3RpYyBlbXB0eSB0cmVlCg==",
+        "content_type": "application/x-git-object",
+        "metadata": {
+          "schema_version": "memoria.git-object-store.v1",
+          "git_oid": "451de810d2edd32760b29c4abf208410b84983b7",
+          "git_type": "commit",
+          "git_hash": "sha1",
+          "git_size": 191,
+          "chunked": false
+        }
+      },
+      {
+        "object_key": "archives/sample/part-0",
+        "object_kind": "archive_chunk",
+        "content_sha256": "13550350a8681c84c861aac2e5b440161c2b33a3e4f302ac680ca5b686de48de",
+        "byte_len": 8,
+        "data_b64": "ZXhhbXBsZQo="
+      },
+      {
+        "object_key": "archives/sample/manifest",
+        "object_kind": "archive_manifest",
+        "content_sha256": "424d187bd1151fb4f7d6f21ba333866b636e4d9a814d48c55d28241e3ace7936",
+        "byte_len": 48,
+        "data_b64": "eyJ2ZXJzaW9uIjoxLCJwYXJ0cyI6WyJhcmNoaXZlcy9zYW1wbGUvcGFydC0wIl19"
+      }
+    ],
+    "refs": [
+      {
+        "ref_name": "refs/heads/example",
+        "target_oid": "451de810d2edd32760b29c4abf208410b84983b7",
+        "generation": 1
+      }
+    ],
+    "heads": [],
+    "objects_truncated": false,
+    "archives": [
+      {
+        "archive_id": "sample",
+        "archive_format": "snapshot_v1",
+        "manifest_object_key": "archives/sample/manifest",
+        "chunk_keys": [
+          "archives/sample/part-0"
+        ],
+        "archive_sha256": "13550350a8681c84c861aac2e5b440161c2b33a3e4f302ac680ca5b686de48de",
+        "record_count": 1,
+        "total_bytes": 8,
+        "min_record_id": "00000000000000000000000000000001",
+        "max_record_id": "00000000000000000000000000000001"
+      }
+    ],
+    "archives_truncated": false,
+    "records": [],
+    "edges": []
+  }
+}

@@ -1,5 +1,9 @@
 # Operations
 
+## Memoria control request sizing
+
+Each typed request has a 1,572,864-byte serialized ceiling. Set a lower limit through `ResourceBudget::with_max_control_request_bytes` for smaller endpoints. `max_wire_bytes` remains an upper bound in both directions. A local `payload_too_large` requires the caller to reduce staged payloads while keeping ref publication atomic. Retain the exact original operation for any uncertain post-send outcome.
+
 ## Strict `dactyl -
 
 > memoria` release cascade operations (`cicd_01mat5hqnwhgdtd6`)
@@ -287,7 +291,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `792aeaec0d6067ca9038be35607ffdec8d286e90666ae97136d7c4e6da547887`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
+- Repository signal fingerprint: `6a951e2d011e77ca27f811e53f1844e54e18e681f698d0ce5e5ea2bab1da123f`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (6 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

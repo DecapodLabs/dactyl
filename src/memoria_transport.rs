@@ -36,6 +36,10 @@ pub const DEFAULT_MEMORIA_READ_RPC: &str = "propodus_memoria_read_v1";
 pub const MEMORIA_LEDGER_GENESIS_SHA256: &str =
     "0000000000000000000000000000000000000000000000000000000000000000";
 
+/// Ceiling for the complete serialized Memoria HTTP request, including the RPC
+/// or device gateway envelope. The caller can impose a smaller control budget.
+pub const MAX_MEMORIA_REQUEST_BYTES: u64 = 1_572_864;
+
 /// Maximum raw binary byte length for a single Memoria object (1 MiB).
 pub const MAX_MEMORIA_OBJECT_BYTES: usize = 1_048_576;
 
@@ -1228,6 +1232,48 @@ pub struct MemoriaArchiveSealRequest {
     pub metadata: Option<Value>,
 }
 
+fn validate_archive_bounds(
+    chunk_keys: &[String],
+    min: Option<&str>,
+    max: Option<&str>,
+) -> Result<(), DactylError> {
+    if chunk_keys.is_empty() {
+        return Err(preflight_invalid(
+            "a sealed archive requires at least one chunk",
+        ));
+    }
+    if chunk_keys.len() > MAX_MEMORIA_ARCHIVE_CHUNKS {
+        return Err(DactylError::adapter_with_code(
+            AdapterErrorKind::Quota,
+            "object_too_large",
+            format!(
+                "local preflight: archive chunk count {} exceeds limit {}",
+                chunk_keys.len(),
+                MAX_MEMORIA_ARCHIVE_CHUNKS
+            ),
+        ));
+    }
+    let mut seen = BTreeSet::new();
+    for key in chunk_keys {
+        validate_memoria_object_key(key)?;
+        if !seen.insert(key.as_str()) {
+            return Err(preflight_invalid(
+                "archive seal request contains duplicate chunk_keys",
+            ));
+        }
+    }
+    if let Some(id) = min {
+        validate_hex32(id, "min_record_id")?;
+    }
+    if let Some(id) = max {
+        validate_hex32(id, "max_record_id")?;
+    }
+    if matches!((min, max), (Some(lo), Some(hi)) if lo > hi) {
+        return Err(preflight_invalid("archive record bounds are reversed"));
+    }
+    Ok(())
+}
+
 impl MemoriaArchiveSealRequest {
     pub fn validate(&self) -> Result<(), DactylError> {
         validate_memoria_archive_id(&self.archive_id)?;
@@ -1235,35 +1281,14 @@ impl MemoriaArchiveSealRequest {
         if let Some(ledger_key) = self.ledger_object_key.as_deref() {
             validate_memoria_object_key(ledger_key)?;
         }
-        if self.chunk_keys.len() > MAX_MEMORIA_ARCHIVE_CHUNKS {
-            return Err(DactylError::adapter_with_code(
-                AdapterErrorKind::Quota,
-                "object_too_large",
-                format!(
-                    "local preflight: archive chunk count {} exceeds limit {}",
-                    self.chunk_keys.len(),
-                    MAX_MEMORIA_ARCHIVE_CHUNKS
-                ),
-            ));
-        }
-        let mut seen = BTreeSet::new();
-        for key in &self.chunk_keys {
-            validate_memoria_object_key(key)?;
-            if !seen.insert(key.as_str()) {
-                return Err(preflight_invalid(
-                    "archive seal request contains duplicate chunk_keys",
-                ));
-            }
-        }
+        validate_archive_bounds(
+            &self.chunk_keys,
+            self.min_record_id.as_deref(),
+            self.max_record_id.as_deref(),
+        )?;
         validate_hex64(&self.archive_sha256, "archive_sha256")?;
         if let Some(ledger_sha) = self.ledger_sha256.as_deref() {
             validate_hex64(ledger_sha, "ledger_sha256")?;
-        }
-        if let Some(min_id) = self.min_record_id.as_deref() {
-            validate_printable_non_empty(min_id, 128, "min_record_id")?;
-        }
-        if let Some(max_id) = self.max_record_id.as_deref() {
-            validate_printable_non_empty(max_id, 128, "max_record_id")?;
         }
         if let Some(meta) = self.metadata.as_ref() {
             validate_metadata_object(meta, "archive_seal.metadata")?;
@@ -1306,7 +1331,12 @@ impl MemoriaArchiveRecord {
         if validate_memoria_archive_id(&self.archive_id).is_err()
             || validate_memoria_object_key(&self.manifest_object_key).is_err()
             || validate_hex64(&self.archive_sha256, "archive_sha256").is_err()
-            || self.chunk_keys.len() > MAX_MEMORIA_ARCHIVE_CHUNKS
+            || validate_archive_bounds(
+                &self.chunk_keys,
+                self.min_record_id.as_deref(),
+                self.max_record_id.as_deref(),
+            )
+            .is_err()
         {
             return Err(DactylError::adapter_with_code(
                 AdapterErrorKind::Corrupt,
@@ -1329,15 +1359,6 @@ impl MemoriaArchiveRecord {
                     AdapterErrorKind::Corrupt,
                     "content_digest_mismatch",
                     "sealed archive record returned invalid ledger_sha256",
-                ));
-            }
-        }
-        for key in &self.chunk_keys {
-            if validate_memoria_object_key(key).is_err() {
-                return Err(DactylError::adapter_with_code(
-                    AdapterErrorKind::Corrupt,
-                    "outcome_integrity_failed",
-                    "sealed archive record returned invalid chunk key",
                 ));
             }
         }
@@ -1937,6 +1958,14 @@ impl MemoriaCommitResponse {
 
         let refs_by_name: BTreeMap<&str, &MemoriaRefState> =
             self.refs.iter().map(|r| (r.ref_name.as_str(), r)).collect();
+        let updates = req.ref_ops.iter().filter(|op| op.op == "update").count();
+        if self.refs.len() != updates || refs_by_name.len() != updates {
+            return Err(DactylError::adapter_with_code(
+                AdapterErrorKind::Corrupt,
+                "outcome_integrity_failed",
+                "memoria commit response must contain exactly one ref state per update",
+            ));
+        }
         for op in &req.ref_ops {
             if op.op == "update" {
                 let Some(state) = refs_by_name.get(op.ref_name.as_str()) else {
@@ -1953,14 +1982,18 @@ impl MemoriaCommitResponse {
                         "memoria commit response ref target_oid disagrees with request",
                     ));
                 }
-                if let Some(exp_gen) = op.expected_generation {
-                    if state.generation < exp_gen {
-                        return Err(DactylError::adapter_with_code(
-                            AdapterErrorKind::Corrupt,
-                            "outcome_integrity_failed",
-                            "memoria commit response ref generation regressed",
-                        ));
-                    }
+                // A recreated ref may already have a generation history. Only
+                // infer an exact successor when the request pinned its predecessor.
+                if state.generation == 0
+                    || op
+                        .expected_generation
+                        .is_some_and(|old| old.checked_add(1) != Some(state.generation))
+                {
+                    return Err(DactylError::adapter_with_code(
+                        AdapterErrorKind::Corrupt,
+                        "outcome_integrity_failed",
+                        "memoria commit response returned an invalid ref generation",
+                    ));
                 }
             }
         }
@@ -2019,6 +2052,11 @@ impl MemoriaCommitResponse {
             if record.archive_id != seal.archive_id
                 || record.archive_format != seal.archive_format
                 || record.manifest_object_key != seal.manifest_object_key
+                || record.chunk_keys != seal.chunk_keys
+                || record.ledger_object_key != seal.ledger_object_key
+                || record.ledger_sha256 != seal.ledger_sha256
+                || record.min_record_id != seal.min_record_id
+                || record.max_record_id != seal.max_record_id
                 || record.archive_sha256 != seal.archive_sha256
                 || record.record_count != seal.record_count
                 || record.total_bytes != seal.total_bytes

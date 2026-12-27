@@ -135,6 +135,16 @@ impl std::fmt::Debug for CloudConnector {
     }
 }
 
+// Bound the encoded envelope in the adapter's existing streaming serializer.
+// This leaves readback capacity and caller-supplied tighter limits intact.
+fn memoria_request_budget(budget: ResourceBudget) -> ResourceBudget {
+    budget.with_max_control_request_bytes(
+        budget
+            .max_control_request_bytes()
+            .min(crate::MAX_MEMORIA_REQUEST_BYTES),
+    )
+}
+
 impl CloudConnector {
     pub fn validate_origin(origin: &str) -> Result<(), DactylError> {
         validate_origin(origin).map(|_| ())
@@ -1694,7 +1704,7 @@ impl CloudConnector {
             bearer,
             dpop_nonce,
             OperationKind::Write,
-            budget,
+            memoria_request_budget(budget),
             Some(&bound_attempt),
             ObservationSource::DirectResponse,
             metadata_out,
@@ -1741,7 +1751,7 @@ impl CloudConnector {
                 bearer,
                 dpop_nonce,
                 OperationKind::Write,
-                budget,
+                memoria_request_budget(budget),
                 Some(&bound_attempt),
                 ObservationSource::DirectResponse,
                 metadata_out,
@@ -1787,7 +1797,7 @@ impl CloudConnector {
             bearer,
             dpop_nonce,
             OperationKind::Read,
-            budget,
+            memoria_request_budget(budget),
             None,
             ObservationSource::ServerReadback,
             metadata_out,
@@ -1817,7 +1827,7 @@ impl CloudConnector {
                 bearer,
                 dpop_nonce,
                 OperationKind::Read,
-                budget,
+                memoria_request_budget(budget),
                 None,
                 ObservationSource::ServerReadback,
                 metadata_out,
