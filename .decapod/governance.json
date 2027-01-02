@@ -213,6 +213,16 @@
         "tools/proof/test_local_ci_assist.py",
         "tools/release/test_plugin_ci_isolation_1093.py"
       ]
+    },
+    {
+      "id": "chk-local-ci-assist-230-v02080",
+      "summary": "Refresh v0.208.0 entrypoints, reconcile v0.30.3 reviewed_sources_digest, and bind canonical spec reviews (#230)",
+      "input_digest": "sha256:fc0f4b855581d41845bba5e23fa12decdb07024305d5707509ed0a179d623461",
+      "proof_refs": [
+        "tests/evidence_integrity_audit.rs",
+        "tools/proof/test_local_ci_assist.py",
+        "tools/release/test_plugin_ci_isolation_1093.py"
+      ]
     }
   ],
   "intents": {
@@ -258,7 +268,7 @@
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #230 optional model-neutral local CI triage boundary, stdlib loopback transport isolation, and v0.208.0 proof-controller pin.",
           "reviewed_code_fingerprint": "a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9",
-          "reviewed_diff_fingerprint": "62c4b802c29640ef009ca9573f57025c579b1cf59c224f9acf344f6f1f4fa3f8",
+          "reviewed_diff_fingerprint": "87465871ed7913428efbfddbcad359abf3cdefd1b0882cdc997e916df19eecfa",
           "spec_material_hash": "bce0f41c7e518190435c010ca45f3a08680a85ef6eafac4483e4dade2db7f480"
         },
         {
@@ -266,23 +276,23 @@
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented tools/proof/local_ci_assist.py CLI contract, dactyl.local_ci_assist.v1 evidence schema, and exit codes while preserving dactyl-db 0.30.3 Rust API.",
           "reviewed_code_fingerprint": "a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9",
-          "reviewed_diff_fingerprint": "62c4b802c29640ef009ca9573f57025c579b1cf59c224f9acf344f6f1f4fa3f8",
+          "reviewed_diff_fingerprint": "87465871ed7913428efbfddbcad359abf3cdefd1b0882cdc997e916df19eecfa",
           "spec_material_hash": "cac31bdb47f52008a7c50efb1dbdabaffe8d2d0436dacb5cc529772e53ca3b97"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Documented no-model baseline vs authorized local triage operator usage, safe degradation on local model faults, and v0.208.0 proof-controller pin.",
+          "reason": "Documented no-model baseline vs authorized local triage operator usage, safe degradation on local model faults, v0.208.0 proof-controller pin, and v0.30.3 reviewed_sources_digest reconciliation.",
           "reviewed_code_fingerprint": "a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9",
-          "reviewed_diff_fingerprint": "62c4b802c29640ef009ca9573f57025c579b1cf59c224f9acf344f6f1f4fa3f8",
-          "spec_material_hash": "e6abdd860469f54e60ebd1927be5bafa196318f119f14aeaa901d63d4a456cd7"
+          "reviewed_diff_fingerprint": "87465871ed7913428efbfddbcad359abf3cdefd1b0882cdc997e916df19eecfa",
+          "spec_material_hash": "c03161b5db5bc6d5e34f914dcd765c3a6b39c1405234a2ba0a1d292ed56af0db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented loopback-only HTTP, redirect/userinfo/:cloud refusal, zero ambient cloud keys, pre-truncation secret-canary redaction, and false-acceptance non-delegation controls.",
           "reviewed_code_fingerprint": "a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9",
-          "reviewed_diff_fingerprint": "62c4b802c29640ef009ca9573f57025c579b1cf59c224f9acf344f6f1f4fa3f8",
+          "reviewed_diff_fingerprint": "87465871ed7913428efbfddbcad359abf3cdefd1b0882cdc997e916df19eecfa",
           "spec_material_hash": "34d8e1f08782e93f0da4f539c8672ea0a949288b338d591ab747dea773a154f7"
         }
       ],
@@ -294,7 +304,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798850062Z"
+      "updated_at": "1798851139Z"
     },
     "trajectory": {
       "active_boundaries": [
