@@ -1,5 +1,11 @@
 # Intent
 
+## Optional local open-weight CI assistance qualification and boundary controls (issue #230)
+
+- **Zero mandatory model paths across deterministic CI, proof, release, and crate surfaces (`docs/ci-model-boundary-inventory.md`, `docs/trust-and-egress-inventory.md`)**: Inventories every GitHub Actions workflow (`.github/workflows/{rust-contract,decapod-validate,release,pages}.yml`), proof/release script (`tools/proof/*`, `tools/release/*`), and Rust observation/receipt module (`src/`) to establish that deterministic checks, gates, artifacts, signed candidate evidence, invalidation, and admission have zero model dependencies and remain completely untouched.
+- **Single optional, advisory-only local triage boundary (`tools/proof/local_ci_assist.py`, `tools/proof/test_local_ci_assist.py`)**: Provides a strictly model-neutral, Python 3 stdlib-only helper (`--mode baseline` default with zero network calls; `--mode assist` opt-in with explicit `--authorize-local-assist` and `--authorized-by <actor>`) scoped solely to read-only failure triage of secret-scrubbed, byte-bounded deterministic check reports over loopback HTTP (`127.0.0.1`, `localhost`, `[::1]`). Enforces fail-closed refusal of non-loopback hosts, non-HTTP schemes, URL userinfo, `:cloud` remote model tags, HTTP `3xx` redirects, and ambient cloud provider API keys; captures explicit local model identity/version/digest; flags false-acceptance pass/approval claims on failing deterministic reports without ever altering `effective_verdict`, candidate report SHA-256, or exit codes (`grants_verification_authority = false`, `verified_outcome_unchanged = true`, `candidate_evidence_unchanged = true`).
+- **Proof-container controller parity (`tools/proof/Containerfile`)**: Advances the immutable Decapod controller digest in `tools/proof/Containerfile` to `ghcr.io/decapodlabs/decapod:v0.208.0-debian@sha256:0837aa593f995fe642b5b197a9d0b2f169950a2c88a7e092579c096dbabe740a` matching the evaluating Decapod `0.208.0` entrypoints and `.decapod/managed/Dockerfile.decapod` while keeping `src/`, `Cargo.toml`, `Cargo.lock`, `tools/proof/check.py`, and `.github/workflows/*` untouched.
+
 ## Strict `dactyl -
 
 > memoria` release cascade topology (`cicd_01mat5hqnwhgdtd6`)
@@ -356,7 +362,7 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Contract Snapshot
 
-- Tracked significant codebase files: 90 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `contracts/` (2), `examples/` (1), `src/` (27), `tests/` (46), `tools/` (7)
+- Tracked significant codebase files: 92 across `.github/` (4), `Cargo.lock/` (1), `Cargo.toml/` (1), `README.md/` (1), `contracts/` (2), `examples/` (1), `src/` (27), `tests/` (46), `tools/` (9)
 - Core modules: 19 | Workflows: 4 | Integration targets: 43
 <!-- decapod:codebase-contract:end -->
 
@@ -364,8 +370,8 @@ These declarations select authoring and proof obligations; they do not attest im
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df077e201954d1937e5e360f5cf884a228068691d3dde1265201358aea85de49`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (7 files)
+- Repository signal fingerprint: `a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (9 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

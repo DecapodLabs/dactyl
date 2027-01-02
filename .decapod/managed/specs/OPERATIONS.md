@@ -1,5 +1,11 @@
 # Operations
 
+## Optional Local CI Failure Triage Operations (issue #230)
+
+- **No-model baseline vs. authorized local loopback triage (`tools/proof/local_ci_assist.py`, `docs/ci-model-boundary-inventory.md`)**: Deterministic CI runs (`tools/proof/check.py`, `.github/workflows/{rust-contract,decapod-validate,release}.yml`) operate completely model-free. Operators may optionally inspect a completed check report locally via `--mode baseline` (zero network I/O) or `--mode assist --authorize-local-assist --authorized-by <actor> --protocol openai|ollama --endpoint http://127.0.0.1:<port> --model <local-model-id> --max-context-bytes 8192 --timeout-seconds 15 --max-output-tokens 256 --report <path>`.
+- **Safe operational degradation**: Local runtime unavailability (`endpoint_unavailable`), timeouts (`timeout`), HTTP `4xx`/`5xx` (`http_error`), oversized bodies (`response_too_large`), malformed JSON (`malformed_response`), and model false-acceptance claims (`false_acceptance_attempt`) never mask deterministic check failures or mutate candidate evidence; exit codes reflect the underlying deterministic report (`0` pass, `1` fail), while policy/authorization/redirect refusals fail closed with exit `2`.
+- **Proof-controller image parity (`tools/proof/Containerfile`)**: Pinned to `ghcr.io/decapodlabs/decapod:v0.208.0-debian@sha256:0837aa593f995fe642b5b197a9d0b2f169950a2c88a7e092579c096dbabe740a` matching the `v0.208.0` managed entrypoints and `.decapod/managed/Dockerfile.decapod`.
+
 ## Memoria Sidecar Lift-and-Shift ETL Cutover Operations (issue #215)
 
 - **Verified `decapod state migrate` & `decapod state verify` receipt**: The legacy repository SQLite store (`/Users/arx/src/dactyl/.decapod/data/decapod.db`, `66,895,872` bytes / `63.8 MiB`, SHA-256 `924be579251a2bd01ca954b9db9a73a581acedd369a1d94a4fc802354fb8ae07`) was migrated via `decapod state migrate --verify` into the sibling bare Git sidecar `../dactyl.decapod` (synced to private `DecapodLabs/dactyl.decapod` via `refs/decapod/*:refs/decapod/*`, `40` initial refs verified via `git ls-remote`) and Plane 4 `.decapod/data/witnesses.db`:
@@ -300,7 +306,7 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df077e201954d1937e5e360f5cf884a228068691d3dde1265201358aea85de49`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (7 files)
+- Repository signal fingerprint: `a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (9 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->

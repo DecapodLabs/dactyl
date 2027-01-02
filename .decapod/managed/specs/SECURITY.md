@@ -1,5 +1,11 @@
 # Security
 
+## Local open-weight CI assistance boundary, secret redaction, and non-delegation controls (issue #230)
+
+- **Zero model dependency in verification & release authority (`docs/ci-model-boundary-inventory.md`, `docs/trust-and-egress-inventory.md`)**: Confirms 0 model calls across `src/`, `tools/proof/check.py`, `tools/release/*`, and `.github/workflows/{rust-contract,decapod-validate,release,pages}.yml`. Optional local failure triage (`tools/proof/local_ci_assist.py`) always emits `grants_verification_authority = false` and never mutates reports, verdicts, receipts, or admission gates.
+- **No third-party egress, no redirects, and no ambient cloud credential transmission (`tools/proof/local_ci_assist.py`)**: `--mode assist` fails closed (`exit 2`) without explicit `--authorize-local-assist` + `--authorized-by`, rejects non-HTTP schemes, URL userinfo, non-loopback hosts (including suffix tricks and `0.0.0.0`), and `:cloud` model tags before creating any socket, uses `http.client.HTTPConnection` directly (ignoring proxy environment variables and refusing HTTP `3xx` redirects fail-closed with `redirect_refused`), and never reads or sends ambient provider keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `HF_TOKEN`, etc.) or outbound `Authorization` headers.
+- **Pre-truncation secret-canary redaction & false-acceptance guard (`tools/proof/local_ci_assist.py`, `tools/proof/test_local_ci_assist.py`)**: Recursively scrubs PEM private key blocks, URL userinfo, `Bearer`/`Basic`/`DPoP` tokens, GitHub (`ghp_`/`ghs_`/`github_pat_`), `sk-`, `hf_`, `sb_secret_`, `AKIA`, and `*_TOKEN`/`*_KEY`/`*_SECRET`/`*_PASSWORD` values across raw strings and sensitive fields before UTF-8 byte truncation and before loopback dispatch, recording `redactions_applied` without leaking secret bytes. Pass/approval/override claims emitted on a failing deterministic report trigger `false_acceptance_attempt = true` (`failure_class = "false_acceptance_attempt"`, `assist_status = "rejected_false_acceptance"`) while preserving `effective_verdict = "failed"` and exit code `1`.
+
 ## GitHub Actions SHA pinning, least-privilege tokens, and two-stage plugin CI isolation
 
 - **Full-commit SHA pinning & minimal workflow permissions (`.github/workflows/{release,rust-contract,decapod-validate,pages}.yml`, `tools/release/test_release_workflows.py`)**: All 14 third-party `uses:` references across the repository's GitHub Actions workflows are pinned to immutable 40-character commit SHAs (with annotated tags dereferenced to commit objects). `release.yml` sets top-level `permissions: {}` with job-scoped minimal `contents: read` on `release-publish` (release automation and cascade dispatch use scoped GitHub App tokens), and `decapod-validate.yml` enforces `permissions: { contents: read }`.
@@ -278,8 +284,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df077e201954d1937e5e360f5cf884a228068691d3dde1265201358aea85de49`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (7 files)
+- Repository signal fingerprint: `a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (9 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

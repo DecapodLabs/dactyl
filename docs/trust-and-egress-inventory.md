@@ -87,3 +87,9 @@ Every file in `src/` that touches network transport (`reqwest` / `SharedHttpClie
 | `src/adapter/sqlite/inspection.rs` | `inspect_snapshot` | Local-only read-only SQLite diagnostic snapshot; zero network I/O. |
 | `src/adapter/sqlite/recovery.rs` | `recover` | Local-only Linux/Android dump-reload recovery; zero network I/O. |
 | `src/adapter/sqlite/recovery/tests.rs` | `#[cfg(test)]` child-process test harness | Test-only environment variables (`DACTYL_RECOVERY_UMASK_CHILD`, `DACTYL_RECOVERY_INTERRUPT_ROOT`, `DACTYL_RECOVERY_INTERRUPT_PHASE`) for local SQLite crash/umask recovery simulation; zero network I/O. |
+
+---
+
+## 7. Optional Local CI Assistance Boundary (`#230`)
+
+`src/` and all required CI workflows (`.github/workflows/{rust-contract,decapod-validate,release}.yml`) and `tools/proof/check.py` contain **zero model calls** and **zero model dependencies**. Optional, operator-authorized local failure triage over scrubbed, byte-bounded check reports lives strictly outside the crate and required gates in `tools/proof/local_ci_assist.py`, enforcing loopback-only HTTP (no redirects, no non-loopback egress, no ambient cloud API keys), pre-truncation secret redaction, explicit model identity capture, and strict non-delegation of verification authority (`grants_verification_authority = false`). See [CI Model-Boundary Inventory](ci-model-boundary-inventory.md) for the complete inventory and qualification controls.

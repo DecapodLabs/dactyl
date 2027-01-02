@@ -1,5 +1,11 @@
 # Validation
 
+## Optional local open-weight CI assistance qualification & evidence independence proof (issue #230)
+
+- **Offline loopback qualification suite (`tools/proof/test_local_ci_assist.py`, `8/8` passing on Python 3.9+ and 3.11+)**: Spins up disposable loopback `http.server.HTTPServer` mocks for OpenAI-compatible (`/v1/models`, `/v1/chat/completions`) and Ollama (`/api/tags`, `/api/show`, `/api/chat`) protocols to verify: (1) no-model baseline verdict & `report_sha256` preservation with zero network calls; (2) authorized bounded local triage capturing explicit `model_id`, `model_version`, `model_digest`, latency, input/output bytes, and `grants_verification_authority = false`; (3) pre-truncation secret-canary redaction across 12 token/key/PEM/userinfo canaries with zero canary bytes reaching the wire or evidence JSON; (4) fail-closed refusal (`exit 2`) for missing authorization, missing actor, non-loopback hosts, non-HTTP schemes, URL userinfo, `:cloud` tags, and HTTP `302` redirects plus zero transmission of ambient cloud API keys (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `HF_TOKEN`); (5) safe degradation (`endpoint_unavailable`, `timeout`, `http_error`, `malformed_response`) preserving deterministic verdicts unchanged; (6) wrong-result false-acceptance rejection (`false_acceptance_attempt = true`, `effective_verdict = "failed"`, `exit 1`); and (7) byte-identical candidate report SHA-256 and deterministic invalidation independence across baseline, assist, wrong-result, and unavailable runs, cross-checked against `tools/release/test_plugin_ci_isolation_1093.py` Stage 2 verification.
+- **Unchanged evidence-integrity & trust-egress gates (`tools/release/test_plugin_ci_isolation_1093.py`, `tests/evidence_integrity_audit.rs`, `tests/trust_and_egress.rs`, `tests/release_configuration.rs`)**: All existing Stage 1/Stage 2 CI isolation (`4/4`), workflow contract (`3/3`), release qualification (`5/5`), Rust evidence-integrity (`5/5`), trust-and-egress (`5/5`), and release-configuration (`8/8`) suites pass unchanged with zero modifications to `src/`, `Cargo.toml`, `Cargo.lock`, `tools/proof/check.py`, or `.github/workflows/*`.
+- **Evidence boundary**: Offline loopback tests and bounded local smoke execution qualify the isolation, redaction, identity-capture, fault-handling, and non-delegation boundary controls; they do not attest universal triage accuracy across arbitrary local models or delegate any verification, signing, or merge authority to a model.
+
 ## Memoria v1 examples and failure cases
 
 The transport tests round-trip all four canonical messages. The direct and gateway cases count signer invocations and server requests at the byte limit and one byte past it. Fault cases vary the ref set, expected generation, seal membership and record bounds. Run `contracts/memoria-v1/verify.py` with the documented schema validator for an independent check of the Git IDs, ordered archive bytes and negative schema examples. Loopback evidence does not establish deployed authorization.
@@ -441,8 +447,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df077e201954d1937e5e360f5cf884a228068691d3dde1265201358aea85de49`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (7 files)
+- Repository signal fingerprint: `a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (9 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
