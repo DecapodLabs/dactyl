@@ -223,6 +223,14 @@
         "tools/proof/test_local_ci_assist.py",
         "tools/release/test_plugin_ci_isolation_1093.py"
       ]
+    },
+    {
+      "id": "chk-local-ci-assist-230-dynamic-canaries",
+      "summary": "Assemble synthetic secret canaries dynamically at test runtime to keep repository source free of credential-shaped literals (#230)",
+      "input_digest": "sha256:b97bcc28b4260bb1bc4cdf8731f3dd5f9ceb6d67ec9386a34c1b2c1995640229",
+      "proof_refs": [
+        "tools/proof/test_local_ci_assist.py"
+      ]
     }
   ],
   "intents": {
@@ -267,32 +275,32 @@
           "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
           "reason": "Documented #230 optional model-neutral local CI triage boundary, stdlib loopback transport isolation, and v0.208.0 proof-controller pin.",
-          "reviewed_code_fingerprint": "a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9",
-          "reviewed_diff_fingerprint": "87465871ed7913428efbfddbcad359abf3cdefd1b0882cdc997e916df19eecfa",
+          "reviewed_code_fingerprint": "9616984a8b99f66464eff28ad4f786626912b559cc749f940d951d314620815e",
+          "reviewed_diff_fingerprint": "0047be818a68e0847a4ca63dcd7ad9b2baf497383c60301232a9824352189f0e",
           "spec_material_hash": "bce0f41c7e518190435c010ca45f3a08680a85ef6eafac4483e4dade2db7f480"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
           "reason": "Documented tools/proof/local_ci_assist.py CLI contract, dactyl.local_ci_assist.v1 evidence schema, and exit codes while preserving dactyl-db 0.30.3 Rust API.",
-          "reviewed_code_fingerprint": "a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9",
-          "reviewed_diff_fingerprint": "87465871ed7913428efbfddbcad359abf3cdefd1b0882cdc997e916df19eecfa",
+          "reviewed_code_fingerprint": "9616984a8b99f66464eff28ad4f786626912b559cc749f940d951d314620815e",
+          "reviewed_diff_fingerprint": "0047be818a68e0847a4ca63dcd7ad9b2baf497383c60301232a9824352189f0e",
           "spec_material_hash": "cac31bdb47f52008a7c50efb1dbdabaffe8d2d0436dacb5cc529772e53ca3b97"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
           "reason": "Documented no-model baseline vs authorized local triage operator usage, safe degradation on local model faults, v0.208.0 proof-controller pin, and v0.30.3 reviewed_sources_digest reconciliation.",
-          "reviewed_code_fingerprint": "a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9",
-          "reviewed_diff_fingerprint": "87465871ed7913428efbfddbcad359abf3cdefd1b0882cdc997e916df19eecfa",
+          "reviewed_code_fingerprint": "9616984a8b99f66464eff28ad4f786626912b559cc749f940d951d314620815e",
+          "reviewed_diff_fingerprint": "0047be818a68e0847a4ca63dcd7ad9b2baf497383c60301232a9824352189f0e",
           "spec_material_hash": "c03161b5db5bc6d5e34f914dcd765c3a6b39c1405234a2ba0a1d292ed56af0db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
           "reason": "Documented loopback-only HTTP, redirect/userinfo/:cloud refusal, zero ambient cloud keys, pre-truncation secret-canary redaction, and false-acceptance non-delegation controls.",
-          "reviewed_code_fingerprint": "a4202d33ef953e4079c5a727e9902f2ecfa31b87f1e4c81c38bd760c0783c8b9",
-          "reviewed_diff_fingerprint": "87465871ed7913428efbfddbcad359abf3cdefd1b0882cdc997e916df19eecfa",
+          "reviewed_code_fingerprint": "9616984a8b99f66464eff28ad4f786626912b559cc749f940d951d314620815e",
+          "reviewed_diff_fingerprint": "0047be818a68e0847a4ca63dcd7ad9b2baf497383c60301232a9824352189f0e",
           "spec_material_hash": "34d8e1f08782e93f0da4f539c8672ea0a949288b338d591ab747dea773a154f7"
         }
       ],
@@ -304,7 +312,7 @@
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798851139Z"
+      "updated_at": "1798853226Z"
     },
     "trajectory": {
       "active_boundaries": [
