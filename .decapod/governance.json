@@ -1,7 +1,8 @@
 {
   "schema_version": "1.0.0",
   "baseline": {
-    "accepted_commit": "d367899666afe2782bd5fa9a8d8aff12a7463ad1",
+    "accepted_commit": "54e7b06dbf2d410803e34e80e9986ed7f668a90e",
+    "release": "v0.30.3",
     "policy": {
       "change_control": {
         "requires_human_review": true,
@@ -184,60 +185,56 @@
     }
   },
   "change": {
-    "id": "change_01MAV5D65P3YM8XSC0PHZQ7JTD",
-    "base_commit": "d367899666afe2782bd5fa9a8d8aff12a7463ad1",
+    "id": "change_01MB9VQTAMJW458DS70FPQX06R",
+    "base_commit": "54e7b06dbf2d410803e34e80e9986ed7f668a90e",
     "target_base": "origin/main"
   },
   "claims": {
-    "claim:sha-pinned-workflows-and-ci-isolation": {
-      "statement": "All 14 GitHub Actions uses references across .github/workflows/*.yml are pinned to 40-character commit SHAs, release.yml and decapod-validate.yml enforce least-privilege permissions, and tools/release unittest suite verifies two-stage plugin CI isolation.",
-      "falsifier": "Any unpinned mutable action tag in .github/workflows/*.yml, overly broad workflow permissions, or failing unittest in tools/release.",
+    "local-ci-assist-boundary-230": {
+      "statement": "Dactyl maintains zero mandatory model paths across src/, Cargo.toml, tools/proof/check.py, tools/release/*, and .github/workflows/*; tools/proof/local_ci_assist.py provides strictly optional, model-neutral, operator-authorized local loopback failure triage with pre-truncation secret-canary redaction, zero third-party egress/redirects/ambient cloud keys, explicit model identity binding, false-acceptance rejection, safe degradation on unavailability/faults, and unchanged deterministic verdicts and candidate evidence.",
+      "falsifier": "Any model dependency enters src/, Cargo.toml, tools/proof/check.py, or required workflows; any canary secret or ambient cloud API key reaches the wire; missing authorization, non-loopback host, non-HTTP scheme, userinfo, :cloud tag, or HTTP 3xx redirect succeeds; a failing deterministic report turns green or loses report_sha256 parity; or tools/proof/test_local_ci_assist.py, tools/release/test_plugin_ci_isolation_1093.py, or cargo test --test evidence_integrity_audit fails.",
       "status": "supported",
       "proof_refs": [
-        "tools/release/test_plugin_ci_isolation_1093.py",
-        "tools/release/test_release_workflows.py"
+        "docs/ci-model-boundary-inventory.md",
+        "tests/evidence_integrity_audit.rs",
+        "tools/proof/local_ci_assist.py",
+        "tools/proof/test_local_ci_assist.py",
+        "tools/release/test_plugin_ci_isolation_1093.py"
       ]
     }
   },
   "checkpoints": [
     {
-      "id": "chk_dactyl_clean",
-      "summary": "Clean squashed commit on origin/main with SHA-pinned workflows, tightened permissions, two-stage CI isolation tests, and SECURITY.md updates",
-      "input_digest": "sha256:20ebf5a9fdbeccaf73bfeac570352dbe206370f554d63e3e62906edbbffc5cc8"
+      "id": "chk-local-ci-assist-230",
+      "summary": "Qualify optional local open-weight CI failure triage helper, boundary inventory, tests, and v0.208.0 proof-controller alignment (#230)",
+      "input_digest": "sha256:fd622846ac87afe5e1d2840100f467c6da3573363888ebbacb8cd2d0173a06b7",
+      "proof_refs": [
+        "tests/evidence_integrity_audit.rs",
+        "tools/proof/test_local_ci_assist.py",
+        "tools/release/test_plugin_ci_isolation_1093.py"
+      ]
     },
     {
-      "id": "chk_dactyl_reviews",
-      "summary": "Checkpoint canonical spec reviews bound to committed diff",
-      "input_digest": "sha256:e65418426e7646ad61fabbc9769a53a0bbe0b15b90461b472905628cd06f18df"
+      "id": "chk-local-ci-assist-230-v02080",
+      "summary": "Refresh v0.208.0 entrypoints, reconcile v0.30.3 reviewed_sources_digest, and bind canonical spec reviews (#230)",
+      "input_digest": "sha256:fc0f4b855581d41845bba5e23fa12decdb07024305d5707509ed0a179d623461",
+      "proof_refs": [
+        "tests/evidence_integrity_audit.rs",
+        "tools/proof/test_local_ci_assist.py",
+        "tools/release/test_plugin_ci_isolation_1093.py"
+      ]
     },
     {
-      "id": "chk_dactyl_final",
-      "summary": "Bind canonical spec reviews and checkpoint with refreshed manifest",
-      "input_digest": "sha256:b26354fb410249b245c680be32d348c045c6e45ec83f65d68256745e1f58513d"
-    },
-    {
-      "id": "chk_dactyl_container",
-      "summary": "Bind canonical spec reviews and checkpoint inside container",
-      "input_digest": "sha256:74b2faa385263a1f5f71f18022d1f5e7ce1fb136dd4578f4fc5d70825853d8de"
-    },
-    {
-      "id": "chk_dactyl_proof_img",
-      "summary": "Bind canonical spec reviews and checkpoint inside dactyl-proof-converge container",
-      "input_digest": "sha256:17777502942ad1687b9f6e00fc4321d851e876feeabef136f7aabf08ad8d98ee"
-    },
-    {
-      "id": "chk_dactyl_release_comment",
-      "summary": "Preserve release_configuration.rs base-verifier compatibility while keeping SHA pin",
-      "input_digest": "sha256:ccb6da4f15518f83e502914658c2ce4e90152f4bc6db46109380fbedde742fea"
-    },
-    {
-      "id": "chk_dactyl_digest_final",
-      "summary": "Reconcile reviewed_sources_digest for updated release.yml comment",
-      "input_digest": "sha256:6d5d725708dc09eaefe8a82f9daac74cb92fd4fcb1c9b69c5647af5d783567e7"
+      "id": "chk-local-ci-assist-230-dynamic-canaries",
+      "summary": "Assemble synthetic secret canaries dynamically at test runtime to keep repository source free of credential-shaped literals (#230)",
+      "input_digest": "sha256:b97bcc28b4260bb1bc4cdf8731f3dd5f9ceb6d67ec9386a34c1b2c1995640229",
+      "proof_refs": [
+        "tools/proof/test_local_ci_assist.py"
+      ]
     }
   ],
   "intents": {
-    "intent:change_01MAV5D65P3YM8XSC0PHZQ7JTD": {
+    "intent:change_01MB9VQTAMJW458DS70FPQX06R": {
       "acceptance_criteria": [],
       "assumptions": [],
       "boundaries": [
@@ -247,14 +244,14 @@
         "root"
       ],
       "created_sequence": 1,
-      "id": "intent:change_01MAV5D65P3YM8XSC0PHZQ7JTD",
+      "id": "intent:change_01MB9VQTAMJW458DS70FPQX06R",
       "instruction_origin": {
         "source_ref": "caller:unverified"
       },
       "out_of_scope": [],
       "proof_requirements": [],
-      "raw_intent": "Add #1093 two-stage plugin CI isolation fixture and workflow security checks",
-      "refined_intent": "Add #1093 two-stage plugin CI isolation fixture and workflow security checks",
+      "raw_intent": "Qualify optional local open-weight CI assistance without delegating verification authority (#230)",
+      "refined_intent": "Qualify optional local open-weight CI assistance without delegating verification authority (#230)",
       "status": "refined",
       "updated_sequence": 3
     }
@@ -267,84 +264,110 @@
       },
       "deferred_questions": [],
       "human_questions": [],
-      "intent": "Pin all GitHub Actions uses references to immutable 40-character commit SHAs, enforce minimal workflow permissions, and add permanent regression tests for two-stage plugin CI isolation.",
+      "intent": "Qualify optional local open-weight CI assistance without delegating verification authority (#230)",
       "phases": [],
-      "proof_hooks": [],
+      "proof_hooks": [
+        "decapod validate"
+      ],
       "schema_version": "1.1.0",
       "spec_reviews": [
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/ARCHITECTURE.md",
-          "reason": "Core Rust library architecture unchanged; changes are scoped to CI workflows, release tests, and SECURITY.md.",
-          "reviewed_code_fingerprint": "df077e201954d1937e5e360f5cf884a228068691d3dde1265201358aea85de49",
-          "reviewed_diff_fingerprint": "7b8bae33264a015ca39f58c8a78bd3447e979ff49baef458555a21fd94c6e99c",
-          "spec_material_hash": "2d6bbd63c48e045e6b3b27677bf8f27a4f0d59ef79a04dde37bd076439965d78"
+          "reason": "Documented #230 optional model-neutral local CI triage boundary, stdlib loopback transport isolation, and v0.208.0 proof-controller pin.",
+          "reviewed_code_fingerprint": "9616984a8b99f66464eff28ad4f786626912b559cc749f940d951d314620815e",
+          "reviewed_diff_fingerprint": "0047be818a68e0847a4ca63dcd7ad9b2baf497383c60301232a9824352189f0e",
+          "spec_material_hash": "bce0f41c7e518190435c010ca45f3a08680a85ef6eafac4483e4dade2db7f480"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/INTERFACES.md",
-          "reason": "Public Rust and wire interfaces unchanged.",
-          "reviewed_code_fingerprint": "df077e201954d1937e5e360f5cf884a228068691d3dde1265201358aea85de49",
-          "reviewed_diff_fingerprint": "7b8bae33264a015ca39f58c8a78bd3447e979ff49baef458555a21fd94c6e99c",
-          "spec_material_hash": "b9fe2e6722fc4f0b94e46ff73a4df997252ce5924a00735dbfaf520faf4313cf"
+          "reason": "Documented tools/proof/local_ci_assist.py CLI contract, dactyl.local_ci_assist.v1 evidence schema, and exit codes while preserving dactyl-db 0.30.3 Rust API.",
+          "reviewed_code_fingerprint": "9616984a8b99f66464eff28ad4f786626912b559cc749f940d951d314620815e",
+          "reviewed_diff_fingerprint": "0047be818a68e0847a4ca63dcd7ad9b2baf497383c60301232a9824352189f0e",
+          "spec_material_hash": "cac31bdb47f52008a7c50efb1dbdabaffe8d2d0436dacb5cc529772e53ca3b97"
         },
         {
-          "disposition": "unchanged_with_reason",
+          "disposition": "updated",
           "path": ".decapod/managed/specs/OPERATIONS.md",
-          "reason": "Operational procedures unchanged; release workflow tokens tightened to least privilege.",
-          "reviewed_code_fingerprint": "df077e201954d1937e5e360f5cf884a228068691d3dde1265201358aea85de49",
-          "reviewed_diff_fingerprint": "7b8bae33264a015ca39f58c8a78bd3447e979ff49baef458555a21fd94c6e99c",
-          "spec_material_hash": "75309bcdbac6760cd6b351b2f24b89b2d30b70300d5e3bbb1b58d8d6746eef04"
+          "reason": "Documented no-model baseline vs authorized local triage operator usage, safe degradation on local model faults, v0.208.0 proof-controller pin, and v0.30.3 reviewed_sources_digest reconciliation.",
+          "reviewed_code_fingerprint": "9616984a8b99f66464eff28ad4f786626912b559cc749f940d951d314620815e",
+          "reviewed_diff_fingerprint": "0047be818a68e0847a4ca63dcd7ad9b2baf497383c60301232a9824352189f0e",
+          "spec_material_hash": "c03161b5db5bc6d5e34f914dcd765c3a6b39c1405234a2ba0a1d292ed56af0db"
         },
         {
           "disposition": "updated",
           "path": ".decapod/managed/specs/SECURITY.md",
-          "reason": "Documented full-commit SHA pinning, least-privilege workflow permissions, and two-stage plugin CI isolation regression suite.",
-          "reviewed_code_fingerprint": "df077e201954d1937e5e360f5cf884a228068691d3dde1265201358aea85de49",
-          "reviewed_diff_fingerprint": "7b8bae33264a015ca39f58c8a78bd3447e979ff49baef458555a21fd94c6e99c",
-          "spec_material_hash": "d358ac20e107715afa72dfd9e5f313dd6ec39b93549ef1f048dc0eed3e166b8d"
+          "reason": "Documented loopback-only HTTP, redirect/userinfo/:cloud refusal, zero ambient cloud keys, pre-truncation secret-canary redaction, and false-acceptance non-delegation controls.",
+          "reviewed_code_fingerprint": "9616984a8b99f66464eff28ad4f786626912b559cc749f940d951d314620815e",
+          "reviewed_diff_fingerprint": "0047be818a68e0847a4ca63dcd7ad9b2baf497383c60301232a9824352189f0e",
+          "spec_material_hash": "34d8e1f08782e93f0da4f539c8672ea0a949288b338d591ab747dea773a154f7"
         }
       ],
       "state": "APPROVED",
       "stop_conditions": [],
-      "title": "Pin GitHub Actions to commit SHAs, tighten workflow permissions, and add two-stage plugin CI isolation checks",
+      "title": "Qualify optional local open-weight CI assistance without delegating verification authority (#230)",
       "todo_ids": [
-        "feat_01mathfpytjx4m58"
+        "cicd_01mb9vdrahz36cgc"
       ],
       "unknowns": [],
       "unresolved_contradictions": [],
-      "updated_at": "1798357466Z"
+      "updated_at": "1798853226Z"
     },
     "trajectory": {
       "active_boundaries": [
         "Current claimed task and isolated work branch"
       ],
-      "artifact_hash": "sha256:0ead9e093080b0444cb6e5f0b6c847e4afd7bb95b7384a26c52438f64b630288",
+      "artifact_hash": "sha256:793361296225efcb7988dc0196bc96a0355589e42910d0238fd2d39e4d7920a6",
       "checks": [
         {
-          "name": "tools_release_unittest",
+          "name": "evidence_integrity_audit",
+          "status": "passed"
+        },
+        {
+          "name": "release_configuration",
+          "status": "passed"
+        },
+        {
+          "name": "test_local_ci_assist",
+          "status": "passed"
+        },
+        {
+          "name": "test_plugin_ci_isolation_1093",
+          "status": "passed"
+        },
+        {
+          "name": "test_qualify_release_candidate",
+          "status": "passed"
+        },
+        {
+          "name": "test_release_workflows",
+          "status": "passed"
+        },
+        {
+          "name": "trust_and_egress",
           "status": "passed"
         }
       ],
-      "current_phase": "intent",
+      "current_phase": "verification",
       "custody": {
         "events": [
           {
             "event_id": "event:2",
-            "intent_id": "intent:change_01MAV5D65P3YM8XSC0PHZQ7JTD",
+            "intent_id": "intent:change_01MB9VQTAMJW458DS70FPQX06R",
             "kind": "created",
             "sequence": 2
           },
           {
             "event_id": "event:3",
-            "intent_id": "intent:change_01MAV5D65P3YM8XSC0PHZQ7JTD",
+            "intent_id": "intent:change_01MB9VQTAMJW458DS70FPQX06R",
             "kind": "refined",
             "sequence": 3
           },
           {
-            "detail": "trajectory:branch_01MAV5D68TPSXMTXYGPD1KGX0A",
+            "detail": "trajectory:branch_01MB9VQV1P583E144GRRMMW1CH",
             "event_id": "event:4",
-            "intent_id": "intent:change_01MAV5D65P3YM8XSC0PHZQ7JTD",
+            "intent_id": "intent:change_01MB9VQTAMJW458DS70FPQX06R",
             "kind": "trajectory_step_recorded",
             "sequence": 4
           }
@@ -353,38 +376,54 @@
         "next_sequence": 4,
         "schema_version": "1.1.0",
         "trajectories": {
-          "branch_01MAV5D68TPSXMTXYGPD1KGX0A": {
+          "branch_01MB9VQV1P583E144GRRMMW1CH": {
             "evidence_only": true,
-            "id": "branch_01MAV5D68TPSXMTXYGPD1KGX0A",
-            "intent_id": "intent:change_01MAV5D65P3YM8XSC0PHZQ7JTD",
+            "id": "branch_01MB9VQV1P583E144GRRMMW1CH",
+            "intent_id": "intent:change_01MB9VQTAMJW458DS70FPQX06R",
             "steps": [
               {
-                "action": "trajectory.record",
+                "action": "verification",
                 "custody_event_id": "event:4",
                 "observations": [
-                  ".github/workflows/release.yml",
+                  "tools/proof/check.py",
+                  "tools/release/test_plugin_ci_isolation_1093.py",
+                  "docs/trust-and-egress-inventory.md",
+                  "tests/evidence_integrity_audit.rs",
+                  "tests/trust_and_egress.rs",
                   ".github/workflows/rust-contract.yml",
                   ".github/workflows/decapod-validate.yml",
-                  ".github/workflows/pages.yml",
-                  "tools/release/test_release_workflows.py",
-                  "tools/release/test_plugin_ci_isolation_1093.py",
+                  ".github/workflows/release.yml",
+                  "docs/ci-model-boundary-inventory.md",
+                  "docs/trust-and-egress-inventory.md",
+                  "tools/proof/local_ci_assist.py",
+                  "tools/proof/test_local_ci_assist.py",
+                  "tools/proof/Containerfile",
+                  ".decapod/managed/specs/INTENT.md",
+                  ".decapod/managed/specs/ARCHITECTURE.md",
+                  ".decapod/managed/specs/INTERFACES.md",
                   ".decapod/managed/specs/SECURITY.md",
-                  ".github/workflows/release.yml",
-                  ".github/workflows/rust-contract.yml",
-                  ".github/workflows/decapod-validate.yml",
-                  ".github/workflows/pages.yml",
-                  "tools/release/test_release_workflows.py",
-                  "tools/release/test_plugin_ci_isolation_1093.py",
-                  ".decapod/managed/specs/SECURITY.md"
+                  ".decapod/managed/specs/OPERATIONS.md",
+                  ".decapod/managed/specs/VALIDATION.md",
+                  "python3 -m unittest -v tools/proof/test_local_ci_assist.py (8/8 OK)",
+                  "python3 -m unittest -v tools/release/test_plugin_ci_isolation_1093.py (4/4 OK)",
+                  "cargo test --locked --all-features --test evidence_integrity_audit --test trust_and_egress --test release_configuration (18/18 passed)"
                 ],
                 "proof_refs": [
-                  "tools_release_unittest"
+                  "test_local_ci_assist",
+                  "test_plugin_ci_isolation_1093",
+                  "test_release_workflows",
+                  "test_qualify_release_candidate",
+                  "evidence_integrity_audit",
+                  "trust_and_egress",
+                  "release_configuration"
                 ],
                 "scope": [
                   "root"
                 ],
                 "sequence": 4,
-                "validation_findings": []
+                "validation_findings": [
+                  "Offline loopback mocks and bounded local smoke checks qualify boundary controls and non-delegation only; they do not establish universal triage accuracy across arbitrary local models or grant CI verification authority."
+                ]
               }
             ]
           }
@@ -392,25 +431,34 @@
       },
       "declared_commands": [],
       "destination": "pull request",
-      "evidence": [],
-      "inspected_files": [
-        ".decapod/managed/specs/SECURITY.md",
-        ".github/workflows/decapod-validate.yml",
-        ".github/workflows/pages.yml",
-        ".github/workflows/release.yml",
-        ".github/workflows/rust-contract.yml",
-        "tools/release/test_plugin_ci_isolation_1093.py",
-        "tools/release/test_release_workflows.py"
+      "evidence": [
+        "cargo test --locked --all-features --test evidence_integrity_audit --test trust_and_egress --test release_configuration (18/18 passed)",
+        "python3 -m unittest -v tools/proof/test_local_ci_assist.py (8/8 OK)",
+        "python3 -m unittest -v tools/release/test_plugin_ci_isolation_1093.py (4/4 OK)"
       ],
-      "intent_id": "intent:change_01MAV5D65P3YM8XSC0PHZQ7JTD",
-      "modified_files": [
-        ".decapod/managed/specs/SECURITY.md",
+      "inspected_files": [
         ".github/workflows/decapod-validate.yml",
-        ".github/workflows/pages.yml",
         ".github/workflows/release.yml",
         ".github/workflows/rust-contract.yml",
-        "tools/release/test_plugin_ci_isolation_1093.py",
-        "tools/release/test_release_workflows.py"
+        "docs/trust-and-egress-inventory.md",
+        "tests/evidence_integrity_audit.rs",
+        "tests/trust_and_egress.rs",
+        "tools/proof/check.py",
+        "tools/release/test_plugin_ci_isolation_1093.py"
+      ],
+      "intent_id": "intent:change_01MB9VQTAMJW458DS70FPQX06R",
+      "modified_files": [
+        ".decapod/managed/specs/ARCHITECTURE.md",
+        ".decapod/managed/specs/INTENT.md",
+        ".decapod/managed/specs/INTERFACES.md",
+        ".decapod/managed/specs/OPERATIONS.md",
+        ".decapod/managed/specs/SECURITY.md",
+        ".decapod/managed/specs/VALIDATION.md",
+        "docs/ci-model-boundary-inventory.md",
+        "docs/trust-and-egress-inventory.md",
+        "tools/proof/Containerfile",
+        "tools/proof/local_ci_assist.py",
+        "tools/proof/test_local_ci_assist.py"
       ],
       "next_transitions": [
         "Refine plan and declare falsifiable checks"
@@ -418,12 +466,14 @@
       "repo_scope": [
         "root"
       ],
-      "run_id": "branch_01MAV5D68TPSXMTXYGPD1KGX0A",
+      "run_id": "branch_01MB9VQV1P583E144GRRMMW1CH",
       "schema_version": "1.1.0",
       "shortcut_risk_signals": [],
-      "task_id": "feat_01mathfpytjx4m58",
+      "task_id": "cicd_01mb9vdrahz36cgc",
       "tool_calls": [],
-      "unresolved_assumptions": []
+      "unresolved_assumptions": [
+        "Offline loopback mocks and bounded local smoke checks qualify boundary controls and non-delegation only; they do not establish universal triage accuracy across arbitrary local models or grant CI verification authority."
+      ]
     }
   },
   "legacy_digests": {

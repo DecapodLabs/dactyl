@@ -1,5 +1,11 @@
 # Architecture
 
+## Optional local open-weight CI assistance boundary (issue #230)
+
+- **Strict separation from crate and required proof gates (`docs/ci-model-boundary-inventory.md`, `docs/trust-and-egress-inventory.md`)**: Leaves `src/`, `Cargo.toml`, `Cargo.lock`, `tools/proof/check.py`, and all four GitHub Actions workflows (`.github/workflows/{rust-contract,decapod-validate,release,pages}.yml`) completely model-free and unmodified. Documents all 0-model-call deterministic verification, observation, receipt, and release surfaces alongside the single admitted optional boundary (operator-initiated read-only failure triage of completed deterministic check reports).
+- **Stdlib-only loopback triage architecture (`tools/proof/local_ci_assist.py`)**: Compatible with Python 3.9+ and 3.11+ with zero third-party packages. Computes exact candidate report SHA-256 and deterministic pass/fail verdict directly from the report JSON (`tools/proof/check.py` schema or boolean `passed` reports) before any network action. In `--mode baseline`, exits immediately with zero network sockets. In `--mode assist`, validates explicit authorization, `:cloud`-free model ID, and strict `http://` loopback URL (`127.0.0.1`, `localhost`, `[::1]`, zero userinfo/query/fragment), recursively redacts secrets across raw report strings and sensitive fields (`redact_structure` + `redact_secrets`) **prior to** UTF-8 byte truncation (`--max-context-bytes`, default `8192`), dispatches directly via `http.client.HTTPConnection` (ignoring proxy env vars, never emitting `Authorization` headers, refusing all `3xx` redirects fail-closed, capping responses to `128 KiB`), probes loopback metadata (`/v1/models` for `openai`, `/api/tags` + `/api/show` for `ollama`) within the total `--timeout-seconds` budget, and evaluates advisory output through `detect_false_acceptance` while keeping `grants_verification_authority = false` and `effective_verdict` immutable.
+- **Controller image parity (`tools/proof/Containerfile`)**: Pins `decapod-release` to `ghcr.io/decapodlabs/decapod:v0.208.0-debian@sha256:0837aa593f995fe642b5b197a9d0b2f169950a2c88a7e092579c096dbabe740a` for zero-drift CI evaluation without changing `tools/proof/check.py` or `[[proof.commands]]`.
+
 ## Repository Control-Plane Memoria Sidecar Topology (issue #215)
 
 - **Four-plane control-plane separation (`.decapod/config.toml`)**: `DecapodLabs/dactyl` retains `[repo].backend = "local"` and explicitly binds `[state]` (`backend = "sidecar"`, `suffix = ".decapod"`, `remote_url = "https://github.com/DecapodLabs/dactyl.decapod.git"`, `private_only = true`), separating the four repository control-plane surfaces:
@@ -416,8 +422,8 @@ Generated capability obligations: `persistent-state` is declared for this projec
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df077e201954d1937e5e360f5cf884a228068691d3dde1265201358aea85de49`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (7 files)
+- Repository signal fingerprint: `9616984a8b99f66464eff28ad4f786626912b559cc749f940d951d314620815e`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (9 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 

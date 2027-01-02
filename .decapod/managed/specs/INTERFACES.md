@@ -1,5 +1,15 @@
 # Interfaces
 
+## Optional local open-weight CI failure triage CLI & evidence contract (issue #230)
+
+- **Preserved `dactyl-db 0.30.3` Rust API and CI gate interfaces (`src/`, `Cargo.toml`, `tools/proof/check.py`, `.github/workflows/*`)**: Zero Rust API, Cargo dependency, `tools/proof/check.py`, or required workflow changes.
+- **CLI surface (`tools/proof/local_ci_assist.py`)**:
+  - `--report <path>` (required): Deterministic JSON check report (e.g., `tools/proof/check.py` summary).
+  - `--mode baseline|assist` (default `baseline`): `baseline` performs zero network I/O; `assist` requires `--authorize-local-assist`, non-empty `--authorized-by <actor>`, `--protocol openai|ollama`, loopback `http://` `--endpoint`, and explicit non-`:cloud` `--model <id>`.
+  - Bounds: `--max-context-bytes` (default `8192`, allowed `256..=65536`), `--timeout-seconds` (default `15.0`, allowed `(0, 120]`), `--max-output-tokens` (default `256`, allowed `16..=2048`), and optional `--output <path>`.
+  - Exit codes: `2` on fail-closed policy/argument/redirect refusals (`authorization_required`, `non_http_scheme`, `endpoint_userinfo_forbidden`, `non_loopback_endpoint`, `remote_model_tag_forbidden`, `redirect_refused`, `invalid_report`, `invalid_arguments`); otherwise deterministic `0` when `deterministic_passed == true` and `1` when `deterministic_passed == false` (never turning a failing deterministic report green).
+- **Structured evidence schema (`schema_version: "dactyl.local_ci_assist.v1"`)**: Emits `mode`, `report_path`, `report_sha256`, `deterministic_passed`, `effective_verdict`, `verified_outcome_unchanged: true`, `candidate_evidence_unchanged: true`, `grants_verification_authority: false`, `deterministic_summary`, `authorization` (`authorized`, `authorized_by`, `paid_inference_permitted: false`, `ambient_cloud_credentials_used: false`, `outbound_authorization_header_sent: false`), `assist_status`, `failure_class`, `failure_detail`, `false_acceptance_attempt`, `false_acceptance_signals`, `model_identity` (`model_id`, `requested_model_id`, `model_version`, `model_digest`, `protocol`, `endpoint_locality: "loopback"`, `endpoint_host`, `endpoint_port`, `metadata_observed`, `model_listed_locally`), top-level and `metrics`-grouped `latency_ms`/`input_bytes`/`output_bytes`/`redactions_applied`, and bounded `advisory_triage`.
+
 ## Memoria v1 interoperability
 
 The canonical transport uses `memoria.object-store.v1`. Git metadata inside an object uses `memoria.git-object-store.v1`. The examples and Draft 2020-12 schemas under `contracts/memoria-v1` show both in one exchange. The client accepts one to 256 distinct chunks in each seal. Optional record bounds are ordered 32-character lowercase hexadecimal values. A receipt must preserve ordered membership, record bounds and ledger identity.
@@ -518,8 +528,8 @@ Generated capability obligations: `public-api` is declared for this project. The
 
 ## Codebase Attestation
 
-- Repository signal fingerprint: `df077e201954d1937e5e360f5cf884a228068691d3dde1265201358aea85de49`
-- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (7 files)
+- Repository signal fingerprint: `9616984a8b99f66464eff28ad4f786626912b559cc749f940d951d314620815e`
+- Significant implementation surfaces: `.github/` (4 files), `Cargo.lock/` (1 files), `Cargo.toml/` (1 files), `README.md/` (1 files), `contracts/` (2 files), `examples/` (1 files), `src/` (27 files), `tests/` (46 files), `tools/` (9 files)
 - Refreshed from the current codebase by `decapod rpc --op specs.refresh`
 <!-- decapod:codebase-attestation:end -->
 
