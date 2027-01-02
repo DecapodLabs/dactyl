@@ -5,6 +5,13 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.31.0](https://github.com/DecapodLabs/dactyl/compare/v0.30.3...v0.31.0) (2027-01-02)
+
+
+### Features
+
+* **ci:** add optional local CI failure triage boundary controls ([#230](https://github.com/DecapodLabs/dactyl/issues/230)) ([#231](https://github.com/DecapodLabs/dactyl/issues/231)) ([c1b8632](https://github.com/DecapodLabs/dactyl/commit/c1b8632e5d06d072f1af0f82b91119f4e437b212))
+
 ## [0.30.3](https://github.com/DecapodLabs/dactyl/compare/v0.30.2...v0.30.3) (2026-12-27)
 
 
